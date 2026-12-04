@@ -81,7 +81,7 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
   const toggle = (key, value) => onChange(previous => ({ ...previous, [key]: previous[key].includes(value) ? previous[key].filter(item => item !== value) : [...previous[key], value] }));
   const allTopics = CATEGORIES.every(topic => filters.categories.includes(topic));
   return <div className="profile-filter-picker" ref={rootRef}>
-    <nav className="profile-filter-tabs" aria-label="Разделы фильтров" style={{ '--active-filter': active }}>
+    <nav className="profile-filter-tabs" aria-label="Разделы фильтров" data-first-active={active === 0 ? '' : undefined} style={{ '--active-filter': active }}>
       <span className="profile-filter-marker" aria-hidden="true" />
       {FILTER_TABS.map((tab, index) => {
         const { id, label, Icon } = tab;

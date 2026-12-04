@@ -148,19 +148,37 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .profile-filter-picker .profile-filter-tabs {
   --filter-tab-height: 56px;
   position: sticky;
-  top: 4px;
+  top: 0;
   z-index: 1;
-  padding: 5px 0;
 }
 .profile-filter-picker .profile-filter-marker {
+  --join-radius: 8px;
   position: absolute;
-  inset: 5px -1px auto 4px;
+  inset: 0 -2px auto 4px;
   height: var(--filter-tab-height);
   border-radius: 9px 0 0 9px;
   background: var(--p-bg);
+  pointer-events: none;
   transform: translateY(calc(var(--active-filter) * var(--filter-tab-height)));
   transition: transform 230ms ease;
 }
+.profile-filter-picker .profile-filter-marker::before,
+.profile-filter-picker .profile-filter-marker::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  width: var(--join-radius);
+  height: var(--join-radius);
+}
+.profile-filter-picker .profile-filter-marker::before {
+  bottom: 100%;
+  background: radial-gradient(circle at top left, transparent calc(var(--join-radius) - 0.5px), var(--p-bg) var(--join-radius));
+}
+.profile-filter-picker .profile-filter-marker::after {
+  top: 100%;
+  background: radial-gradient(circle at bottom left, transparent calc(var(--join-radius) - 0.5px), var(--p-bg) var(--join-radius));
+}
+.profile-filter-picker .profile-filter-tabs[data-first-active] .profile-filter-marker::before { visibility: hidden; }
 .profile-filter-picker .profile-filter-tab {
   position: relative;
   display: grid;
@@ -171,13 +189,14 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   height: var(--filter-tab-height);
   padding: 0 2px;
   border: 0;
+  border-radius: 9px 0 0 9px;
   background: transparent;
   color: var(--p-secondary);
   font-size: 11px;
   font-weight: 500;
 }
 .profile-filter-picker .profile-filter-tab[aria-current] { color: var(--p-navy); font-weight: 700; }
-.profile-filter-picker .profile-filter-tab:focus-visible { outline-offset: -3px; }
+.profile-filter-picker .profile-filter-tab:focus-visible { outline-offset: -5px; }
 .profile-filter-picker .profile-filter-tab svg { width: 17px; height: 17px; }
 .profile-filter-picker .profile-filter-flow { min-width: 0; background: var(--p-bg); border-radius: 0 11px 11px 0; }
 .profile-filter-picker .profile-picker-panel { padding: 14px 10px 20px; overflow-wrap: anywhere; }
