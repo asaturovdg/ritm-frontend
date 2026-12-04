@@ -55,6 +55,7 @@ describe('beta onboarding', () => {
     const query = new URL(url).searchParams;
     expect(query.get('date_from')).toBe(from);
     expect(query.get('date_to')).toBe(to);
+    expect(query.getAll('city')).toEqual(['Санкт-Петербург']);
     expect(query.get('sort')).toBe('importance');
     expect(query.get('limit')).toBe('1');
   });

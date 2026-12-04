@@ -25,7 +25,8 @@ function EventPreview({ token }) {
     const now = new Date();
     const today = format(now, 'yyyy-MM-dd');
     const periodEnd = format(addMonths(now, 3), 'yyyy-MM-dd');
-    fetch(`https://ritmevents.ru/api/v1/events?date_from=${today}&date_to=${periodEnd}&limit=1&sort=importance`, {
+    const query = new URLSearchParams({ city: 'Санкт-Петербург', date_from: today, date_to: periodEnd, limit: '1', sort: 'importance' });
+    fetch(`https://ritmevents.ru/api/v1/events?${query}`, {
       headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
     }).then(response => response.ok ? response.json() : null)
       .then(data => { if (!controller.signal.aborted) setEvent(data?.items?.[0] ?? null); })
