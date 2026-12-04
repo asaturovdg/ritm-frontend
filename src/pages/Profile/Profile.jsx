@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactCalendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -16,6 +16,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
 import { useAppTabs } from "../../hooks/useAppTabs.js";
 import { useCustomCities } from "../../hooks/useCustomCities.js";
+import { useOnboardingBeta } from '../../onboarding/context.js';
 import { ProfileUserBadge } from "./ProfileUserBadge.jsx";
 import { ProfileSettingsModal } from "./ProfileSettingsModal.jsx";
 import { utcHourToLocal, localHourToUtc } from "../../utils/digestTime.js";
@@ -27,11 +28,14 @@ import placeIcon from "../../assets/icons/Place.svg";
 import partType from "../../assets/icons/partType.svg"
 import { recordEventView } from "../../utils/eventView.js";
 
+const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'));
+
 export function Profile() {
+  const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
-  const { filters, setFilters, saveFilters, flushPendingSave, isSaving } = useUserFilters();
+  const { filters, filtersReady, setFilters, saveFilters, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
   const { savedEvents, loading: savedLoading, unsaveEvent } = useSavedEvents();
   const { hiddenEvents, loading: hiddenLoading, unmarkNotInterested } = useNotInterested();
   const hasCalendar = hasFeature(CALENDAR_ALLOWLIST, userId);
@@ -162,6 +166,8 @@ const applyFilters = async () => {
   navigate('/');
 };
 
+const resetFilters = () => saveFilters({ cities: [], categories: [], eventTypes: [], participationTypes: [] });
+
   useEffect(() => {
     if (!userData) return;
     setDigestPeriod(userData.digest_period ?? 'daily');
@@ -170,7 +176,11 @@ const applyFilters = async () => {
     fetchAllExtraData(userData.id);
   }, [userData]);
 
-  useEffect(() => () => flushPendingSave(), [flushPendingSave]);
+  const flushFiltersOnExit = !onboardingEnabled || activeTab === 'myFilters';
+  useEffect(() => {
+    if (!flushFiltersOnExit) return;
+    return () => flushPendingSave();
+  }, [flushFiltersOnExit, flushPendingSave]);
 
   useEffect(() => {
     if (!savedEvents?.length) return;
@@ -592,6 +602,11 @@ const copyInviteLink = () => {
         ))}
       </div>
 
+      {onboardingEnabled && <div className="onboarding-beta-entry">
+        <p>Тестовый онбординг: интересы, города и подходящие мероприятия</p>
+        <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Пройти онбординг'}</button>
+      </div>}
+
       <div className="profile__tabs-content">
          {showFilterSuccessModal && (
             <div className="filter-success-modal">
@@ -637,11 +652,18 @@ const copyInviteLink = () => {
         {/* фильтры */}
         {activeTab === 'myFilters' && (
           <div className="profile__filters-section">
+            {onboardingEnabled && autoSaveFailed && <div className="profile-filter-error">
+              <p role="alert">Не удалось сохранить фильтры</p>
+              <button type="button" className="edit-filters-btn" onClick={() => retryAutoSave()}>Повторить</button>
+            </div>}
             {!hasAllFilters && (
               <div className="profile-inactive-banner">
-                ⚠️ Дайджест неактивен — заполни все разделы
+                {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия' : '⚠️ Дайджест неактивен — заполни все разделы'}
               </div>
             )}
+            {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>
+              <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false} />
+            </Suspense> : <>
             <div className="filter-section">
               <div className="filter-section-header">
                 <h3 className="filter-section__title">Категории</h3>
@@ -722,19 +744,21 @@ const copyInviteLink = () => {
                 ))}
               </div>
             </div>
-            <button
+            </>}
+            {!onboardingEnabled && <><button
               className={`apply-filters__btn ${isSaving ? 'saving' : ''}`}
               onClick={applyFilters}
               disabled={isSaving}
             >
-              {isSaving ? 'Сохранение...' : 'Сохранить фильтры'}
+              {isSaving ? 'Сохранение' : 'Сохранить фильтры'}
             </button>
             <button
               className="reset-filters__btn"
-              onClick={() => saveFilters({ cities: [], categories: [], eventTypes: [], participationTypes: [] })}
+              onClick={resetFilters}
+              disabled={isSaving}
             >
               Сбросить всё
-            </button>
+            </button></>}
           </div>
         )}
 

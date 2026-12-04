@@ -1,0 +1,120 @@
+import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { Profile } from '../../pages/Profile/Profile.jsx';
+import { FiltersProvider } from '../../components/FiltersContext.jsx';
+import { OnboardingProvider } from '../OnboardingContext.jsx';
+import { ONBOARDING_ALLOWLIST } from '../../data/featureFlags.js';
+
+vi.mock('../../components/AuthContext.jsx', () => {
+  const userData = { id: 88, first_name: 'Тест', city: 'Казань', track: 'Бизнес', preferred_event_types: 'Лекция', preferred_participation_types: 'Спикер' };
+  return { useAuth: () => ({ userId: 88, userData, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false, refreshUserData: vi.fn() }) };
+});
+vi.mock('../../components/useCalendar.jsx', () => ({ useCalendar: () => ({ connectCalendar: vi.fn(), waitForCalendarConnection: vi.fn() }) }));
+vi.mock('../../platform/usePlatform.js', () => ({ usePlatform: () => ({ openLink: vi.fn() }) }));
+
+function renderProfile() {
+  return render(<MemoryRouter initialEntries={['/profile']}><FiltersProvider><OnboardingProvider><Routes>
+    <Route path="/profile" element={<Profile />} /><Route path="/" element={<h1>Мероприятия</h1>} />
+  </Routes></OnboardingProvider></FiltersProvider></MemoryRouter>);
+}
+
+describe('shared beta profile filters', () => {
+  const originalAllowlist = [...ONBOARDING_ALLOWLIST];
+  beforeEach(() => {
+    ONBOARDING_ALLOWLIST.add(88); localStorage.clear(); sessionStorage.clear();
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
+  });
+  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); originalAllowlist.forEach(id => ONBOARDING_ALLOWLIST.add(id)); vi.restoreAllMocks(); });
+
+  it('uses the onboarding groups, city search and roles to save actual profile filters', async () => {
+    renderProfile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 }));
+    const groups = await screen.findByRole('group', { name: 'Направления интересов' });
+    expect(groups).toBeVisible();
+    expect(within(groups).getAllByRole('button')).toHaveLength(6);
+    const business = within(groups).getByRole('button', { name: /Бизнес и продукты/ });
+    expect(business).toHaveAttribute('aria-pressed', 'mixed');
+    fireEvent.click(business);
+    expect(business).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Место' }));
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'томск' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Томск.*Томская/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Казань' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Форматы' }));
+    const types = screen.getByRole('group', { name: 'Типы мероприятий' });
+    fireEvent.click(within(types).getByRole('button', { name: 'Лекция' }));
+    expect(screen.queryByRole('button', { name: 'Сохранить фильтры' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Сбросить всё' })).not.toBeInTheDocument();
+    fireEvent.click(within(types).getByRole('button', { name: 'Мастер-класс' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Роль' }));
+    const roles = screen.getByRole('group', { name: 'Роли участия' });
+    fireEvent.click(within(roles).getByRole('button', { name: 'Слушатель' }));
+    fireEvent.click(within(roles).getByRole('button', { name: 'Спикер' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Календари' }));
+    await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
+    const calls = fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    const payload = JSON.parse(calls.at(-1)[1].body);
+    expect(payload.city).toBe('Томск');
+    expect(payload.track.split(',')).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент']));
+    expect(payload.preferred_event_types).toBe('Мастер-класс');
+    expect(payload.preferred_participation_types).toBe('Слушатель');
+  });
+
+  it('offers a retry when leaving filters triggers a failed autosave', async () => {
+    global.fetch.mockImplementation((_url, init) => Promise.resolve(init?.method === 'PATCH'
+      ? { ok: false, status: 500, text: async () => '' }
+      : { ok: true, json: async () => [] }));
+    renderProfile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Москва' }, { timeout: 5000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Календари' }));
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Фильтры' }));
+    const retry = await screen.findByRole('button', { name: 'Повторить' });
+    global.fetch.mockResolvedValue({ ok: true, json: async () => [] });
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Повторить' })).not.toBeInTheDocument());
+    const saves = fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    expect(saves).toHaveLength(2);
+    expect(JSON.parse(saves[1][1].body).city).toBe('Казань,Москва');
+  });
+
+  it('keeps sections in one scroll flow and follows the current section', async () => {
+    renderProfile();
+    const interests = await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 });
+    const navigation = screen.getByRole('navigation', { name: 'Разделы фильтров' });
+    expect(within(navigation).getAllByRole('button')).toHaveLength(4);
+    expect(interests).toHaveAttribute('aria-current', 'location');
+    const flow = screen.getByRole('region', { name: 'Место' }).closest('.profile-subtab-panel');
+    const panels = ['Интересы', 'Место', 'Форматы', 'Роль'].map(name => screen.getByRole('region', { name }));
+    panels.forEach((panel, index) => {
+      vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => ({ top: index * 350 - flow.scrollTop }));
+    });
+    flow.scrollTo = vi.fn(({ top }) => {
+      flow.scrollTop = top;
+      fireEvent.scroll(flow);
+    });
+
+    fireEvent.click(within(navigation).getByRole('button', { name: 'Место' }));
+    expect(flow.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 350 }));
+    expect(within(navigation).getByRole('button', { name: 'Место' })).toHaveAttribute('aria-current', 'location');
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'каз' } });
+
+    flow.scrollTop = 700;
+    fireEvent.scroll(flow);
+    expect(within(navigation).getByRole('button', { name: 'Форматы' })).toHaveAttribute('aria-current', 'location');
+    expect(interests).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('group', { name: 'Направления интересов' })).toBeVisible();
+
+    fireEvent.click(within(navigation).getByRole('button', { name: 'Место' }));
+    expect(screen.getByRole('searchbox', { name: 'Поиск города' })).toHaveValue('каз');
+    expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('retains the existing profile filter UI outside the beta', async () => {
+    ONBOARDING_ALLOWLIST.clear(); renderProfile();
+    expect(await screen.findByText('Категории')).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument());
+    expect(screen.queryByRole('searchbox', { name: 'Поиск города' })).not.toBeInTheDocument();
+  });
+});

@@ -1,0 +1,154 @@
+import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { FiltersProvider } from '../../components/FiltersContext.jsx';
+import { WhatsNewProvider } from '../../components/WhatsNew/WhatsNewContext.jsx';
+import { ONBOARDING_ALLOWLIST } from '../../data/featureFlags.js';
+import { OnboardingProvider } from '../OnboardingContext.jsx';
+import OnboardingRoute from '../Onboarding.jsx';
+
+let mockUserData;
+
+vi.mock('../../components/AuthContext.jsx', () => ({ useAuth: () => ({
+  userId: 42, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false,
+  userData: mockUserData,
+  refreshUserData: vi.fn(),
+}) }));
+
+function renderOnboarding() {
+  return render(<MemoryRouter initialEntries={['/onboarding']}><WhatsNewProvider><FiltersProvider><OnboardingProvider>
+    <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<h1>Профиль</h1>} /><Route path="/featured" element={<h1>Подборки</h1>} /></Routes>
+  </OnboardingProvider></FiltersProvider></WhatsNewProvider></MemoryRouter>);
+}
+
+async function fillSteps() {
+  fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Бизнес и продукты/ }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Онлайн/ }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+  await screen.findByRole('button', { name: /Буду слушателем/ });
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
+}
+
+describe('beta onboarding', () => {
+  beforeEach(() => {
+    localStorage.clear(); sessionStorage.clear(); ONBOARDING_ALLOWLIST.clear();
+    mockUserData = { city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
+    global.fetch = vi.fn().mockImplementation((_url, init) => Promise.resolve(init?.method === 'PATCH'
+      ? { ok: true }
+      : { ok: true, json: async () => ({ items: [{ id: 8, title: 'Настоящее мероприятие с сервера', event_type: ['Лекция'], city: ['Онлайн'] }] }) }));
+  });
+  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); delete window.Telegram; vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it.each([
+    [new Date(2026, 11, 4, 12), '2026-12-04', '2027-03-04'],
+    [new Date(2026, 0, 31, 12), '2026-01-31', '2026-04-30'],
+  ])('limits the welcome event to three calendar months from %s', async (now, from, to) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    await screen.findByText('Настоящее мероприятие с сервера');
+    const [url] = fetch.mock.calls.find(([url]) => url.includes('/api/v1/events?'));
+    const query = new URL(url).searchParams;
+    expect(query.get('date_from')).toBe(from);
+    expect(query.get('date_to')).toBe(to);
+    expect(query.getAll('city')).toEqual(['Санкт-Петербург']);
+    expect(query.get('sort')).toBe('importance');
+    expect(query.get('limit')).toBe('1');
+  });
+
+  it('does not expose the beta by navigating directly to its URL', async () => {
+    renderOnboarding();
+    expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('loads a real preview and only saves the expanded filters on completion', async () => {
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    expect(await screen.findByText('Настоящее мероприятие с сервера')).toBeInTheDocument();
+    await fillSteps();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
+    const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    const payload = JSON.parse(request.body);
+    expect(payload.city).toBe('Онлайн');
+    expect(payload.track.split(',')).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент']));
+    expect(payload.preferred_participation_types).toBe('Слушатель');
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('done');
+  });
+
+  it('keeps the selection and allows retry after a failed save', async () => {
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
+    fetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+    expect(screen.getByRole('button', { name: /Буду слушателем/ })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
+  });
+
+  it('shows selectable event types immediately and saves a deselected type correctly', async () => {
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
+    const types = screen.getByRole('group', { name: 'Типы мероприятий' });
+    expect(types).toBeVisible();
+    const lecture = within(types).getByRole('button', { name: 'Лекция' });
+    expect(lecture).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(lecture);
+    expect(lecture).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    await screen.findByRole('heading', { name: 'Мероприятия из API' });
+    const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    const typesSaved = JSON.parse(request.body).preferred_event_types.split(',');
+    expect(typesSaved).not.toContain('Лекция');
+    expect(typesSaved).toContain('Мастер-класс');
+  });
+
+  it('only accepts a catalog result and does not PATCH when cancelled', async () => {
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Бизнес и продукты/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+    fireEvent.change(await screen.findByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'казан' } });
+    fireEvent.click(await screen.findByRole('button', { name: /Казань.*Татарстан/ }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true'));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть онбординг' }));
+    expect(await screen.findByRole('heading', { name: 'Подборки' })).toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+  });
+
+  it('initializes a direct entry from the existing server preferences before creating its draft', async () => {
+    mockUserData = { city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+    await screen.findByRole('button', { name: /Технологии и разработка/ });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+    expect(await screen.findByRole('button', { name: 'Москва' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+    await screen.findByRole('button', { name: /Буду слушателем/ });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    await screen.findByRole('heading', { name: 'Мероприятия из API' });
+    const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    expect(JSON.parse(request.body)).toEqual({ city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' });
+  });
+
+  it('does not hide the next route native back button when the outgoing onboarding unmounts', async () => {
+    const hide = vi.fn();
+    window.Telegram = { WebApp: { BackButton: { show: vi.fn(), hide, onClick: vi.fn(), offClick: vi.fn() } } };
+    ONBOARDING_ALLOWLIST.add(42);
+    const view = renderOnboarding();
+    await screen.findByRole('button', { name: 'Подобрать мероприятия' });
+    view.unmount();
+    expect(hide).not.toHaveBeenCalled();
+    delete window.Telegram;
+  });
+});
