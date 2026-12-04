@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactCalendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
@@ -28,12 +28,15 @@ import placeIcon from "../../assets/icons/Place.svg";
 import partType from "../../assets/icons/partType.svg"
 import { recordEventView } from "../../utils/eventView.js";
 
+const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'));
+
 export function Profile() {
   const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
-  const { filters, setFilters, saveFilters, flushPendingSave, isSaving } = useUserFilters();
+  const { filters, filtersReady, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, isSaving } = useUserFilters();
+  const [filterSaveError, setFilterSaveError] = useState('');
   const { savedEvents, loading: savedLoading, unsaveEvent } = useSavedEvents();
   const { hiddenEvents, loading: hiddenLoading, unmarkNotInterested } = useNotInterested();
   const hasCalendar = hasFeature(CALENDAR_ALLOWLIST, userId);
@@ -159,9 +162,26 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
 
 const applyFilters = async () => {
   if (!token || !userData) return;
-  await saveFilters(filters);
-  window.scrollTo(0, 0);
-  navigate('/');
+  setFilterSaveError('');
+  try {
+    if (onboardingEnabled) await saveFiltersConfirmed(filters);
+    else await saveFilters(filters);
+    window.scrollTo(0, 0);
+    navigate('/');
+  } catch (failure) {
+    setFilterSaveError(failure.message || 'Не удалось сохранить фильтры. Попробуй ещё раз.');
+  }
+};
+
+const resetFilters = async () => {
+  setFilterSaveError('');
+  const empty = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
+  try {
+    if (onboardingEnabled) await saveFiltersConfirmed(empty);
+    else await saveFilters(empty);
+  } catch (failure) {
+    setFilterSaveError(failure.message || 'Не удалось сбросить фильтры. Попробуй ещё раз.');
+  }
 };
 
   useEffect(() => {
@@ -596,7 +616,7 @@ const copyInviteLink = () => {
 
       {onboardingEnabled && <div className="onboarding-beta-entry">
         <p>Тестовый онбординг: интересы, города и подходящие мероприятия.</p>
-        <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Настроить интересы'}</button>
+        <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Пройти онбординг'}</button>
       </div>}
 
       <div className="profile__tabs-content">
@@ -646,9 +666,12 @@ const copyInviteLink = () => {
           <div className="profile__filters-section">
             {!hasAllFilters && (
               <div className="profile-inactive-banner">
-                ⚠️ Дайджест неактивен — заполни все разделы
+                {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия.' : '⚠️ Дайджест неактивен — заполни все разделы'}
               </div>
             )}
+            {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров…</p>}>
+              <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false} />
+            </Suspense> : <>
             <div className="filter-section">
               <div className="filter-section-header">
                 <h3 className="filter-section__title">Категории</h3>
@@ -729,16 +752,19 @@ const copyInviteLink = () => {
                 ))}
               </div>
             </div>
+            </>}
+            {filterSaveError && <p className="profile-filter-error" role="alert">{filterSaveError}</p>}
             <button
               className={`apply-filters__btn ${isSaving ? 'saving' : ''}`}
               onClick={applyFilters}
-              disabled={isSaving}
+              disabled={isSaving || (onboardingEnabled && (!hasAllFilters || filtersReady === false))}
             >
               {isSaving ? 'Сохранение...' : 'Сохранить фильтры'}
             </button>
             <button
               className="reset-filters__btn"
-              onClick={() => saveFilters({ cities: [], categories: [], eventTypes: [], participationTypes: [] })}
+              onClick={resetFilters}
+              disabled={isSaving}
             >
               Сбросить всё
             </button>

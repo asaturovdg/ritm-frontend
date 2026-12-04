@@ -2,23 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { addMonths, format } from 'date-fns';
-import { ArrowLeft, ArrowRight, Brain, CalendarDays, Check, Code, Compass, Headphones, MapPin, MessagesSquare, PartyPopper, PenTool, Plus, Rocket, Tickets, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Headphones, MapPin, PartyPopper, Users } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
-import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../data/filters.js';
+import { PARTICIPATION_TYPES } from '../data/filters.js';
 import { useOnboardingBeta } from './context.js';
-import { createDraft, getGroupState, hasCompleteFilters, INTEREST_GROUPS, toggleInterestGroup } from './model.js';
+import { createDraft, hasCompleteFilters } from './model.js';
 import CityPicker from './CityPicker.jsx';
+import InterestPicker from './InterestPicker.jsx';
+import FilterChips from './FilterChips.jsx';
+import EventTypePicker from './EventTypePicker.jsx';
 import { subscribeBackButton } from '../platform/backButton.js';
 
-const GROUP_ICONS = { code: Code, brain: Brain, rocket: Rocket, compass: Compass, pen: PenTool, messages: MessagesSquare };
 const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где искать мероприятия?', 'Какой у тебя план?'];
-
-function TopicChips({ values, selected, onToggle, disabled, label, showSelectionMark = false }) {
-  return <div className="rp-chips" role="group" aria-label={label}>{values.map(value => <button key={value} type="button" className={`rp-chip${showSelectionMark ? ' rp-type-chip' : ''}`} aria-pressed={selected.includes(value)} onClick={() => onToggle(value)} disabled={disabled}>
-    {showSelectionMark && <span className="rp-type-checkbox" aria-hidden="true">{selected.includes(value) && <Check />}</span>}{value}
-  </button>)}</div>;
-}
 
 function EventPreview({ token }) {
   const [event, setEvent] = useState(null);
@@ -127,7 +123,7 @@ function Onboarding() {
     <header className="rp-header">
       {step > 0 && <button type="button" className="rp-icon" aria-label="Предыдущий шаг" onClick={back} disabled={saving || transitioning}><ArrowLeft /></button>}
       <span className="rp-brand">рИТм</span>
-      <button type="button" className="rp-icon onboarding-close" aria-label="Закрыть онбординг" onClick={close} disabled={saving}><X /></button>
+      <button type="button" className="onboarding-close" aria-label="Закрыть онбординг" onClick={close} disabled={saving}>Закрыть</button>
     </header>
     {step > 0 && <div className="rp-progress" aria-label={`Шаг ${step} из 3`}>{[1, 2, 3].map(value => <span key={value} className={value <= step ? 'rp-complete' : ''} />)}</div>}
     <div className="onboarding-body" ref={bodyRef}>
@@ -143,24 +139,15 @@ function Onboarding() {
             <span className="rp-kicker">{['', 'Интересы', 'Города и онлайн', 'Последний штрих'][step]}</span>
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
             <p className="rp-description">{['', 'Выбери одно или несколько направлений.', 'Выбери один или несколько городов. Для удалённого участия добавь «Онлайн».', 'Послушать, познакомиться, узнать новое? Начнём с этого.'][step]}</p>
-            {step === 1 && <>
-              <div className="rp-groups" role="group" aria-label="Направления интересов">{INTEREST_GROUPS.map(group => {
-                const Icon = GROUP_ICONS[group.icon]; const selected = getGroupState(draft.categories, group.id);
-                return <Motion.button type="button" key={group.id} className="rp-group" aria-pressed={selected} whileTap={reduced ? undefined : { scale: 0.97 }} onClick={() => setDraft(previous => ({ ...previous, categories: toggleInterestGroup(previous.categories, group.id) }))}>
-                  <span className="rp-group-icon"><Icon /></span><strong>{group.title}</strong><small>{selected === 'mixed' ? 'Выбрана часть тем' : group.note}</small><span className="rp-select-mark" aria-hidden="true">{selected ? <Check /> : <Plus />}</span>
-                </Motion.button>;
-              })}</div>
-              <details className="rp-details"><summary>Хочу выбрать отдельные темы</summary><p className="rp-small rp-detail-hint">Направление выбирает сразу несколько тем. Здесь можно уточнить каждую.</p><TopicChips values={CATEGORIES} selected={draft.categories} onToggle={value => toggle('categories', value)} label="Отдельные темы" /></details>
-            </>}
+            {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
             {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} />}
             {step === 3 && <>
               <button type="button" className="rp-listener" aria-pressed={draft.participationTypes.includes('Слушатель')} onClick={() => toggle('participationTypes', 'Слушатель')} disabled={saving}>
-                <span className="rp-listener-icon"><Headphones /></span><span><strong>Буду слушателем</strong><small>Приходить, узнавать и общаться</small></span><span className="rp-select-mark" aria-hidden="true">{draft.participationTypes.includes('Слушатель') ? <Check /> : <Plus />}</span>
+                <span className="rp-listener-icon"><Headphones /></span><span><strong>Буду слушателем</strong><small>Приходить, узнавать и общаться</small></span>
               </button>
-              <details className="rp-details"><summary>У меня другая роль</summary><TopicChips values={PARTICIPATION_TYPES} selected={draft.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={saving} label="Роли участия" /></details>
-              <div className="rp-format-box"><div className="rp-format-heading"><Tickets /><strong>Какие мероприятия показывать?</strong></div><p>{draft.eventTypes.length === EVENT_TYPES.length ? 'Все типы выбраны — нажми на ненужные, чтобы убрать.' : `Выбрано типов: ${draft.eventTypes.length} из ${EVENT_TYPES.length}. Нажми на тип, чтобы добавить или убрать его.`}</p>
-                <button type="button" className="rp-text-button" onClick={() => setDraft(previous => ({ ...previous, eventTypes: previous.eventTypes.length === EVENT_TYPES.length ? [] : [...EVENT_TYPES] }))} disabled={saving}>{draft.eventTypes.length === EVENT_TYPES.length ? 'Снять выбор со всех' : 'Выбрать все'}</button><TopicChips values={EVENT_TYPES} selected={draft.eventTypes} onToggle={value => toggle('eventTypes', value)} disabled={saving} label="Типы мероприятий" showSelectionMark />
-              </div><div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное.</span></div>
+              <details className="rp-details"><summary>У меня другая роль</summary><FilterChips values={PARTICIPATION_TYPES} selected={draft.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={saving} label="Роли участия" /></details>
+              <EventTypePicker selected={draft.eventTypes} onChange={values => setDraft(previous => ({ ...previous, eventTypes: values }))} disabled={saving} />
+              <div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное.</span></div>
             </>}
           </>}
         </Motion.section>
