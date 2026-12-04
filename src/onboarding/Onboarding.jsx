@@ -136,7 +136,7 @@ function Onboarding() {
             <EventPreview token={token} />
             <p className="rp-welcome-copy">Расскажи, что тебе интересно.<br />Подберу мероприятия по твоим интересам.</p>
           </> : <>
-            <span className="rp-kicker">{['', 'Интересы', 'Города и онлайн', 'Последний штрих'][step]}</span>
+            <span className="rp-kicker">{['', 'Интересы', 'Место', 'Последний штрих'][step]}</span>
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
             <p className="rp-description">{['', 'Выбери одно или несколько направлений.', 'Выбери один или несколько городов. Для удалённого участия добавь «Онлайн».', 'Послушать, познакомиться, узнать новое? Начнём с этого.'][step]}</p>
             {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
