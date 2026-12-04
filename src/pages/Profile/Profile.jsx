@@ -169,7 +169,7 @@ const applyFilters = async () => {
     window.scrollTo(0, 0);
     navigate('/');
   } catch (failure) {
-    setFilterSaveError(failure.message || 'Не удалось сохранить фильтры. Попробуй ещё раз.');
+    setFilterSaveError(failure.message || 'Не удалось сохранить фильтры — попробуй ещё раз');
   }
 };
 
@@ -180,7 +180,7 @@ const resetFilters = async () => {
     if (onboardingEnabled) await saveFiltersConfirmed(empty);
     else await saveFilters(empty);
   } catch (failure) {
-    setFilterSaveError(failure.message || 'Не удалось сбросить фильтры. Попробуй ещё раз.');
+    setFilterSaveError(failure.message || 'Не удалось сбросить фильтры — попробуй ещё раз');
   }
 };
 
@@ -615,7 +615,7 @@ const copyInviteLink = () => {
       </div>
 
       {onboardingEnabled && <div className="onboarding-beta-entry">
-        <p>Тестовый онбординг: интересы, города и подходящие мероприятия.</p>
+        <p>Тестовый онбординг: интересы, города и подходящие мероприятия</p>
         <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Пройти онбординг'}</button>
       </div>}
 
@@ -666,10 +666,10 @@ const copyInviteLink = () => {
           <div className="profile__filters-section">
             {!hasAllFilters && (
               <div className="profile-inactive-banner">
-                {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия.' : '⚠️ Дайджест неактивен — заполни все разделы'}
+                {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия' : '⚠️ Дайджест неактивен — заполни все разделы'}
               </div>
             )}
-            {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров…</p>}>
+            {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>
               <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false} />
             </Suspense> : <>
             <div className="filter-section">
@@ -759,7 +759,7 @@ const copyInviteLink = () => {
               onClick={applyFilters}
               disabled={isSaving || (onboardingEnabled && (!hasAllFilters || filtersReady === false))}
             >
-              {isSaving ? 'Сохранение...' : 'Сохранить фильтры'}
+              {isSaving ? 'Сохранение' : 'Сохранить фильтры'}
             </button>
             <button
               className="reset-filters__btn"

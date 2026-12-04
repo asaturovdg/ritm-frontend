@@ -94,12 +94,12 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
     <div className="profile-filter-flow">
       <FilterPanel id="interests" title="Интересы" summary={selectionSummary(filters.categories, CATEGORIES, 'Выбраны все направления')}>
         <button type="button" className="rp-text-button" disabled={disabled} onClick={() => update('categories', allTopics ? [] : [...new Set([...filters.categories, ...CATEGORIES])])}>{allTopics ? 'Снять выбор со всех' : 'Выбрать все'}</button>
-        <p className="rp-description">Выбирай направления или настраивай отдельные темы.</p>
+        <p className="rp-description">Выбирай направления или настраивай отдельные темы</p>
         <InterestPicker selected={filters.categories} onChange={values => update('categories', values)} disabled={disabled} />
       </FilterPanel>
       <FilterPanel id="cities" title="Где участвовать?" summary={selectionSummary(filters.cities)}><CityPicker selected={filters.cities} onToggle={value => toggle('cities', value)} disabled={disabled} /></FilterPanel>
       <FilterPanel id="types" title="Форматы" summary={selectionSummary(filters.eventTypes, EVENT_TYPES, 'Выбраны все типы')}><EventTypePicker selected={filters.eventTypes} onChange={values => update('eventTypes', values)} disabled={disabled} /></FilterPanel>
-      <FilterPanel id="roles" title="Роль участия" summary={selectionSummary(filters.participationTypes, PARTICIPATION_TYPES, 'Выбраны все роли')}><p className="rp-description">Можно выбрать несколько ролей.</p><FilterChips values={PARTICIPATION_TYPES} selected={filters.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={disabled} label="Роли участия" /></FilterPanel>
+      <FilterPanel id="roles" title="Роль участия" summary={selectionSummary(filters.participationTypes, PARTICIPATION_TYPES, 'Выбраны все роли')}><p className="rp-description">Можно выбрать несколько ролей</p><FilterChips values={PARTICIPATION_TYPES} selected={filters.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={disabled} label="Роли участия" /></FilterPanel>
     </div>
   </div>;
 }

@@ -23,7 +23,7 @@ export default function CityPicker({ selected, onToggle, disabled }) {
           <span>{city.name}<small className="rp-city-region">{city.region}</small></span><span className="rp-city-action">{selected.includes(city.name) ? 'Выбран' : 'Выбрать'}</span>
         </button>)}
       </div>
-      <p className="rp-small" role="status">{matches.length ? 'Выбери город из результатов поиска.' : 'Город не найден. Попробуй другое название.'}</p>
+      <p className="rp-small" role="status">{matches.length ? 'Выбери город из результатов поиска' : 'Город не найден — попробуй другое название'}</p>
     </>}
   </>;
 }

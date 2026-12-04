@@ -15,6 +15,6 @@ export default function InterestPicker({ selected, onChange, disabled }) {
         <span className="rp-group-icon"><Icon /></span><strong>{group.title}</strong><small>{pressed === 'mixed' ? 'Выбрана часть тем' : group.note}</small>
       </Motion.button>;
     })}</div>
-    <details className="rp-details"><summary>Хочу выбрать отдельные темы</summary><p className="rp-small rp-detail-hint">Направление выбирает сразу несколько тем. Здесь можно уточнить каждую.</p><FilterChips values={CATEGORIES} selected={selected} onToggle={value => onChange(selected.includes(value) ? selected.filter(topic => topic !== value) : [...selected, value])} disabled={disabled} label="Отдельные темы" /></details>
+    <details className="rp-details"><summary>Хочу выбрать отдельные темы</summary><p className="rp-small rp-detail-hint">Направление включает несколько тем, здесь можно изменить выбор</p><FilterChips values={CATEGORIES} selected={selected} onToggle={value => onChange(selected.includes(value) ? selected.filter(topic => topic !== value) : [...selected, value])} disabled={disabled} label="Отдельные темы" /></details>
   </>;
 }

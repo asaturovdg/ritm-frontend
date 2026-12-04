@@ -120,7 +120,7 @@ export function FiltersProvider({ children }) {
     try {
       const saved = await patchRef.current(filtersToSave, { refresh: false });
       if (!saved || savingFor !== userIdRef.current) {
-        throw new Error('Не удалось сохранить выбор. Попробуй ещё раз.');
+        throw new Error('Не удалось сохранить выбор — попробуй ещё раз');
       }
       filtersRef.current = filtersToSave;
       try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filtersToSave)); } catch { /* API remains the source of truth. */ }

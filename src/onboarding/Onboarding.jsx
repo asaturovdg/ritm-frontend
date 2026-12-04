@@ -47,7 +47,7 @@ export default function OnboardingRoute() {
   const auth = useAuth();
   const { enabled } = useOnboardingBeta();
   const { filtersReady } = useUserFilters();
-  if (!auth.isAuthReady || auth.isCheckingAuth || !filtersReady) return <div className="onboarding-wait" role="status">Загрузка…</div>;
+  if (!auth.isAuthReady || auth.isCheckingAuth || !filtersReady) return <div className="onboarding-wait" role="status">Загрузка</div>;
   if (!enabled) return <Navigate to="/profile" replace />;
   return <Onboarding key={auth.userId} />;
 }
@@ -106,7 +106,7 @@ function Onboarding() {
       markComplete();
       navigate('/', { replace: true });
     } catch (failure) {
-      if (mountedRef.current) setError(failure.message || 'Не удалось сохранить выбор. Попробуй ещё раз.');
+      if (mountedRef.current) setError(failure.message || 'Не удалось сохранить выбор — попробуй ещё раз');
     } finally {
       savingRef.current = false;
       if (mountedRef.current) setSaving(false);
@@ -132,13 +132,13 @@ function Onboarding() {
           {step === 0 ? <>
             <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
             <h1 ref={headingRef} tabIndex={-1}>А куда<br /><span className="rp-highlight">пойдём?</span></h1>
-            <p className="rp-intro">За новыми идеями.<br />За полезными знакомствами.</p>
+            <p className="rp-intro">За новыми идеями<br />За полезными знакомствами</p>
             <EventPreview token={token} />
-            <p className="rp-welcome-copy">Расскажи, что тебе интересно.<br />Подберу мероприятия по твоим интересам.</p>
+            <p className="rp-welcome-copy">Расскажи, что тебе интересно<br />Подберу мероприятия по твоим интересам</p>
           </> : <>
             <span className="rp-kicker">{['', 'Интересы', 'Место', 'Последний штрих'][step]}</span>
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
-            <p className="rp-description">{['', 'Выбери одно или несколько направлений.', 'Выбери один или несколько городов. Для удалённого участия добавь «Онлайн».', 'Послушать, познакомиться, узнать новое? Начнём с этого.'][step]}</p>
+            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или добавь «Онлайн» для удалённого участия', 'Послушать, познакомиться, узнать новое? Начнём с этого'][step]}</p>
             {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
             {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} />}
             {step === 3 && <>
@@ -147,7 +147,7 @@ function Onboarding() {
               </button>
               <details className="rp-details"><summary>У меня другая роль</summary><FilterChips values={PARTICIPATION_TYPES} selected={draft.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={saving} label="Роли участия" /></details>
               <EventTypePicker selected={draft.eventTypes} onChange={values => setDraft(previous => ({ ...previous, eventTypes: values }))} disabled={saving} />
-              <div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное.</span></div>
+              <div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное</span></div>
             </>}
           </>}
         </Motion.section>
@@ -155,8 +155,8 @@ function Onboarding() {
     </div>
     <footer id="rp-footer">
       {error && <p className="onboarding-error" role="alert">{error}</p>}
-      {!valid && <p id="rp-validation" className="rp-small">{step === 1 ? 'Выбери хотя бы одно направление.' : step === 2 ? 'Выбери город или «Онлайн».' : 'Выбери хотя бы один тип мероприятия и роль.'}</p>}
-      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор…' : ['Подобрать мероприятия', 'Продолжить', 'Продолжить', 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
+      {!valid && <p id="rp-validation" className="rp-small">{step === 1 ? 'Выбери хотя бы одно направление' : step === 2 ? 'Выбери город или «Онлайн»' : 'Выбери хотя бы один тип мероприятия и роль'}</p>}
+      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Подобрать мероприятия', 'Продолжить', 'Продолжить', 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
       {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
     </footer>
   </div>;

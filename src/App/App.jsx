@@ -273,7 +273,7 @@ export default function App() {
                     <Route path='/' element={<EventsDigest />} />
                     <Route path='/events/:id' element={<Event />} />
                     <Route path='/profile' element={<Profile />} />
-                    <Route path='/onboarding' element={<Suspense fallback={<div className="onboarding-wait" role="status">Загрузка…</div>}><OnboardingRoute /></Suspense>} />
+                    <Route path='/onboarding' element={<Suspense fallback={<div className="onboarding-wait" role="status">Загрузка</div>}><OnboardingRoute /></Suspense>} />
                     <Route path='/submissions' element={<Submissions />} />
                     <Route path='/moderation' element={<Moderation />} />
                     <Route path='/invite/assistant/:token' element={<InviteAccept />} />
