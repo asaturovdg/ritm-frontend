@@ -2,7 +2,7 @@
 
 ## Включение
 
-Ветка `codex/onboarding-beta`, базовая ветка `main`. В `ONBOARDING_ALLOWLIST` в `src/data/featureFlags.js` включён пользователь API с ID `88`. Остальным функция недоступна, включая администраторов вне списка. Чтобы добавить тестировщиков, указать их ID из `/users/me` и пересобрать frontend:
+Ветка `codex/onboarding-beta`, базовая ветка `main`. В `ONBOARDING_ALLOWLIST` в `src/data/featureFlags.js` включены пользователи API с ID `88` и `147`. Остальным функция недоступна, включая администраторов вне списка. Чтобы добавить тестировщиков, указать их ID из `/users/me` и пересобрать frontend:
 
 ```js
 export const ONBOARDING_ALLOWLIST = new Set([123, 456]);

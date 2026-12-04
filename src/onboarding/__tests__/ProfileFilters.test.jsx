@@ -20,11 +20,12 @@ function renderProfile() {
 }
 
 describe('shared beta profile filters', () => {
+  const originalAllowlist = [...ONBOARDING_ALLOWLIST];
   beforeEach(() => {
     ONBOARDING_ALLOWLIST.add(88); localStorage.clear(); sessionStorage.clear();
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
   });
-  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); ONBOARDING_ALLOWLIST.add(88); vi.restoreAllMocks(); });
+  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); originalAllowlist.forEach(id => ONBOARDING_ALLOWLIST.add(id)); vi.restoreAllMocks(); });
 
   it('uses the onboarding groups, city search and roles to save actual profile filters', async () => {
     renderProfile();
