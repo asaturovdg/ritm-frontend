@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
+import { addMonths, format } from 'date-fns';
 import { ArrowLeft, ArrowRight, Brain, CalendarDays, Check, Code, Compass, Headphones, MapPin, MessagesSquare, PartyPopper, PenTool, Plus, Rocket, Tickets, Users, X } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
@@ -21,8 +22,10 @@ function EventPreview({ token }) {
   const [event, setEvent] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
-    const today = new Date().toLocaleDateString('sv-SE');
-    fetch(`https://ritmevents.ru/api/v1/events?date_from=${today}&limit=1&sort=importance`, {
+    const now = new Date();
+    const today = format(now, 'yyyy-MM-dd');
+    const periodEnd = format(addMonths(now, 3), 'yyyy-MM-dd');
+    fetch(`https://ritmevents.ru/api/v1/events?date_from=${today}&date_to=${periodEnd}&limit=1&sort=importance`, {
       headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
     }).then(response => response.ok ? response.json() : null)
       .then(data => { if (!controller.signal.aborted) setEvent(data?.items?.[0] ?? null); })

@@ -41,7 +41,23 @@ describe('beta onboarding', () => {
       ? { ok: true }
       : { ok: true, json: async () => ({ items: [{ id: 8, title: 'Настоящее мероприятие с сервера', event_type: ['Лекция'], city: ['Онлайн'] }] }) }));
   });
-  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); delete window.Telegram; vi.restoreAllMocks(); });
+  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); delete window.Telegram; vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  it.each([
+    [new Date(2026, 11, 4, 12), '2026-12-04', '2027-03-04'],
+    [new Date(2026, 0, 31, 12), '2026-01-31', '2026-04-30'],
+  ])('limits the welcome event to three calendar months from %s', async (now, from, to) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(now);
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    await screen.findByText('Настоящее мероприятие с сервера');
+    const [url] = fetch.mock.calls.find(([url]) => url.includes('/api/v1/events?'));
+    const query = new URL(url).searchParams;
+    expect(query.get('date_from')).toBe(from);
+    expect(query.get('date_to')).toBe(to);
+    expect(query.get('sort')).toBe('importance');
+    expect(query.get('limit')).toBe('1');
+  });
 
   it('does not expose the beta by navigating directly to its URL', async () => {
     renderOnboarding();
