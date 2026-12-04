@@ -8,7 +8,6 @@
   .onboarding svg{width:20px;height:20px;flex-shrink:0;stroke-width:1.7}
   .onboarding .rp-header{display:flex;align-items:center;gap:12px;min-height:36px;margin-bottom:24px}
   .onboarding .rp-brand{font-size:27px;font-weight:700;letter-spacing:-.04em;color:var(--p-navy);display:inline-flex;align-items:baseline;gap:4px}
-  .onboarding #rp-step-label{margin-left:auto}
   .onboarding .rp-small{font-size:12px;color:var(--p-secondary);margin:12px 0 0;line-height:1.5}
   .onboarding .rp-header .rp-small{margin:0}
   .onboarding .rp-icon{border:0;background:var(--p-muted);border-radius:50%;min-width:36px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;padding:8px;color:var(--p-text)}
@@ -28,7 +27,6 @@
   .onboarding .rp-welcome-copy{font-size:13px;color:#e0e8ff;margin:0}
   .onboarding.rp-welcome{background:light-dark(#1032a1,#142d65);border-color:transparent;color:#fff}
   .onboarding.rp-welcome .rp-brand{color:#fff}
-  .onboarding.rp-welcome #rp-step-label{color:#c7d7ff}
   .onboarding.rp-welcome .rp-cta{background:#bff5e3;color:#153d42}
   .onboarding.rp-welcome .rp-footer-note{color:#c7d7ff}
   .onboarding .rp-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -87,7 +85,6 @@
   .onboarding .rp-format-heading{display:flex;align-items:center;gap:8px}
   .onboarding .rp-format-heading strong{font-size:14px;font-weight:600;line-height:1.3}
   .onboarding .rp-format-box p{font-size:12px;color:var(--p-secondary);margin:10px 0 0}
-  .onboarding .rp-format-box .rp-details{margin-top:14px;padding-top:10px}
   .onboarding .rp-almost{display:flex;align-items:center;gap:10px;color:var(--p-secondary);font-size:12px;margin:24px 0 0}
   .onboarding .rp-text-button{color:var(--p-navy);background:transparent;border:0;padding:8px 0;font-size:12px!important;font-weight:500}
   .onboarding .rp-success{display:inline-flex;gap:6px;align-items:center;background:var(--p-mint);color:var(--p-text);font-size:11px;font-weight:500;border-radius:20px;padding:6px 10px;margin-bottom:20px}
@@ -125,7 +122,7 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .onboarding .rp-progress { flex-shrink: 0; }
 .onboarding .onboarding-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 3px 4px 12px; margin: -3px -4px 0; }
 .onboarding #rp-footer { flex-shrink: 0; margin-top: 16px; padding-bottom: env(safe-area-inset-bottom, 0); }
-.onboarding .onboarding-close { margin-left: 4px; }
+.onboarding .onboarding-close { margin-left: auto; }
 .onboarding.rp-welcome .onboarding-close { background: #ffffff1a; color: #fff; }
 .onboarding .rp-group { cursor: pointer; }
 .onboarding button, .onboarding summary { cursor: pointer; }
@@ -141,6 +138,9 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .onboarding-beta-entry p { font-size: 13px; margin: 0 0 10px; }
 .onboarding-beta-entry button { padding: 8px 12px; border-radius: 7px; color: var(--color-on-accent); background: var(--color-accent); font-weight: 600; cursor: pointer; }
 .page-wrapper--onboarding { padding-bottom: 0; overflow: hidden; }
+.onboarding .rp-type-chip { display: inline-flex; align-items: center; gap: 6px; }
+.onboarding .rp-type-checkbox { width: 13px; height: 13px; border: 1px solid currentColor; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.onboarding .rp-type-checkbox svg { width: 11px; height: 11px; stroke-width: 2; }
 @media (max-height: 850px) {
   .onboarding:not(.rp-welcome) h1 { font-size: 32px; }
   .onboarding .rp-kicker { margin-bottom: 12px; }

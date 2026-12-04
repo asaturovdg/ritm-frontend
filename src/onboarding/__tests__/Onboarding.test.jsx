@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FiltersProvider } from '../../components/FiltersContext.jsx';
 import { WhatsNewProvider } from '../../components/WhatsNew/WhatsNewContext.jsx';
@@ -90,6 +90,22 @@ describe('beta onboarding', () => {
     expect(screen.getByRole('button', { name: /Буду слушателем/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
+  });
+
+  it('shows selectable event types immediately and saves a deselected type correctly', async () => {
+    ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
+    const types = screen.getByRole('group', { name: 'Типы мероприятий' });
+    expect(types).toBeVisible();
+    const lecture = within(types).getByRole('button', { name: 'Лекция' });
+    expect(lecture).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(lecture);
+    expect(lecture).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
+    await screen.findByRole('heading', { name: 'Мероприятия из API' });
+    const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    const typesSaved = JSON.parse(request.body).preferred_event_types.split(',');
+    expect(typesSaved).not.toContain('Лекция');
+    expect(typesSaved).toContain('Мастер-класс');
   });
 
   it('only accepts a catalog result and does not PATCH when cancelled', async () => {

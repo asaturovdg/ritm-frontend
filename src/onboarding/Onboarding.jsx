@@ -14,8 +14,10 @@ import { subscribeBackButton } from '../platform/backButton.js';
 const GROUP_ICONS = { code: Code, brain: Brain, rocket: Rocket, compass: Compass, pen: PenTool, messages: MessagesSquare };
 const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где искать мероприятия?', 'Какой у тебя план?'];
 
-function TopicChips({ values, selected, onToggle, disabled, label }) {
-  return <div className="rp-chips" role="group" aria-label={label}>{values.map(value => <button key={value} type="button" className="rp-chip" aria-pressed={selected.includes(value)} onClick={() => onToggle(value)} disabled={disabled}>{value}</button>)}</div>;
+function TopicChips({ values, selected, onToggle, disabled, label, showSelectionMark = false }) {
+  return <div className="rp-chips" role="group" aria-label={label}>{values.map(value => <button key={value} type="button" className={`rp-chip${showSelectionMark ? ' rp-type-chip' : ''}`} aria-pressed={selected.includes(value)} onClick={() => onToggle(value)} disabled={disabled}>
+    {showSelectionMark && <span className="rp-type-checkbox" aria-hidden="true">{selected.includes(value) && <Check />}</span>}{value}
+  </button>)}</div>;
 }
 
 function EventPreview({ token }) {
@@ -124,7 +126,7 @@ function Onboarding() {
   return <div className={`onboarding${step === 0 ? ' rp-welcome' : ''}`} aria-busy={saving}>
     <header className="rp-header">
       {step > 0 && <button type="button" className="rp-icon" aria-label="Предыдущий шаг" onClick={back} disabled={saving || transitioning}><ArrowLeft /></button>}
-      <span className="rp-brand">рИТм</span><span className="rp-small" id="rp-step-label">{step > 0 ? `${step} / 3` : ''}</span>
+      <span className="rp-brand">рИТм</span>
       <button type="button" className="rp-icon onboarding-close" aria-label="Закрыть онбординг" onClick={close} disabled={saving}><X /></button>
     </header>
     {step > 0 && <div className="rp-progress" aria-label={`Шаг ${step} из 3`}>{[1, 2, 3].map(value => <span key={value} className={value <= step ? 'rp-complete' : ''} />)}</div>}
@@ -156,8 +158,8 @@ function Onboarding() {
                 <span className="rp-listener-icon"><Headphones /></span><span><strong>Буду слушателем</strong><small>Приходить, узнавать и общаться</small></span><span className="rp-select-mark" aria-hidden="true">{draft.participationTypes.includes('Слушатель') ? <Check /> : <Plus />}</span>
               </button>
               <details className="rp-details"><summary>У меня другая роль</summary><TopicChips values={PARTICIPATION_TYPES} selected={draft.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={saving} label="Роли участия" /></details>
-              <div className="rp-format-box"><div className="rp-format-heading"><Tickets /><strong>Открыт к разным форматам</strong></div><p>{draft.eventTypes.length === EVENT_TYPES.length ? 'Лекции, митапы, мастер-классы и другие мероприятия. Все 17 типов уже выбраны.' : `Выбрано типов мероприятий: ${draft.eventTypes.length}.`}</p>
-                <details className="rp-details"><summary>Настроить типы мероприятий</summary><button type="button" className="rp-text-button" onClick={() => setDraft(previous => ({ ...previous, eventTypes: previous.eventTypes.length === EVENT_TYPES.length ? [] : [...EVENT_TYPES] }))} disabled={saving}>{draft.eventTypes.length === EVENT_TYPES.length ? 'Очистить все' : 'Выбрать все'}</button><TopicChips values={EVENT_TYPES} selected={draft.eventTypes} onToggle={value => toggle('eventTypes', value)} disabled={saving} label="Типы мероприятий" /></details>
+              <div className="rp-format-box"><div className="rp-format-heading"><Tickets /><strong>Какие мероприятия показывать?</strong></div><p>{draft.eventTypes.length === EVENT_TYPES.length ? 'Все типы выбраны — нажми на ненужные, чтобы убрать.' : `Выбрано типов: ${draft.eventTypes.length} из ${EVENT_TYPES.length}. Нажми на тип, чтобы добавить или убрать его.`}</p>
+                <button type="button" className="rp-text-button" onClick={() => setDraft(previous => ({ ...previous, eventTypes: previous.eventTypes.length === EVENT_TYPES.length ? [] : [...EVENT_TYPES] }))} disabled={saving}>{draft.eventTypes.length === EVENT_TYPES.length ? 'Снять выбор со всех' : 'Выбрать все'}</button><TopicChips values={EVENT_TYPES} selected={draft.eventTypes} onToggle={value => toggle('eventTypes', value)} disabled={saving} label="Типы мероприятий" showSelectionMark />
               </div><div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное.</span></div>
             </>}
           </>}
