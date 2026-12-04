@@ -134,14 +134,62 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .page-wrapper--onboarding { padding-bottom: 0; overflow: hidden; }
 .onboarding .onboarding-close { padding: 8px; border: 0; border-radius: 7px; color: var(--p-navy); background: transparent; font-size: 12px; font-weight: 500; min-height: 36px; }
 .onboarding.rp-welcome .onboarding-close { color: #fff; background: #ffffff1a; }
-.profile-filter-picker { color: var(--p-text); font-size: 14px; line-height: 1.55; }
-.profile-filter-picker .profile-filter-tabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 0; border-bottom: 1px solid var(--p-border); background: var(--p-bg); margin-bottom: 18px; }
-.profile-filter-picker .profile-filter-tab { flex: 1; min-width: 0; min-height: 44px; padding: 10px 4px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--p-secondary); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.profile-filter-picker .profile-filter-tab[aria-selected=true] { color: var(--p-navy); border-bottom-color: var(--p-navy); font-weight: 600; }
+.profile-filter-picker {
+  display: grid;
+  grid-template-columns: 63px minmax(0, 1fr);
+  align-items: start;
+  background: var(--p-soft);
+  border: 1px solid var(--p-border);
+  border-radius: 12px;
+  color: var(--p-text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.profile-filter-picker .profile-filter-tabs {
+  --filter-tab-height: 56px;
+  position: sticky;
+  top: 4px;
+  z-index: 1;
+  padding: 5px 0;
+}
+.profile-filter-picker .profile-filter-marker {
+  position: absolute;
+  inset: 5px -1px auto 4px;
+  height: var(--filter-tab-height);
+  border-radius: 9px 0 0 9px;
+  background: var(--p-bg);
+  transform: translateY(calc(var(--active-filter) * var(--filter-tab-height)));
+  transition: transform 230ms ease;
+}
+.profile-filter-picker .profile-filter-tab {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  height: var(--filter-tab-height);
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--p-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.profile-filter-picker .profile-filter-tab[aria-current] { color: var(--p-navy); font-weight: 700; }
 .profile-filter-picker .profile-filter-tab:focus-visible { outline-offset: -3px; }
+.profile-filter-picker .profile-filter-tab svg { width: 17px; height: 17px; }
+.profile-filter-picker .profile-filter-flow { min-width: 0; background: var(--p-bg); border-radius: 0 11px 11px 0; }
+.profile-filter-picker .profile-picker-panel { padding: 14px 10px 20px; overflow-wrap: anywhere; }
+.profile-filter-picker .profile-picker-panel + .profile-picker-panel { border-top: 1px solid var(--p-border); }
+@media (prefers-reduced-motion: reduce) { .profile-filter-picker .profile-filter-marker { transition: none; } }
 .profile-filter-picker .profile-picker-current { margin: 0 0 14px; color: var(--p-secondary); font-size: 12px; line-height: 1.5; }
 .profile-filter-picker .profile-filter-title { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
-.profile-filter-picker .rp-group { min-height: 128px; padding: 12px; gap: 6px; }
+.profile-filter-picker .rp-group { min-height: 96px; padding: 8px; gap: 5px; }
+.profile-filter-picker .rp-group strong { font-size: 12px; }
+.profile-filter-picker .rp-group-icon { width: 30px; height: 30px; }
+.profile-filter-picker .rp-group-icon svg { width: 20px; height: 20px; }
+.profile-filter-picker .rp-format-box { padding: 10px; }
 .profile-filter-picker .rp-format-box { margin-top: 0; }
 .profile-filter-picker .rp-description { margin-bottom: 16px; }
 :is(.onboarding, .profile-filter-picker) .rp-city-action { font-size: 12px; font-weight: 500; color: var(--p-navy); }
@@ -155,3 +203,5 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   :is(.onboarding, .profile-filter-picker) .rp-group-icon { width: 32px; height: 32px; border-radius: 10px; }
   :is(.onboarding, .profile-filter-picker) .rp-group-icon svg { width: 22px; height: 22px; }
 }
+
+@media (max-height: 700px) { .profile-filter-picker .profile-filter-tabs { --filter-tab-height: 48px; } }

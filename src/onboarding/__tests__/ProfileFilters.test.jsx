@@ -28,7 +28,7 @@ describe('shared beta profile filters', () => {
 
   it('uses the onboarding groups, city search and roles to save actual profile filters', async () => {
     renderProfile();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Интересы' }, { timeout: 5000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 }));
     const groups = await screen.findByRole('group', { name: 'Направления интересов' });
     expect(groups).toBeVisible();
     expect(within(groups).getAllByRole('button')).toHaveLength(6);
@@ -36,16 +36,16 @@ describe('shared beta profile filters', () => {
     expect(business).toHaveAttribute('aria-pressed', 'mixed');
     fireEvent.click(business);
     expect(business).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Место' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Место' }));
     fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'томск' } });
     fireEvent.click(await screen.findByRole('button', { name: /^Томск.*Томская/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Казань' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Форматы' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Форматы' }));
     const types = screen.getByRole('group', { name: 'Типы мероприятий' });
     fireEvent.click(within(types).getByRole('button', { name: 'Лекция' }));
     expect(screen.getByRole('button', { name: 'Сохранить фильтры' })).toBeDisabled();
     fireEvent.click(within(types).getByRole('button', { name: 'Мастер-класс' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Роль' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Роль' }));
     const roles = screen.getByRole('group', { name: 'Роли участия' });
     fireEvent.click(within(roles).getByRole('button', { name: 'Слушатель' }));
     fireEvent.click(within(roles).getByRole('button', { name: 'Спикер' }));
@@ -59,30 +59,36 @@ describe('shared beta profile filters', () => {
     expect(payload.preferred_participation_types).toBe('Слушатель');
   });
 
-  it('switches filter tabs with keyboard without resetting choices or city search', async () => {
+  it('keeps sections in one scroll flow and follows the current section', async () => {
     renderProfile();
-    const interests = await screen.findByRole('tab', { name: 'Интересы' }, { timeout: 5000 });
-    expect(interests).toHaveAttribute('aria-selected', 'true');
-    expect(within(screen.getByRole('tablist', { name: 'Разделы фильтров' })).getAllByRole('tab')).toHaveLength(4);
-    expect(screen.getByRole('group', { name: 'Направления интересов' })).toBeVisible();
-    fireEvent.keyDown(interests, { key: 'ArrowRight' });
-    const cities = screen.getByRole('tab', { name: 'Место' });
-    expect(cities).toHaveAttribute('aria-selected', 'true');
-    expect(cities).toHaveFocus();
+    const interests = await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 });
+    const navigation = screen.getByRole('navigation', { name: 'Разделы фильтров' });
+    expect(within(navigation).getAllByRole('button')).toHaveLength(4);
+    expect(interests).toHaveAttribute('aria-current', 'location');
+    const flow = screen.getByRole('region', { name: 'Место' }).closest('.profile-subtab-panel');
+    const panels = ['Интересы', 'Место', 'Форматы', 'Роль'].map(name => screen.getByRole('region', { name }));
+    panels.forEach((panel, index) => {
+      vi.spyOn(panel, 'getBoundingClientRect').mockImplementation(() => ({ top: index * 350 - flow.scrollTop }));
+    });
+    flow.scrollTo = vi.fn(({ top }) => {
+      flow.scrollTop = top;
+      fireEvent.scroll(flow);
+    });
+
+    fireEvent.click(within(navigation).getByRole('button', { name: 'Место' }));
+    expect(flow.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 350 }));
+    expect(within(navigation).getByRole('button', { name: 'Место' })).toHaveAttribute('aria-current', 'location');
     fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'каз' } });
-    const formats = screen.getByRole('tab', { name: 'Форматы' });
-    fireEvent.click(formats);
-    expect(screen.getByRole('group', { name: 'Типы мероприятий' })).toBeVisible();
-    expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument();
-    fireEvent.keyDown(formats, { key: 'Home' });
-    expect(interests).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('button', { name: /Бизнес и продукты/ })).toHaveAttribute('aria-pressed', 'mixed');
-    fireEvent.click(cities);
+
+    flow.scrollTop = 700;
+    fireEvent.scroll(flow);
+    expect(within(navigation).getByRole('button', { name: 'Форматы' })).toHaveAttribute('aria-current', 'location');
+    expect(interests).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('group', { name: 'Направления интересов' })).toBeVisible();
+
+    fireEvent.click(within(navigation).getByRole('button', { name: 'Место' }));
     expect(screen.getByRole('searchbox', { name: 'Поиск города' })).toHaveValue('каз');
     expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.keyDown(cities, { key: 'End' });
-    expect(screen.getByRole('tab', { name: 'Роль' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('group', { name: 'Роли участия' })).toBeVisible();
   });
 
   it('retains the existing profile filter UI outside the beta', async () => {
