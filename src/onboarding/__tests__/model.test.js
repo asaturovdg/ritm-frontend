@@ -1,0 +1,50 @@
+import { describe, it, expect } from 'vitest';
+import { CATEGORIES, EVENT_TYPES } from '../../data/filters.js';
+import { canAccessOnboarding, createDraft, toggleInterestGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, INTEREST_GROUPS } from '../model.js';
+import { searchCities } from '../cities.js';
+
+describe('onboarding model', () => {
+  it('only enables explicitly listed authenticated accounts, without an admin bypass', () => {
+    const auth = { userId: '42', isAuthReady: true, isCheckingAuth: false, showInputCode: false };
+    expect(canAccessOnboarding(new Set(), { ...auth, userData: { is_admin: true } })).toBe(false);
+    expect(canAccessOnboarding(new Set([42]), auth)).toBe(true);
+    expect(canAccessOnboarding(new Set([42]), { ...auth, isAuthReady: false })).toBe(false);
+    expect(canAccessOnboarding(new Set([42]), { ...auth, showInputCode: true })).toBe(false);
+    expect(canAccessOnboarding(new Set([0]), { ...auth, userId: null })).toBe(false);
+  });
+
+  it('uses defaults for a new user without mutating existing filters', () => {
+    const filters = { categories: [], cities: [], eventTypes: [], participationTypes: [] };
+    const draft = createDraft(filters);
+    expect(draft.eventTypes).toEqual(EVENT_TYPES);
+    expect(draft.participationTypes).toEqual(['Слушатель']);
+    draft.cities.push('Москва');
+    expect(filters.cities).toEqual([]);
+    expect(hasCompleteFilters(draft)).toBe(false);
+  });
+
+  it('expands groups into real topics and preserves unrelated precise choices', () => {
+    const group = INTEREST_GROUPS.find(g => g.id === 'business');
+    const selected = toggleInterestGroup(['Кибербезопасность'], group.id);
+    expect(selected).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент', 'Бизнес-анализ', 'Системный анализ', 'Кибербезопасность']));
+    expect(getGroupState(['Бизнес'], group.id)).toBe('mixed');
+    expect(toggleInterestGroup(selected, group.id)).toEqual(['Кибербезопасность']);
+    expect(new Set(INTEREST_GROUPS.flatMap(g => g.topics))).toEqual(new Set(CATEGORIES));
+  });
+
+  it('searches the catalog rather than accepting arbitrary names', () => {
+    expect(searchCities('казан').some(c => c.name === 'Казань')).toBe(true);
+    expect(searchCities('Санкт Петер').some(c => c.name === 'Санкт-Петербург')).toBe(true);
+    expect(searchCities('город которого не бывает')).toEqual([]);
+    expect(searchCities('томск').some(c => c.name === 'Томск')).toBe(true);
+  });
+
+  it('only offers onboarding on home entry and preserves event, calendar and invitation links', () => {
+    expect(shouldOfferOnboarding({ pathname: '/', search: '' }, '/featured', null)).toBe(true);
+    expect(shouldOfferOnboarding({ pathname: '/events/8', search: '' }, '/', null)).toBe(false);
+    expect(shouldOfferOnboarding({ pathname: '/', search: '?redirect=/invite/assistant/x' }, '/', null)).toBe(false);
+    for (const param of ['event_8', 'cal_google_8', 'calerr_google_8', 'invite_x']) {
+      expect(shouldOfferOnboarding({ pathname: '/', search: '' }, '/', param)).toBe(false);
+    }
+  });
+});

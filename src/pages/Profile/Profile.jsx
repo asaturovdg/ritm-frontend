@@ -16,6 +16,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
 import { useAppTabs } from "../../hooks/useAppTabs.js";
 import { useCustomCities } from "../../hooks/useCustomCities.js";
+import { useOnboardingBeta } from '../../onboarding/context.js';
 import { ProfileUserBadge } from "./ProfileUserBadge.jsx";
 import { ProfileSettingsModal } from "./ProfileSettingsModal.jsx";
 import { utcHourToLocal, localHourToUtc } from "../../utils/digestTime.js";
@@ -28,6 +29,7 @@ import partType from "../../assets/icons/partType.svg"
 import { recordEventView } from "../../utils/eventView.js";
 
 export function Profile() {
+  const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
@@ -591,6 +593,11 @@ const copyInviteLink = () => {
           </button>
         ))}
       </div>
+
+      {onboardingEnabled && <div className="onboarding-beta-entry">
+        <p>Тестовый онбординг: интересы, города и подходящие мероприятия.</p>
+        <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Настроить интересы'}</button>
+      </div>}
 
       <div className="profile__tabs-content">
          {showFilterSuccessModal && (

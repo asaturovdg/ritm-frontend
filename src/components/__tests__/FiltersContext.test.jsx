@@ -113,3 +113,30 @@ describe('FiltersContext — beforeunload listener', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe('FiltersContext — confirmed onboarding save', () => {
+  beforeEach(() => { sessionStorage.clear(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('does not publish the new filters if the server rejects the save', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 500 });
+    const { result } = renderHook(() => useFilters(), { wrapper });
+    const previous = result.current.filters;
+    await act(async () => {
+      await expect(result.current.saveFiltersConfirmed(filtersB)).rejects.toThrow();
+    });
+    expect(result.current.filters).toEqual(previous);
+    expect(JSON.parse(sessionStorage.getItem('user_filters_session'))).toEqual(previous);
+  });
+
+  it('updates context and storage only after a successful PATCH', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true });
+    const { result } = renderHook(() => useFilters(), { wrapper });
+    await act(async () => { await result.current.saveFiltersConfirmed(filtersB); });
+    expect(result.current.filters).toEqual(filtersB);
+    expect(JSON.parse(sessionStorage.getItem('user_filters_session'))).toEqual(filtersB);
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/users/42/filters'), expect.objectContaining({
+      method: 'PATCH', body: JSON.stringify({ city: 'Санкт-Петербург', track: 'IT', preferred_event_types: 'Митап', preferred_participation_types: 'Офлайн' }),
+    }));
+  });
+});

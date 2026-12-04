@@ -3,6 +3,7 @@ import { useAuth } from './AuthContext.jsx';
 
 const API_URL = 'https://ritmevents.ru/api/v1';
 const FILTERS_KEY = 'user_filters_session';
+const FILTERS_OWNER_KEY = 'user_filters_session_user';
 
 const parseField = (v) =>
   v ? v.split(',').map(s => s.trim()).filter(s => s && s !== 'string') : [];
@@ -16,28 +17,33 @@ export const parseFiltersFromUserData = (userData) => ({
 
 const EMPTY_FILTERS = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
 
+const getSessionFilters = userId => {
+  try {
+    if (userId == null || sessionStorage.getItem(FILTERS_OWNER_KEY) !== String(userId)) return null;
+    const stored = JSON.parse(sessionStorage.getItem(FILTERS_KEY));
+    return Object.keys(EMPTY_FILTERS).every(key => Array.isArray(stored?.[key]) && stored[key].every(value => typeof value === 'string')) ? stored : null;
+  } catch { return null; }
+};
+
 const FiltersContext = createContext(null);
 
 export function FiltersProvider({ children }) {
   const { token, userId, userData, refreshUserData } = useAuth();
-  const [filters, setFiltersState] = useState(() => {
-    try {
-      const stored = sessionStorage.getItem(FILTERS_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-    return EMPTY_FILTERS;
-  });
+  const [filters, setFiltersState] = useState(() => getSessionFilters(userId) || EMPTY_FILTERS);
   const [isSaving, setIsSaving] = useState(false);
+  const [initializedFor, setInitializedFor] = useState(null);
 
-  const initializedRef = useRef(false);
+  const initializedRef = useRef(null);
   // Always-current values for use inside async callbacks / setTimeout
   const filtersRef = useRef(filters);
   const saveTimerRef = useRef(null);
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   // patchRef points to the latest closure so setTimeout never captures stale token/userId
   const patchRef = useRef(null);
 
-  patchRef.current = useCallback(async (filtersToSave) => {
-    if (!token || !userId) return;
+  patchRef.current = useCallback(async (filtersToSave, { refresh = true } = {}) => {
+    if (!token || !userId) return false;
     try {
       const res = await fetch(`${API_URL}/users/${userId}/filters`, {
         method: 'PATCH',
@@ -50,31 +56,32 @@ export function FiltersProvider({ children }) {
         }),
       });
       if (res.ok) {
-        await refreshUserData();
+        if (refresh) await refreshUserData();
+        return true;
       } else {
         console.error('Ошибка сохранения фильтров на сервер:', res.status, await res.text().catch(() => ''));
       }
     } catch (err) {
       console.error('Ошибка сохранения фильтров:', err);
     }
+    return false;
   }, [token, userId, refreshUserData]);
 
-  // Initialize once: sessionStorage (survives navigation) → userData (server)
+  // Wait for this account's server data; never hydrate from another user's cache.
   useEffect(() => {
-    if (!userData || initializedRef.current) return;
-    initializedRef.current = true;
+    if (!userData || userId == null || initializedRef.current === userId) return;
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
+    initializedRef.current = userId;
+    const initial = getSessionFilters(userId) || parseFiltersFromUserData(userData);
+    filtersRef.current = initial;
+    setFiltersState(initial);
+    setInitializedFor(userId);
     try {
-      const stored = sessionStorage.getItem(FILTERS_KEY);
-      const initial = stored ? JSON.parse(stored) : parseFiltersFromUserData(userData);
-      filtersRef.current = initial;
       sessionStorage.setItem(FILTERS_KEY, JSON.stringify(initial));
-      setFiltersState(initial);
-    } catch {
-      const initial = parseFiltersFromUserData(userData);
-      filtersRef.current = initial;
-      setFiltersState(initial);
-    }
-  }, [userData]);
+      sessionStorage.setItem(FILTERS_OWNER_KEY, String(userId));
+    } catch { /* Server filters remain available when storage is disabled. */ }
+  }, [userData, userId]);
 
   // setFilters: writes sessionStorage synchronously inside the state updater,
   // then schedules a debounced PATCH. The timer lives here in the context and
@@ -104,6 +111,25 @@ export function FiltersProvider({ children }) {
     }
   }, []);
 
+  // Onboarding keeps a local draft; publish it only after the API confirms it.
+  const saveFiltersConfirmed = useCallback(async (filtersToSave) => {
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
+    const savingFor = userIdRef.current;
+    setIsSaving(true);
+    try {
+      const saved = await patchRef.current(filtersToSave, { refresh: false });
+      if (!saved || savingFor !== userIdRef.current) {
+        throw new Error('Не удалось сохранить выбор. Попробуй ещё раз.');
+      }
+      filtersRef.current = filtersToSave;
+      try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filtersToSave)); } catch { /* API remains the source of truth. */ }
+      setFiltersState(filtersToSave);
+    } finally {
+      setIsSaving(false);
+    }
+  }, []);
+
   // Flush: fires any pending debounced PATCH immediately (call on component unmount)
   const flushPendingSave = useCallback(() => {
     if (saveTimerRef.current) {
@@ -125,7 +151,7 @@ export function FiltersProvider({ children }) {
   }, []);
 
   return (
-    <FiltersContext.Provider value={{ filters, setFilters, saveFilters, flushPendingSave, isSaving }}>
+    <FiltersContext.Provider value={{ filters, filtersReady: userId != null && initializedFor === userId, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, isSaving }}>
       {children}
     </FiltersContext.Provider>
   );

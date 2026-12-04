@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -19,6 +19,11 @@ import { useAppTabs } from '../hooks/useAppTabs';
 import { waitForPlatformSdk } from '../platform/waitForSdk.js';
 import { claimStoredReferral, parseEventStartParam, parseRefStartParam, storeReferralCode } from '../utils/referral.js';
 import './App.css';
+import { useOnboardingBeta } from '../onboarding/context.js';
+import { shouldOfferOnboarding } from '../onboarding/model.js';
+import { subscribeBackButton } from '../platform/backButton.js';
+
+const OnboardingRoute = lazy(() => import('../onboarding/Onboarding.jsx'));
 
 export default function App() {
   const navigate = useNavigate();
@@ -26,6 +31,8 @@ export default function App() {
   const prefersReduced = useReducedMotion();
   const { isAuthReady, isCheckingAuth, showInputCode, token } = useAuth();
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
+  const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
+  const onboardingOfferedRef = useRef(false);
 
   const prevPathRef = useRef(location.pathname);
   const transitionConfigRef = useRef({ direction: 0, type: 'tab' });
@@ -52,6 +59,20 @@ export default function App() {
     prevPathRef.current = curr;
   }
   const transitionConfig = transitionConfigRef.current;
+
+  useEffect(() => {
+    if (!onboardingEnabled || onboardingCompleted || onboardingOfferedRef.current) return;
+    let cancelled = false;
+    waitForPlatformSdk().then(() => {
+      const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
+        || window.WebApp?.initDataUnsafe?.start_param
+        || new URLSearchParams(window.location.search).get('WebAppStartParam');
+      if (cancelled || !shouldOfferOnboarding(initialLocationRef.current, location.pathname, startParam)) return;
+      onboardingOfferedRef.current = true;
+      navigate('/onboarding', { replace: true, state: { from: location.pathname } });
+    });
+    return () => { cancelled = true; };
+  }, [onboardingEnabled, onboardingCompleted, location.pathname, navigate]);
 
   // Telegram/Max deep-links (invite + event + calendar).
   // Re-checked on every foreground (not just mount): iOS often keeps the mini app's
@@ -107,21 +128,21 @@ export default function App() {
     };
   }, [navigate]);
 
-  // Telegram back button
+  // Own SDK back-button visibility across routes, including animated exits.
   useEffect(() => {
-    const tg = window.Telegram?.WebApp;
-    if (!tg) return;
+    const sdk = window.Telegram?.WebApp || window.WebApp;
+    if (!sdk?.BackButton) return;
+    if (location.pathname === '/onboarding') {
+      sdk.BackButton.show?.();
+      return;
+    }
 
     if (location.pathname.includes('/events/')) {
-      tg.BackButton.show();
+      sdk.BackButton.show?.();
       const handleBack = () => navigate(location.state?.from === 'featured' ? '/featured' : '/');
-      tg.onEvent('backButtonClicked', handleBack);
-      return () => {
-        tg.offEvent('backButtonClicked', handleBack);
-        tg.BackButton.hide();
-      };
+      return subscribeBackButton(sdk, handleBack);
     } else {
-      tg.BackButton.hide();
+      sdk.BackButton.hide?.();
     }
   }, [location, navigate]);
 
@@ -198,6 +219,7 @@ export default function App() {
 
   const activeTab = getActiveTab();
   const isEventPage = location.pathname.startsWith('/events/');
+  const isOnboardingPage = location.pathname === '/onboarding';
   const showFloatingMenu = isAuthReady && TAB_PATHS.includes(location.pathname);
   const bindSwipe = useSwipeNavigation({
     currentIndex: TAB_PATHS.indexOf(location.pathname),
@@ -205,7 +227,7 @@ export default function App() {
     onSwipe: ({ targetIndex, inBounds }) => {
       if (inBounds) navigate(TAB_PATHS[targetIndex]);
     },
-    enabled: !isEventPage && activeTab !== 'profile',
+    enabled: !isEventPage && !isOnboardingPage && activeTab !== 'profile',
     ignoreSelector: '.featured-carousel',
   });
 
@@ -238,7 +260,7 @@ export default function App() {
               <AnimatePresence initial={false} custom={transitionConfig}>
                 <motion.div
                   key={location.key}
-                  className={`page-wrapper${curr === '/profile' ? ' page-wrapper--profile' : ''}`}
+                  className={`page-wrapper${curr === '/profile' ? ' page-wrapper--profile' : ''}${isOnboardingPage ? ' page-wrapper--onboarding' : ''}`}
                   custom={transitionConfig}
                   variants={pageVariants}
                   initial="initial"
@@ -251,6 +273,7 @@ export default function App() {
                     <Route path='/' element={<EventsDigest />} />
                     <Route path='/events/:id' element={<Event />} />
                     <Route path='/profile' element={<Profile />} />
+                    <Route path='/onboarding' element={<Suspense fallback={<div className="onboarding-wait" role="status">Загрузка…</div>}><OnboardingRoute /></Suspense>} />
                     <Route path='/submissions' element={<Submissions />} />
                     <Route path='/moderation' element={<Moderation />} />
                     <Route path='/invite/assistant/:token' element={<InviteAccept />} />
@@ -262,7 +285,7 @@ export default function App() {
             </div>
 
             <AnimatePresence>
-              {!showInputCode && !isEventPage && isAuthReady && (
+              {!showInputCode && !isEventPage && !isOnboardingPage && isAuthReady && (
                 <motion.nav
                   className="bottom-nav"
                   initial={{ y: '100%' }}

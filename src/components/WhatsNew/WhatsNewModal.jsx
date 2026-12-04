@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useWhatsNew } from './WhatsNewContext.jsx';
 import './WhatsNewModal.css';
+import { useOnboardingBeta } from '../../onboarding/context.js';
 
 const MONTHS = [
   'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
@@ -14,11 +15,12 @@ export function formatReleaseDate(version) {
 
 export default function WhatsNewModal() {
   const { visible, dismiss, releases } = useWhatsNew();
+  const { suppressWhatsNew } = useOnboardingBeta();
   const showHeadings = releases.length > 1;
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !suppressWhatsNew && (
         <motion.div
           className="whats-new-overlay"
           initial={{ opacity: 0 }}

@@ -15,6 +15,7 @@ import WhatsNewModal from './components/WhatsNew/WhatsNewModal.jsx'
 import { SavedEventsProvider } from './components/SavedEventsContext.jsx'
 import { NotInterestedProvider } from './components/NotInterestedContext.jsx'
 import { CollectionsProvider } from './components/CollectionsContext.jsx'
+import { OnboardingProvider } from './onboarding/OnboardingContext.jsx'
 
 function ThemedAppRoot({ children }) {
   const { theme } = useTheme();
@@ -37,14 +38,16 @@ createRoot(document.getElementById('root')).render(
                   <CollectionsProvider>
                     <ToastProvider>
                       <FiltersProvider>
-                        <App />
+                        <OnboardingProvider>
+                          <App />
+                          <WhatsNewModal />
+                        </OnboardingProvider>
                       </FiltersProvider>
                     </ToastProvider>
                   </CollectionsProvider>
                 </NotInterestedProvider>
               </SavedEventsProvider>
             </AuthProvider>
-            <WhatsNewModal />
           </WhatsNewProvider>
         </ThemedAppRoot>
       </ThemeProvider>
