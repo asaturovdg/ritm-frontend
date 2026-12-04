@@ -69,6 +69,25 @@ describe('FiltersContext — flushPendingSave', () => {
 
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it('sends a newer choice after an earlier autosave so the server keeps the latest filters', async () => {
+    let finishFirst;
+    fetch.mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }));
+    const { result } = renderHook(() => useFilters(), { wrapper });
+    const latest = { ...filtersB, cities: ['Казань'] };
+
+    act(() => {
+      result.current.setFilters(filtersB);
+      vi.advanceTimersByTime(800);
+      result.current.setFilters(latest);
+      result.current.flushPendingSave();
+    });
+    expect(fetch).toHaveBeenCalledOnce();
+
+    await act(async () => finishFirst({ ok: true }));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(fetch.mock.calls[1][1].body).city).toBe('Казань');
+  });
 });
 
 describe('FiltersContext — beforeunload listener', () => {

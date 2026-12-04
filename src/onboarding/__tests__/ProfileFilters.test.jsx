@@ -43,20 +43,39 @@ describe('shared beta profile filters', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Форматы' }));
     const types = screen.getByRole('group', { name: 'Типы мероприятий' });
     fireEvent.click(within(types).getByRole('button', { name: 'Лекция' }));
-    expect(screen.getByRole('button', { name: 'Сохранить фильтры' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Сохранить фильтры' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Сбросить всё' })).not.toBeInTheDocument();
     fireEvent.click(within(types).getByRole('button', { name: 'Мастер-класс' }));
     fireEvent.click(screen.getByRole('button', { name: 'Роль' }));
     const roles = screen.getByRole('group', { name: 'Роли участия' });
     fireEvent.click(within(roles).getByRole('button', { name: 'Слушатель' }));
     fireEvent.click(within(roles).getByRole('button', { name: 'Спикер' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Сохранить фильтры' }));
-    await screen.findByRole('heading', { name: 'Мероприятия' });
+    fireEvent.click(screen.getByRole('button', { name: 'Календари' }));
+    await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
     const calls = fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
     const payload = JSON.parse(calls.at(-1)[1].body);
     expect(payload.city).toBe('Томск');
     expect(payload.track.split(',')).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент']));
     expect(payload.preferred_event_types).toBe('Мастер-класс');
     expect(payload.preferred_participation_types).toBe('Слушатель');
+  });
+
+  it('offers a retry when leaving filters triggers a failed autosave', async () => {
+    global.fetch.mockImplementation((_url, init) => Promise.resolve(init?.method === 'PATCH'
+      ? { ok: false, status: 500, text: async () => '' }
+      : { ok: true, json: async () => [] }));
+    renderProfile();
+    fireEvent.click(await screen.findByRole('button', { name: 'Москва' }, { timeout: 5000 }));
+    fireEvent.click(screen.getByRole('button', { name: 'Календари' }));
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Фильтры' }));
+    const retry = await screen.findByRole('button', { name: 'Повторить' });
+    global.fetch.mockResolvedValue({ ok: true, json: async () => [] });
+    fireEvent.click(retry);
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Повторить' })).not.toBeInTheDocument());
+    const saves = fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    expect(saves).toHaveLength(2);
+    expect(JSON.parse(saves[1][1].body).city).toBe('Казань,Москва');
   });
 
   it('keeps sections in one scroll flow and follows the current section', async () => {

@@ -31,22 +31,25 @@ export function FiltersProvider({ children }) {
   const { token, userId, userData, refreshUserData } = useAuth();
   const [filters, setFiltersState] = useState(() => getSessionFilters(userId) || EMPTY_FILTERS);
   const [isSaving, setIsSaving] = useState(false);
+  const [autoSaveFailed, setAutoSaveFailed] = useState(false);
   const [initializedFor, setInitializedFor] = useState(null);
 
   const initializedRef = useRef(null);
   // Always-current values for use inside async callbacks / setTimeout
   const filtersRef = useRef(filters);
   const saveTimerRef = useRef(null);
+  const lastPatchRef = useRef(null);
   const userIdRef = useRef(userId);
   userIdRef.current = userId;
   // patchRef points to the latest closure so setTimeout never captures stale token/userId
   const patchRef = useRef(null);
 
-  patchRef.current = useCallback(async (filtersToSave, { refresh = true } = {}) => {
+  patchRef.current = useCallback(async (filtersToSave, { refresh = true, keepalive = false } = {}) => {
     if (!token || !userId) return false;
     try {
       const res = await fetch(`${API_URL}/users/${userId}/filters`, {
         method: 'PATCH',
+        ...(keepalive && { keepalive: true }),
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           city: filtersToSave.cities.join(','),
@@ -56,7 +59,7 @@ export function FiltersProvider({ children }) {
         }),
       });
       if (res.ok) {
-        if (refresh) await refreshUserData();
+        if (refresh && userId === userIdRef.current) await refreshUserData();
         return true;
       } else {
         console.error('Ошибка сохранения фильтров на сервер:', res.status, await res.text().catch(() => ''));
@@ -67,11 +70,32 @@ export function FiltersProvider({ children }) {
     return false;
   }, [token, userId, refreshUserData]);
 
+  const queuePatch = useCallback((snapshot, options) => {
+    const owner = userIdRef.current;
+    const send = () => owner === userIdRef.current ? patchRef.current(snapshot, options) : Promise.resolve(false);
+    const request = lastPatchRef.current ? lastPatchRef.current.then(send) : send();
+    lastPatchRef.current = request;
+    void request.finally(() => {
+      if (lastPatchRef.current === request) lastPatchRef.current = null;
+    });
+    return request;
+  }, []);
+
+  const autosave = useCallback((keepalive = false) => {
+    const owner = userIdRef.current;
+    const snapshot = filtersRef.current;
+    setAutoSaveFailed(false);
+    void queuePatch(snapshot, { keepalive }).then(saved => {
+      if (owner === userIdRef.current && snapshot === filtersRef.current) setAutoSaveFailed(!saved);
+    });
+  }, [queuePatch]);
+
   // Wait for this account's server data; never hydrate from another user's cache.
   useEffect(() => {
     if (!userData || userId == null || initializedRef.current === userId) return;
     clearTimeout(saveTimerRef.current);
     saveTimerRef.current = null;
+    setAutoSaveFailed(false);
     initializedRef.current = userId;
     const initial = getSessionFilters(userId) || parseFiltersFromUserData(userData);
     filtersRef.current = initial;
@@ -83,33 +107,34 @@ export function FiltersProvider({ children }) {
     } catch { /* Server filters remain available when storage is disabled. */ }
   }, [userData, userId]);
 
-  // setFilters: writes sessionStorage synchronously inside the state updater,
-  // then schedules a debounced PATCH. The timer lives here in the context and
-  // is never cancelled by component navigation — only by the next filter change.
+  // Publish immediately so a navigation in the same turn can flush the latest choice.
   const setFilters = useCallback((valueOrUpdater) => {
-    setFiltersState(prev => {
-      const next = typeof valueOrUpdater === 'function' ? valueOrUpdater(prev) : valueOrUpdater;
-      filtersRef.current = next;
-      sessionStorage.setItem(FILTERS_KEY, JSON.stringify(next));
-      return next;
-    });
+    const next = typeof valueOrUpdater === 'function' ? valueOrUpdater(filtersRef.current) : valueOrUpdater;
+    filtersRef.current = next;
+    setFiltersState(next);
+    try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(next)); } catch { /* Continue saving without session storage. */ }
     clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => patchRef.current(filtersRef.current), 800);
-  }, []);
+    setAutoSaveFailed(false);
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      autosave();
+    }, 800);
+  }, [autosave]);
 
   // Explicit save: cancels debounce and PATCHes immediately
   const saveFilters = useCallback(async (filtersToSave) => {
     clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = null;
     filtersRef.current = filtersToSave;
     sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filtersToSave));
     setFiltersState(filtersToSave);
     setIsSaving(true);
     try {
-      await patchRef.current(filtersToSave);
+      await queuePatch(filtersToSave);
     } finally {
       setIsSaving(false);
     }
-  }, []);
+  }, [queuePatch]);
 
   // Onboarding keeps a local draft; publish it only after the API confirms it.
   const saveFiltersConfirmed = useCallback(async (filtersToSave) => {
@@ -118,40 +143,37 @@ export function FiltersProvider({ children }) {
     const savingFor = userIdRef.current;
     setIsSaving(true);
     try {
-      const saved = await patchRef.current(filtersToSave, { refresh: false });
+      const saved = await queuePatch(filtersToSave, { refresh: false });
       if (!saved || savingFor !== userIdRef.current) {
         throw new Error('Не удалось сохранить выбор — попробуй ещё раз');
       }
       filtersRef.current = filtersToSave;
       try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(filtersToSave)); } catch { /* API remains the source of truth. */ }
       setFiltersState(filtersToSave);
+      setAutoSaveFailed(false);
     } finally {
       setIsSaving(false);
     }
-  }, []);
+  }, [queuePatch]);
 
   // Flush: fires any pending debounced PATCH immediately (call on component unmount)
-  const flushPendingSave = useCallback(() => {
+  const flushPendingSave = useCallback((keepalive = false) => {
     if (saveTimerRef.current) {
       clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
-      patchRef.current(filtersRef.current);
+      autosave(keepalive);
     }
-  }, []);
+  }, [autosave]);
 
   // Save on app close — fires pending PATCH before the browser unloads
   useEffect(() => {
-    const handle = () => {
-      if (saveTimerRef.current) {
-        patchRef.current(filtersRef.current);
-      }
-    };
+    const handle = () => flushPendingSave(true);
     window.addEventListener('beforeunload', handle);
     return () => window.removeEventListener('beforeunload', handle);
-  }, []);
+  }, [flushPendingSave]);
 
   return (
-    <FiltersContext.Provider value={{ filters, filtersReady: userId != null && initializedFor === userId, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, isSaving }}>
+    <FiltersContext.Provider value={{ filters, filtersReady: userId != null && initializedFor === userId, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, autoSaveFailed, retryAutoSave: autosave, isSaving }}>
       {children}
     </FiltersContext.Provider>
   );

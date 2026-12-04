@@ -35,8 +35,7 @@ export function Profile() {
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
-  const { filters, filtersReady, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, isSaving } = useUserFilters();
-  const [filterSaveError, setFilterSaveError] = useState('');
+  const { filters, filtersReady, setFilters, saveFilters, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
   const { savedEvents, loading: savedLoading, unsaveEvent } = useSavedEvents();
   const { hiddenEvents, loading: hiddenLoading, unmarkNotInterested } = useNotInterested();
   const hasCalendar = hasFeature(CALENDAR_ALLOWLIST, userId);
@@ -162,27 +161,12 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
 
 const applyFilters = async () => {
   if (!token || !userData) return;
-  setFilterSaveError('');
-  try {
-    if (onboardingEnabled) await saveFiltersConfirmed(filters);
-    else await saveFilters(filters);
-    window.scrollTo(0, 0);
-    navigate('/');
-  } catch (failure) {
-    setFilterSaveError(failure.message || 'Не удалось сохранить фильтры — попробуй ещё раз');
-  }
+  await saveFilters(filters);
+  window.scrollTo(0, 0);
+  navigate('/');
 };
 
-const resetFilters = async () => {
-  setFilterSaveError('');
-  const empty = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
-  try {
-    if (onboardingEnabled) await saveFiltersConfirmed(empty);
-    else await saveFilters(empty);
-  } catch (failure) {
-    setFilterSaveError(failure.message || 'Не удалось сбросить фильтры — попробуй ещё раз');
-  }
-};
+const resetFilters = () => saveFilters({ cities: [], categories: [], eventTypes: [], participationTypes: [] });
 
   useEffect(() => {
     if (!userData) return;
@@ -192,7 +176,11 @@ const resetFilters = async () => {
     fetchAllExtraData(userData.id);
   }, [userData]);
 
-  useEffect(() => () => flushPendingSave(), [flushPendingSave]);
+  const flushFiltersOnExit = !onboardingEnabled || activeTab === 'myFilters';
+  useEffect(() => {
+    if (!flushFiltersOnExit) return;
+    return () => flushPendingSave();
+  }, [flushFiltersOnExit, flushPendingSave]);
 
   useEffect(() => {
     if (!savedEvents?.length) return;
@@ -664,6 +652,10 @@ const copyInviteLink = () => {
         {/* фильтры */}
         {activeTab === 'myFilters' && (
           <div className="profile__filters-section">
+            {onboardingEnabled && autoSaveFailed && <div className="profile-filter-error">
+              <p role="alert">Не удалось сохранить фильтры</p>
+              <button type="button" className="edit-filters-btn" onClick={() => retryAutoSave()}>Повторить</button>
+            </div>}
             {!hasAllFilters && (
               <div className="profile-inactive-banner">
                 {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия' : '⚠️ Дайджест неактивен — заполни все разделы'}
@@ -753,11 +745,10 @@ const copyInviteLink = () => {
               </div>
             </div>
             </>}
-            {filterSaveError && <p className="profile-filter-error" role="alert">{filterSaveError}</p>}
-            <button
+            {!onboardingEnabled && <><button
               className={`apply-filters__btn ${isSaving ? 'saving' : ''}`}
               onClick={applyFilters}
-              disabled={isSaving || (onboardingEnabled && (!hasAllFilters || filtersReady === false))}
+              disabled={isSaving}
             >
               {isSaving ? 'Сохранение' : 'Сохранить фильтры'}
             </button>
@@ -767,7 +758,7 @@ const copyInviteLink = () => {
               disabled={isSaving}
             >
               Сбросить всё
-            </button>
+            </button></>}
           </div>
         )}
 
