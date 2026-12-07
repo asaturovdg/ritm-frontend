@@ -5,12 +5,12 @@
   overflow: hidden;
 }
 
-html:has(.app-container--onboarding) {
+html:has(.app-container--full-width) {
   padding: 0;
 }
 
 @media (max-width: 480px) {
-  html:has(.app-container--onboarding) {
+  html:has(.app-container--full-width) {
     max-width: none;
   }
 }

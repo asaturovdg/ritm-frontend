@@ -30,11 +30,13 @@ function FilterPanel({ id, title, summary, children }) {
 export default function ProfileFilters({ filters, onChange, disabled }) {
   const [active, setActive] = useState(0);
   const rootRef = useRef(null);
+  const navRef = useRef(null);
   const scrollRef = useRef(null);
   const panelsRef = useRef([]);
 
   useEffect(() => {
     const root = rootRef.current;
+    const nav = navRef.current;
     const scroller = root.closest('.profile-subtab-panel');
     if (!scroller) return;
     const panels = [...root.querySelectorAll('.profile-picker-panel')];
@@ -42,7 +44,7 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
     panelsRef.current = panels;
 
     function updateCurrentSection() {
-      const threshold = scroller.getBoundingClientRect().top + 72;
+      const threshold = scroller.getBoundingClientRect().top + nav.offsetHeight + 1;
       const firstTop = panels[0].getBoundingClientRect().top;
       let index = 0;
       for (let next = 1; next < panels.length; next += 1) {
@@ -56,10 +58,16 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
       setActive(atBottom ? panels.length - 1 : index);
     }
 
+    function updateLayout() {
+      root.style.setProperty('--last-filter-min-height', `${scroller.clientHeight - nav.offsetHeight}px`);
+      updateCurrentSection();
+    }
+
     scroller.addEventListener('scroll', updateCurrentSection, { passive: true });
-    updateCurrentSection();
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateCurrentSection) : null;
+    updateLayout();
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(updateLayout) : null;
     observer?.observe(scroller);
+    observer?.observe(nav);
     panels.forEach(panel => observer?.observe(panel));
     return () => {
       scroller.removeEventListener('scroll', updateCurrentSection);
@@ -71,7 +79,8 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
     const scroller = scrollRef.current;
     const panel = panelsRef.current[index];
     if (!scroller || !panel) return;
-    const top = scroller.scrollTop + panel.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    const top = scroller.scrollTop + panel.getBoundingClientRect().top
+      - scroller.getBoundingClientRect().top - navRef.current.offsetHeight;
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (scroller.scrollTo) scroller.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
     else scroller.scrollTop = top;
@@ -81,7 +90,7 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
   const toggle = (key, value) => onChange(previous => ({ ...previous, [key]: previous[key].includes(value) ? previous[key].filter(item => item !== value) : [...previous[key], value] }));
   const allTopics = CATEGORIES.every(topic => filters.categories.includes(topic));
   return <div className="profile-filter-picker" ref={rootRef}>
-    <nav className="profile-filter-tabs" aria-label="Разделы фильтров" data-first-active={active === 0 ? '' : undefined} style={{ '--active-filter': active }}>
+    <nav ref={navRef} className="profile-filter-tabs" aria-label="Разделы фильтров" style={{ '--active-filter': active }}>
       <span className="profile-filter-marker" aria-hidden="true" />
       {FILTER_TABS.map((tab, index) => {
         const { id, label, Icon } = tab;
