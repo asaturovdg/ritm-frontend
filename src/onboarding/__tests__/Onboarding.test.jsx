@@ -3,7 +3,6 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { FiltersProvider } from '../../components/FiltersContext.jsx';
 import { WhatsNewProvider } from '../../components/WhatsNew/WhatsNewContext.jsx';
-import { ONBOARDING_ALLOWLIST } from '../../data/featureFlags.js';
 import { OnboardingProvider } from '../OnboardingContext.jsx';
 import OnboardingRoute from '../Onboarding.jsx';
 
@@ -37,13 +36,13 @@ async function fillSteps() {
 
 describe('beta onboarding', () => {
   beforeEach(() => {
-    localStorage.clear(); sessionStorage.clear(); ONBOARDING_ALLOWLIST.clear();
-    mockUserData = { city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
+    localStorage.clear(); sessionStorage.clear();
+    mockUserData = { id: 42, city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
     global.fetch = vi.fn().mockImplementation((_url, init) => Promise.resolve(init?.method === 'PATCH'
       ? { ok: true }
       : { ok: true, json: async () => ({ items: [{ id: 8, title: 'Настоящее мероприятие с сервера', event_type: ['Лекция'], city: ['Онлайн'] }] }) }));
   });
-  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); delete window.Telegram; vi.useRealTimers(); vi.restoreAllMocks(); });
+  afterEach(() => { delete window.Telegram; vi.useRealTimers(); vi.restoreAllMocks(); });
 
   it.each([
     [new Date(2026, 11, 4, 12), '2026-12-04', '2027-03-04'],
@@ -51,7 +50,7 @@ describe('beta onboarding', () => {
   ])('limits the welcome event to three calendar months from %s', async (now, from, to) => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(now);
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    mockUserData.is_ui_tester = true; renderOnboarding();
     await screen.findByText('Настоящее мероприятие с сервера');
     const [url] = fetch.mock.calls.find(([url]) => url.includes('/api/v1/events?'));
     const query = new URL(url).searchParams;
@@ -69,7 +68,7 @@ describe('beta onboarding', () => {
   });
 
   it('loads a real preview and only saves the expanded filters on completion', async () => {
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    mockUserData.is_ui_tester = true; renderOnboarding();
     expect(await screen.findByText('Настоящее мероприятие с сервера')).toBeInTheDocument();
     await fillSteps();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
@@ -85,7 +84,7 @@ describe('beta onboarding', () => {
   });
 
   it('keeps the selection and allows retry after a failed save', async () => {
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
+    mockUserData.is_ui_tester = true; renderOnboarding(); await fillSteps();
     fetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => '' });
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
@@ -96,7 +95,7 @@ describe('beta onboarding', () => {
   });
 
   it('shows format and role cards and saves only the selected types', async () => {
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
+    mockUserData.is_ui_tester = true; renderOnboarding(); await fillSteps();
     const formats = screen.getByRole('group', { name: 'Форматы мероприятий' });
     expect(within(formats).getAllByRole('button')).toHaveLength(5);
     expect(within(screen.getByRole('group', { name: 'Роли участия' })).getAllByRole('button')).toHaveLength(5);
@@ -115,7 +114,7 @@ describe('beta onboarding', () => {
   });
 
   it('only accepts a catalog result and does not PATCH when cancelled', async () => {
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    mockUserData.is_ui_tester = true; renderOnboarding();
     fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
     fireEvent.click(await screen.findByRole('button', { name: /Бизнес и продукты/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
@@ -130,8 +129,8 @@ describe('beta onboarding', () => {
   });
 
   it('initializes a direct entry from the existing server preferences before creating its draft', async () => {
-    mockUserData = { city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
-    ONBOARDING_ALLOWLIST.add(42); renderOnboarding();
+    mockUserData = { id: 42, city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
+    mockUserData.is_ui_tester = true; renderOnboarding();
     fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
     await screen.findByRole('button', { name: /Технологии и разработка/ });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
@@ -150,7 +149,7 @@ describe('beta onboarding', () => {
   it('does not hide the next route native back button when the outgoing onboarding unmounts', async () => {
     const hide = vi.fn();
     window.Telegram = { WebApp: { BackButton: { show: vi.fn(), hide, onClick: vi.fn(), offClick: vi.fn() } } };
-    ONBOARDING_ALLOWLIST.add(42);
+    mockUserData.is_ui_tester = true;
     const view = renderOnboarding();
     await screen.findByRole('button', { name: 'Подобрать мероприятия' });
     view.unmount();

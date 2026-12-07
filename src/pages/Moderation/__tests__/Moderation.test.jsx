@@ -23,10 +23,13 @@ const { mockSetShowInputCode, mockShowToast } = vi.hoisted(() => ({
   mockShowToast: vi.fn(),
 }));
 
+let isAdmin;
+
 vi.mock('../../../components/AuthContext.jsx', () => ({
   useAuth: () => ({
     token: 'test-token',
     isAuthReady: true,
+    userData: { is_admin: isAdmin },
     setShowInputCode: mockSetShowInputCode,
   }),
 }));
@@ -53,6 +56,7 @@ const localStorageMock = {
 };
 
 beforeEach(() => {
+  isAdmin = false;
   vi.clearAllMocks();
   global.fetch = vi.fn();
   localStorageStore = {};
@@ -62,9 +66,36 @@ beforeEach(() => {
 const renderModeration = () => render(<MemoryRouter><Moderation /></MemoryRouter>);
 
 describe('Moderation page', () => {
+  it('lets an admin grant and revoke UI tester access by user ID', async () => {
+    isAdmin = true;
+    global.fetch.mockImplementation(async (url, init) => {
+      if (url.endsWith('/admin/ui-testers')) return { ok: true, json: async () => [] };
+      if (url.endsWith('/admin/ui-testers/147')) {
+        return { ok: true, json: async () => ({ id: 147, username: 'tester', ...JSON.parse(init.body) }) };
+      }
+      return { ok: true, json: async () => ({ items: [], total: 0 }) };
+    });
+    renderModeration();
+    await userEvent.click(screen.getByRole('button', { name: 'Тестировщики UI' }));
+    await userEvent.type(await screen.findByLabelText('Внутренний ID пользователя'), '147');
+    await userEvent.click(screen.getByRole('button', { name: 'Добавить' }));
+    expect(await screen.findByText('@tester')).toBeVisible();
+    expect(fetch).toHaveBeenCalledWith(
+      'https://ritmevents.ru/api/v1/admin/ui-testers/147',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_ui_tester: true }) }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Отозвать доступ у пользователя 147' }));
+    expect(await screen.findByText('Тестировщиков пока нет')).toBeVisible();
+    expect(fetch).toHaveBeenLastCalledWith(
+      'https://ritmevents.ru/api/v1/admin/ui-testers/147',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_ui_tester: false }) }),
+    );
+  });
+
   it('shows a loading spinner initially', () => {
     global.fetch.mockReturnValue(new Promise(() => {}));
     renderModeration();
+    expect(screen.queryByRole('button', { name: 'Тестировщики UI' })).not.toBeInTheDocument();
     expect(document.querySelector('.spinner')).toBeTruthy();
   });
 

@@ -6,11 +6,13 @@ import { FiltersProvider } from '../../components/FiltersContext.jsx';
 import { ThemeProvider } from '../../components/ThemeContext.jsx';
 import { OnboardingProvider } from '../OnboardingContext.jsx';
 import { completionKey } from '../model.js';
-import { ONBOARDING_ALLOWLIST } from '../../data/featureFlags.js';
+
+let uiTester;
 
 vi.mock('../../components/AuthContext.jsx', () => {
   const userData = { id: 88, first_name: 'Тест', city: 'Казань', track: 'Бизнес', preferred_event_types: 'Лекция', preferred_participation_types: 'Спикер' };
-  return { useAuth: () => ({ userId: 88, userData, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false, refreshUserData: vi.fn() }) };
+  const testerData = { ...userData, is_ui_tester: true };
+  return { useAuth: () => ({ userId: 88, userData: uiTester ? testerData : userData, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false, refreshUserData: vi.fn() }) };
 });
 vi.mock('../../components/useCalendar.jsx', () => ({ useCalendar: () => ({ connectCalendar: vi.fn(), waitForCalendarConnection: vi.fn() }) }));
 vi.mock('../../platform/usePlatform.js', () => ({ usePlatform: () => ({ openLink: vi.fn() }) }));
@@ -24,12 +26,11 @@ function renderProfile() {
 }
 
 describe('shared beta profile filters', () => {
-  const originalAllowlist = [...ONBOARDING_ALLOWLIST];
   beforeEach(() => {
-    ONBOARDING_ALLOWLIST.add(88); localStorage.clear(); sessionStorage.clear();
+    uiTester = true; localStorage.clear(); sessionStorage.clear();
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
   });
-  afterEach(() => { ONBOARDING_ALLOWLIST.clear(); originalAllowlist.forEach(id => ONBOARDING_ALLOWLIST.add(id)); vi.restoreAllMocks(); });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it('uses the onboarding groups, city search and roles to save actual profile filters', async () => {
     renderProfile();
@@ -132,7 +133,7 @@ describe('shared beta profile filters', () => {
   });
 
   it('retains the existing profile filter UI outside the beta', async () => {
-    ONBOARDING_ALLOWLIST.clear(); renderProfile();
+    uiTester = false; renderProfile();
     expect(await screen.findByText('Категории')).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument());
     expect(screen.queryByRole('searchbox', { name: 'Поиск города' })).not.toBeInTheDocument();
