@@ -42,7 +42,9 @@ describe('shared beta profile filters', () => {
     fireEvent.click(business);
     expect(business).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Место' }));
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'томск' } });
+    const citySearch = screen.getByRole('searchbox', { name: 'Поиск города' });
+    fireEvent.change(citySearch, { target: { value: 'томск' } });
+    expect(citySearch.closest('label').nextElementSibling).toBe(screen.getByRole('group', { name: 'Результаты поиска городов' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Томск.*Томская/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Казань' }));
     fireEvent.click(screen.getByRole('button', { name: 'Форматы' }));
