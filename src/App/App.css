@@ -5,6 +5,16 @@
   overflow: hidden;
 }
 
+html:has(.app-container--onboarding) {
+  padding: 0;
+}
+
+@media (max-width: 480px) {
+  html:has(.app-container--onboarding) {
+    max-width: none;
+  }
+}
+
 .app-content {
   flex: 1;
   position: relative;

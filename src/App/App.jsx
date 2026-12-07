@@ -254,7 +254,7 @@ export default function App() {
 
   return (
     <TransitionContext.Provider value={transitionConfig}>
-          <div className="app-container">
+          <div className={`app-container${isOnboardingPage && onboardingEnabled ? ' app-container--onboarding' : ''}`}>
 
             <div className="app-content" {...bindSwipe()}>
               <AnimatePresence initial={false} custom={transitionConfig}>
