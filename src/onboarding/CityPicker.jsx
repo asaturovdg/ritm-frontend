@@ -7,23 +7,35 @@ export default function CityPicker({ selected, onToggle, disabled }) {
   const [query, setQuery] = useState('');
   const matches = searchCities(query);
   const online = selected.includes('Онлайн');
-  const visibleCities = [...new Set([...POPULAR_CITIES, ...selected])].filter(city => city !== 'Онлайн');
+  const selectedCities = selected.filter(city => city !== 'Онлайн');
+  const quickCities = POPULAR_CITIES.filter(city => !selected.includes(city));
+  const searching = Boolean(query.trim());
   return <>
     <button type="button" className="rp-online" aria-pressed={online} onClick={() => onToggle('Онлайн')} disabled={disabled}>
-      <span className="rp-online-icon"><Globe /></span><span><strong>Онлайн</strong><small>Участвовать из любого города</small></span>
+      <span className="rp-online-icon"><Globe aria-hidden="true" /></span><span><strong>Онлайн</strong><small>Участвовать из любого города</small></span>
     </button>
     <div className="rp-section-label">Города</div>
-    <div className="rp-chips" role="group" aria-label="Выбранные и основные города">
-      {visibleCities.map(city => <button key={city} type="button" className="rp-chip" aria-pressed={selected.includes(city)} onClick={() => onToggle(city)} disabled={disabled}>{city}</button>)}
-    </div>
-    <label className="rp-city-search"><Search aria-hidden="true" /><input type="search" placeholder="Найти другой город" aria-label="Поиск города" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} disabled={disabled} /></label>
-    {query.trim() && <>
+    <label className="rp-city-search"><Search aria-hidden="true" /><input type="search" placeholder="Найти город" aria-label="Поиск города" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} disabled={disabled} /></label>
+    {selectedCities.length > 0 && <div className="rp-city-options">
+      <p className="rp-city-label">Мои города</p>
+      <div className="rp-chips" role="group" aria-label="Выбранные города">
+        {selectedCities.map(city => <button key={city} type="button" className="rp-chip" aria-pressed="true" onClick={() => onToggle(city)} disabled={disabled}>{city}</button>)}
+      </div>
+    </div>}
+    {!searching && quickCities.length > 0 && <div className="rp-city-options">
+      <p className="rp-city-label">Быстрый выбор</p>
+      <div className="rp-chips" role="group" aria-label="Города для быстрого выбора">
+        {quickCities.map(city => <button key={city} type="button" className="rp-chip" aria-pressed="false" onClick={() => onToggle(city)} disabled={disabled}>{city}</button>)}
+      </div>
+    </div>}
+    {searching && (matches.length ? <div className="rp-city-options">
+      <p className="rp-city-label">Найденные города</p>
       <div className="rp-city-results" role="group" aria-label="Результаты поиска городов">
         {matches.map(city => <button key={city.name} type="button" className="rp-city-result" aria-pressed={selected.includes(city.name)} onClick={() => onToggle(city.name)} disabled={disabled}>
-          <span>{city.name}<small className="rp-city-region">{city.region}</small></span><span className="rp-city-action">{selected.includes(city.name) ? 'Выбран' : 'Выбрать'}</span>
+          <span>{city.name}{city.region !== city.name && <small className="rp-city-region">{city.region}</small>}</span>
+          <span className="rp-city-action">{selected.includes(city.name) ? 'Выбран' : 'Выбрать'}</span>
         </button>)}
       </div>
-      <p className="rp-small" role="status">{matches.length ? 'Выбери город из результатов поиска' : 'Город не найден — попробуй другое название'}</p>
-    </>}
+    </div> : <p className="rp-small" role="status">Город не найден. Попробуй другое название</p>)}
   </>;
 }

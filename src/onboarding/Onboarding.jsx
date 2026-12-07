@@ -2,16 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { addMonths, format } from 'date-fns';
-import { ArrowLeft, ArrowRight, CalendarDays, Headphones, MapPin, PartyPopper, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
-import { PARTICIPATION_TYPES } from '../data/filters.js';
 import { useOnboardingBeta } from './context.js';
 import { createDraft, hasCompleteFilters } from './model.js';
 import CityPicker from './CityPicker.jsx';
 import InterestPicker from './InterestPicker.jsx';
-import FilterChips from './FilterChips.jsx';
 import EventTypePicker from './EventTypePicker.jsx';
+import ParticipationPicker from './ParticipationPicker.jsx';
 import { subscribeBackButton } from '../platform/backButton.js';
 
 const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где искать мероприятия?', 'Какой у тебя план?'];
@@ -138,16 +137,14 @@ function Onboarding() {
           </> : <>
             <span className="rp-kicker">{['', 'Интересы', 'Место', 'Последний штрих'][step]}</span>
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
-            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или добавь «Онлайн» для удалённого участия', 'Послушать, познакомиться, узнать новое? Начнём с этого'][step]}</p>
+            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или добавь «Онлайн» для удалённого участия', 'Нажимай на карточки, чтобы добавить или убрать форматы и роли'][step]}</p>
             {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
             {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} />}
             {step === 3 && <>
-              <button type="button" className="rp-listener" aria-pressed={draft.participationTypes.includes('Слушатель')} onClick={() => toggle('participationTypes', 'Слушатель')} disabled={saving}>
-                <span className="rp-listener-icon"><Headphones /></span><span><strong>Буду слушателем</strong><small>Приходить, узнавать и общаться</small></span>
-              </button>
-              <details className="rp-details"><summary>У меня другая роль</summary><FilterChips values={PARTICIPATION_TYPES} selected={draft.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={saving} label="Роли участия" /></details>
+              <h2 className="rp-section-label">Форматы мероприятий</h2>
               <EventTypePicker selected={draft.eventTypes} onChange={values => setDraft(previous => ({ ...previous, eventTypes: values }))} disabled={saving} />
-              <div className="rp-almost"><PartyPopper /><span>Всё, можно искать интересное</span></div>
+              <h2 className="rp-section-label">Как хочешь участвовать?</h2>
+              <ParticipationPicker selected={draft.participationTypes} onChange={values => setDraft(previous => ({ ...previous, participationTypes: values }))} disabled={saving} />
             </>}
           </>}
         </Motion.section>

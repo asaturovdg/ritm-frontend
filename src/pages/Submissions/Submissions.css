@@ -19,6 +19,15 @@
   padding: 40px 20px;
 }
 
+.submissions-container--main {
+  padding-top: 8px;
+}
+
+.submissions-container--main > .section-tabs {
+  margin: 0 -20px 16px;
+  padding-inline: 20px;
+}
+
 /* Страница успеха */
 .completed-screen {
   min-height: 100vh;

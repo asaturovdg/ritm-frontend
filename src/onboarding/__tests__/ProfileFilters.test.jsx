@@ -3,7 +3,9 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { Profile } from '../../pages/Profile/Profile.jsx';
 import { FiltersProvider } from '../../components/FiltersContext.jsx';
+import { ThemeProvider } from '../../components/ThemeContext.jsx';
 import { OnboardingProvider } from '../OnboardingContext.jsx';
+import { completionKey } from '../model.js';
 import { ONBOARDING_ALLOWLIST } from '../../data/featureFlags.js';
 
 vi.mock('../../components/AuthContext.jsx', () => {
@@ -14,9 +16,11 @@ vi.mock('../../components/useCalendar.jsx', () => ({ useCalendar: () => ({ conne
 vi.mock('../../platform/usePlatform.js', () => ({ usePlatform: () => ({ openLink: vi.fn() }) }));
 
 function renderProfile() {
-  return render(<MemoryRouter initialEntries={['/profile']}><FiltersProvider><OnboardingProvider><Routes>
-    <Route path="/profile" element={<Profile />} /><Route path="/" element={<h1>Мероприятия</h1>} />
-  </Routes></OnboardingProvider></FiltersProvider></MemoryRouter>);
+  return render(<MemoryRouter initialEntries={['/profile']}><ThemeProvider><FiltersProvider><OnboardingProvider><Routes>
+    <Route path="/profile" element={<Profile />} />
+    <Route path="/onboarding" element={<h1>Онбординг</h1>} />
+    <Route path="/" element={<h1>Мероприятия</h1>} />
+  </Routes></OnboardingProvider></FiltersProvider></ThemeProvider></MemoryRouter>);
 }
 
 describe('shared beta profile filters', () => {
@@ -42,15 +46,21 @@ describe('shared beta profile filters', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Томск.*Томская/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Казань' }));
     fireEvent.click(screen.getByRole('button', { name: 'Форматы' }));
+    const talks = screen.getByRole('button', { name: /^Послушать доклады/ });
+    expect(talks).toHaveAttribute('aria-pressed', 'mixed');
+    fireEvent.click(talks);
+    expect(talks).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(talks);
+    const details = screen.getByText('Расширенные настройки форматов').closest('details');
+    details.open = true;
     const types = screen.getByRole('group', { name: 'Типы мероприятий' });
-    fireEvent.click(within(types).getByRole('button', { name: 'Лекция' }));
     expect(screen.queryByRole('button', { name: 'Сохранить фильтры' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Сбросить всё' })).not.toBeInTheDocument();
     fireEvent.click(within(types).getByRole('button', { name: 'Мастер-класс' }));
     fireEvent.click(screen.getByRole('button', { name: 'Роль' }));
     const roles = screen.getByRole('group', { name: 'Роли участия' });
-    fireEvent.click(within(roles).getByRole('button', { name: 'Слушатель' }));
-    fireEvent.click(within(roles).getByRole('button', { name: 'Спикер' }));
+    fireEvent.click(within(roles).getByRole('button', { name: /^Слушатель/ }));
+    fireEvent.click(within(roles).getByRole('button', { name: /^Спикер/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Календари' }));
     await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
     const calls = fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH');
@@ -112,10 +122,21 @@ describe('shared beta profile filters', () => {
     expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  it('restarts the onboarding from profile settings', () => {
+    localStorage.setItem(completionKey(88), 'done');
+    renderProfile();
+    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Пройти онбординг заново' }));
+    expect(screen.getByRole('heading', { name: 'Онбординг' })).toBeVisible();
+  });
+
   it('retains the existing profile filter UI outside the beta', async () => {
     ONBOARDING_ALLOWLIST.clear(); renderProfile();
     expect(await screen.findByText('Категории')).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument());
     expect(screen.queryByRole('searchbox', { name: 'Поиск города' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
   });
 });
