@@ -26,6 +26,8 @@ import timeIcon from "../../assets/icons/time.svg";
 import priceIcon from "../../assets/icons/currency.svg";
 import placeIcon from "../../assets/icons/Place.svg";
 import partType from "../../assets/icons/partType.svg"
+import googleCalendarIcon from "../../assets/icons/Google.svg";
+import yandexCalendarIcon from "../../assets/icons/Yandex.svg";
 import { recordEventView } from "../../utils/eventView.js";
 
 const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'));
@@ -91,8 +93,8 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
   const [upcomingEvents, setUpcomingEvents] = useState([]); 
   
   const availableCalendars = [
-    { id: 'google', name: 'Google Календарь' },
-    { id: 'yandex', name: 'Яндекс Календарь' }
+    { id: 'google', name: 'Google Календарь', icon: googleCalendarIcon },
+    { id: 'yandex', name: 'Яндекс Календарь', icon: yandexCalendarIcon }
   ];
   
   const [loadingExtra, setLoadingExtra] = useState({
@@ -555,6 +557,12 @@ const copyInviteLink = () => {
     return <div className="profile-container"><div className="profile-empty"></div></div>;
   }
 
+  const cityNotice = !hasCity && (
+    <div className="profile-inactive-banner">
+      Выбери город или «Онлайн», чтобы получать события рядом
+    </div>
+  );
+
   return (
     <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}`} {...bindSubtabSwipe()}>
       <div className="profile-header">
@@ -650,18 +658,16 @@ const copyInviteLink = () => {
         {/* фильтры */}
         {activeTab === 'myFilters' && (
           <div className="profile__filters-section">
-            {onboardingEnabled && autoSaveFailed && <div className="profile-filter-error">
-              <p role="alert">Не удалось сохранить фильтры</p>
-              <button type="button" className="edit-filters-btn" onClick={() => retryAutoSave()}>Повторить</button>
-            </div>}
-            {!hasCity && (
-              <div className="profile-inactive-banner">
-                Выбери город или «Онлайн», чтобы получать события рядом
-              </div>
-            )}
             {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>
-              <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false} />
+              <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false}>
+                {autoSaveFailed && <div className="profile-filter-error">
+                  <p role="alert">Не удалось сохранить фильтры</p>
+                  <button type="button" className="edit-filters-btn" onClick={() => retryAutoSave()}>Повторить</button>
+                </div>}
+                {cityNotice}
+              </ProfileFilters>
             </Suspense> : <>
+            {cityNotice}
             <div className="filter-section">
               <div className="filter-section-header">
                 <h3 className="filter-section__title">Категории</h3>
@@ -763,6 +769,10 @@ const copyInviteLink = () => {
         {/* календари */}
         {activeTab === 'myCalendars' && (
           <div className="profile__calendars-section">
+            {onboardingEnabled && <header className="profile-calendars-intro">
+              <h2>Внешние календари</h2>
+              <p>Подключи календарь, чтобы добавлять в него мероприятия из рИТма</p>
+            </header>}
             <div className="calendar-subsection">
               {loadingExtra.calendars ? (
                 <div className="profile-loading-small">
@@ -777,7 +787,11 @@ const copyInviteLink = () => {
                     return (
                       <div key={calendar.id} className="calendar-item">
                         <div className="calendar-info">
-                          <span className="calendar-name">{calendar.name}</span>
+                          {onboardingEnabled && <span className="calendar-provider-icon"><img src={calendar.icon} alt="" /></span>}
+                          <div>
+                            <span className="calendar-name">{calendar.name}</span>
+                            {onboardingEnabled && isConnected && <p className="calendar-connected">Подключён</p>}
+                          </div>
                         </div>
                         {isConnected ? (
                           <div className="calendar-actions">
@@ -792,7 +806,9 @@ const copyInviteLink = () => {
                               onClick={() => deleteCalendar(calendar.id)}
                               disabled={calendarPendingProvider === calendar.id}
                             >
-                              {calendarPendingProvider === calendar.id ? 'Удаление...' : 'Удалить'}
+                              {calendarPendingProvider === calendar.id
+                                ? (onboardingEnabled ? 'Отключаю…' : 'Удаление...')
+                                : (onboardingEnabled ? 'Отключить' : 'Удалить')}
                             </button>
                           </div>
                         ) : (
@@ -801,7 +817,7 @@ const copyInviteLink = () => {
                             onClick={() => handleConnectCalendar(calendar.id)}
                             disabled={calendarPendingProvider === calendar.id}
                           >
-                            {calendarPendingProvider === calendar.id ? 'Подключение...' : 'Подключить'}
+                            {calendarPendingProvider === calendar.id ? 'Подключаю…' : 'Подключить'}
                           </button>
                         )}
                       </div>

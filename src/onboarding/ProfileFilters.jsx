@@ -20,7 +20,7 @@ function FilterPanel({ id, title, children }) {
   </section>;
 }
 
-export default function ProfileFilters({ filters, onChange, disabled }) {
+export default function ProfileFilters({ filters, onChange, disabled, children }) {
   const [active, setActive] = useState(0);
   const rootRef = useRef(null);
   const navRef = useRef(null);
@@ -93,6 +93,7 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
         </button>;
       })}
     </nav>
+    {children}
     <div className="profile-filter-flow">
       <FilterPanel id="interests" title="Интересы">
         <button type="button" className="rp-text-button" disabled={disabled} onClick={() => update('categories', allTopics ? [] : [...new Set([...filters.categories, ...CATEGORIES])])}>{allTopics ? 'Снять выбор со всех' : 'Выбрать все'}</button>
