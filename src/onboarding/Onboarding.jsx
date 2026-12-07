@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { addMonths, format } from 'date-fns';
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
 import { useOnboardingBeta } from './context.js';
@@ -13,9 +13,9 @@ import EventTypePicker from './EventTypePicker.jsx';
 import ParticipationPicker from './ParticipationPicker.jsx';
 import { subscribeBackButton } from '../platform/backButton.js';
 
-const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где искать мероприятия?', 'Какой у тебя план?'];
+const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?'];
 
-function EventPreview({ token }) {
+function useWelcomeEvent(token) {
   const [event, setEvent] = useState(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -30,16 +30,33 @@ function EventPreview({ token }) {
       .catch(() => { /* Welcome still works when the preview cannot load. */ });
     return () => controller.abort();
   }, [token]);
+  return event;
+}
 
+function EventPreview({ event, selected, onSelect }) {
   if (!event) return <div className="onboarding-intro-benefits"><span><CalendarDays />Лекции, встречи, мастер-классы</span><span><MapPin />В твоём городе и онлайн</span><span><Users />По твоим интересам</span></div>;
-  return <div className="rp-welcome-events"><article className="rp-event" aria-label="Пример реального мероприятия">
+  return <><div className="rp-welcome-events"><article className="rp-event" aria-label="Пример реального мероприятия">
     <p className="rp-event-kind">{event.event_type?.join(', ')}</p><h2>{event.title}</h2>
     <div className="rp-event-meta">
       {event.start_date && <span><CalendarDays aria-hidden="true" />{event.start_date.split('-').reverse().join('.')}{event.start_time && `, ${event.start_time.slice(0, 5)}`}</span>}
       {event.city?.length > 0 && <span><MapPin aria-hidden="true" />{event.city.join(', ')}</span>}
       {event.participation_type?.length > 0 && <span><Users aria-hidden="true" />{event.participation_type.join(', ')}</span>}
     </div><div className="rp-event-tags">{event.track?.slice(0, 3).map(track => <span key={track}>{track}</span>)}</div>
-  </article></div>;
+    {event.id != null && <button type="button" className="rp-preview-select" onClick={onSelect}
+      aria-label={`Открыть после настройки: ${event.title}`} aria-pressed={selected}>
+      <ArrowUpRight aria-hidden="true" />
+    </button>}
+  </article></div>
+    <div className="rp-preview-hint-region" aria-live="polite">
+      {selected && <div className="rp-preview-hint">
+        <svg viewBox="0 0 60 43" fill="none" aria-hidden="true">
+          <path d="M58 37C45 42 21 41 17 30C13 20 24 16 31 21C39 28 27 37 16 30C8 24 9 13 16 3M5 8L16 3L17 14"
+            stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <p>Открою это событие после настройки фильтров</p>
+      </div>}
+    </div>
+  </>;
 }
 
 export default function OnboardingRoute() {
@@ -58,6 +75,9 @@ function Onboarding() {
   const { filters, saveFiltersConfirmed } = useUserFilters();
   const { markComplete } = useOnboardingBeta();
   const reduced = useReducedMotion();
+  const welcomeEvent = useWelcomeEvent(token);
+  const [selectedEventId, setSelectedEventId] = useState(null);
+  const openPreview = selectedEventId != null;
   const [draft, setDraft] = useState(() => createDraft(filters));
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -103,7 +123,7 @@ function Onboarding() {
       await saveFiltersConfirmed(draft);
       if (!mountedRef.current) return;
       markComplete();
-      navigate('/', { replace: true });
+      navigate(openPreview ? `/events/${selectedEventId}` : '/', { replace: true });
     } catch (failure) {
       if (mountedRef.current) setError(failure.message || 'Не удалось сохранить выбор — попробуй ещё раз');
     } finally {
@@ -118,7 +138,7 @@ function Onboarding() {
     exit: dir => ({ opacity: 0, x: reduced ? 0 : dir * -24 }),
   };
 
-  return <div className={`onboarding${step === 0 ? ' rp-welcome' : ''}`} aria-busy={saving}>
+  return <div className={`onboarding${step === 0 ? ' rp-welcome' : step === 2 ? ' onboarding--cities' : ''}`} aria-busy={saving}>
     <header className="rp-header">
       {step > 0 && <button type="button" className="rp-icon" aria-label="Предыдущий шаг" onClick={back} disabled={saving || transitioning}><ArrowLeft /></button>}
       <span className="rp-brand">рИТм</span>
@@ -132,14 +152,15 @@ function Onboarding() {
             <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
             <h1 ref={headingRef} tabIndex={-1}>А куда<br /><span className="rp-highlight">пойдём?</span></h1>
             <p className="rp-intro">За новыми идеями<br />За полезными знакомствами</p>
-            <EventPreview token={token} />
+            <EventPreview event={welcomeEvent} selected={openPreview && selectedEventId === welcomeEvent?.id}
+              onSelect={() => setSelectedEventId(previous => previous === welcomeEvent.id ? null : welcomeEvent.id)} />
             <p className="rp-welcome-copy">Расскажи, что тебе интересно<br />Подберу мероприятия по твоим интересам</p>
           </> : <>
-            <span className="rp-kicker">{['', 'Интересы', 'Место', 'Последний штрих'][step]}</span>
+            {step !== 2 && <span className="rp-kicker">{step === 1 ? 'Интересы' : 'Последний штрих'}</span>}
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
-            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или добавь «Онлайн» для удалённого участия', 'Нажимай на карточки, чтобы добавить или убрать форматы и роли'][step]}</p>
+            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или «Онлайн»', 'Нажимай на карточки, чтобы добавить или убрать форматы и роли'][step]}</p>
             {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
-            {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} />}
+            {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} quickCityLimit={6} />}
             {step === 3 && <>
               <h2 className="rp-section-label">Форматы мероприятий</h2>
               <EventTypePicker selected={draft.eventTypes} onChange={values => setDraft(previous => ({ ...previous, eventTypes: values }))} disabled={saving} />
@@ -153,7 +174,7 @@ function Onboarding() {
     <footer id="rp-footer">
       {error && <p className="onboarding-error" role="alert">{error}</p>}
       {!valid && <p id="rp-validation" className="rp-small">{step === 1 ? 'Выбери хотя бы одно направление' : step === 2 ? 'Выбери город или «Онлайн»' : 'Выбери хотя бы один тип мероприятия и роль'}</p>}
-      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Подобрать мероприятия', 'Продолжить', 'Продолжить', 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
+      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Подобрать мероприятия', 'Продолжить', 'Продолжить', openPreview ? 'Открыть событие' : 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
       {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
     </footer>
   </div>;
