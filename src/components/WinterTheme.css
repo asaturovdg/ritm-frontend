@@ -11,6 +11,9 @@
   --color-accent-gradient: linear-gradient(135deg, #174277, #176b9b);
   --winter-frost: #ecf8ff;
   --winter-ornament: #5187b4;
+  --winter-card-frost: #e4f3ff;
+  --winter-card-edge: #a9cce9;
+  --winter-card-snow: #356e9b;
 }
 
 :root[data-winter-theme][data-theme="dark"] {
@@ -23,10 +26,82 @@
   --color-accent-gradient: linear-gradient(135deg, #315c9b, #296786);
   --winter-frost: #224155;
   --winter-ornament: #a9d8f6;
+  --winter-card-frost: #223f59;
+  --winter-card-edge: #416687;
+  --winter-card-snow: #b6deff;
 }
 
 [data-winter-theme] .bottom-nav {
   background: linear-gradient(125deg, var(--winter-frost), var(--color-bg-elevated) 78%);
+}
+
+[data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {
+  border-color: var(--winter-card-edge);
+  background:
+    radial-gradient(ellipse at 86% 0%, var(--winter-card-frost) 0%, transparent 65%),
+    linear-gradient(155deg, var(--winter-frost), var(--color-bg-elevated) 67%);
+}
+
+[data-winter-theme] :is(.digest__item, .profile-event-card) .digest__header {
+  position: relative;
+  padding-inline-end: 36px;
+}
+
+[data-winter-theme] :where(
+  .digest__item .digest__header,
+  .profile-event-card .digest__header,
+  .featured-card__header
+)::after {
+  content: "\2744\fe0e" / "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--winter-card-edge);
+  border-radius: 9px;
+  background: var(--winter-frost);
+  color: var(--winter-card-snow);
+  font: 20px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+[data-winter-theme] :is(.digest__item, .profile-event-card) .digest__mainInfo svg {
+  stroke: var(--winter-card-snow);
+}
+
+[data-winter-theme] .featured-card {
+  background: linear-gradient(145deg, var(--winter-card-frost), var(--color-bg-elevated) 76%);
+}
+
+[data-winter-theme] .featured-card__header {
+  position: relative;
+  padding-inline-end: 48px;
+  background: linear-gradient(132deg, #173b78, #266e95);
+}
+
+[data-winter-theme] .featured-card--foryou .featured-card__header {
+  background: linear-gradient(132deg, #403581, #3d6398);
+}
+
+[data-winter-theme] .featured-card--sber .featured-card__header {
+  background: linear-gradient(132deg, #116147, #227c78);
+}
+
+[data-winter-theme] .featured-card__header::after {
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  border-color: #e5f6ff5e;
+  background: #e5f6ff24;
+  color: #e5f6ff;
+}
+
+[data-winter-theme] .rp-welcome-events .rp-event-kind::after {
+  content: "\2744\fe0e" / "";
+  margin-inline-start: 7px;
+  color: var(--winter-card-snow);
 }
 
 .profile-winter-mark {
