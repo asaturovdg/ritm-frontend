@@ -556,7 +556,7 @@ const copyInviteLink = () => {
   }
 
   return (
-    <div className="profile-container" {...bindSubtabSwipe()}>
+    <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}`} {...bindSubtabSwipe()}>
       <div className="profile-header">
         <h1 className="profile-header__title">Профиль</h1>
         <div className="profile-header__actions">

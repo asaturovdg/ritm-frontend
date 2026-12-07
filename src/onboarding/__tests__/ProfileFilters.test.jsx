@@ -83,6 +83,7 @@ describe('shared beta profile filters', () => {
     renderProfile();
     const interests = await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 });
     const navigation = screen.getByRole('navigation', { name: 'Разделы фильтров' });
+    vi.spyOn(navigation, 'offsetHeight', 'get').mockReturnValue(54);
     expect(within(navigation).getAllByRole('button')).toHaveLength(4);
     expect(interests).toHaveAttribute('aria-current', 'location');
     const flow = screen.getByRole('region', { name: 'Место' }).closest('.profile-subtab-panel');
@@ -96,11 +97,11 @@ describe('shared beta profile filters', () => {
     });
 
     fireEvent.click(within(navigation).getByRole('button', { name: 'Место' }));
-    expect(flow.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 350 }));
+    expect(flow.scrollTo).toHaveBeenLastCalledWith(expect.objectContaining({ top: 296 }));
     expect(within(navigation).getByRole('button', { name: 'Место' })).toHaveAttribute('aria-current', 'location');
     fireEvent.change(screen.getByRole('searchbox', { name: 'Поиск города' }), { target: { value: 'каз' } });
 
-    flow.scrollTop = 700;
+    flow.scrollTop = 646;
     fireEvent.scroll(flow);
     expect(within(navigation).getByRole('button', { name: 'Форматы' })).toHaveAttribute('aria-current', 'location');
     expect(interests).not.toHaveAttribute('aria-current');

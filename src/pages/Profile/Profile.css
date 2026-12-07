@@ -405,6 +405,22 @@
   margin-top: 10px;
 }
 
+.profile-container--beta > :is(.profile-header, .profileTabs, .onboarding-beta-entry),
+.profile-container--beta :is(.profile__calendars-section, .profile__events-section) {
+  margin-inline: 5px;
+}
+
+.profile-container--beta .profile__filters-section {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.profile-container--beta .profile__filters-section > :is(.profile-filter-error, .profile-inactive-banner, [role="status"]) {
+  margin-inline: 16px;
+}
+
 .profile-tab {
   flex: 1;
   font-size: 13px;

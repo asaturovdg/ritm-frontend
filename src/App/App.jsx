@@ -220,6 +220,7 @@ export default function App() {
   const activeTab = getActiveTab();
   const isEventPage = location.pathname.startsWith('/events/');
   const isOnboardingPage = location.pathname === '/onboarding';
+  const useFullWidth = onboardingEnabled && (isOnboardingPage || location.pathname === '/profile');
   const showFloatingMenu = isAuthReady && TAB_PATHS.includes(location.pathname);
   const bindSwipe = useSwipeNavigation({
     currentIndex: TAB_PATHS.indexOf(location.pathname),
@@ -254,7 +255,7 @@ export default function App() {
 
   return (
     <TransitionContext.Provider value={transitionConfig}>
-          <div className={`app-container${isOnboardingPage && onboardingEnabled ? ' app-container--onboarding' : ''}`}>
+          <div className={`app-container${useFullWidth ? ' app-container--full-width' : ''}`}>
 
             <div className="app-content" {...bindSwipe()}>
               <AnimatePresence initial={false} custom={transitionConfig}>
