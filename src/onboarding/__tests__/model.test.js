@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
-import { canAccessOnboarding, createDraft, toggleFilterGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, EVENT_FORMAT_GROUPS, INTEREST_GROUPS } from '../model.js';
+import { isUITester } from '../../data/featureFlags.js';
+import { createDraft, toggleFilterGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, EVENT_FORMAT_GROUPS, INTEREST_GROUPS } from '../model.js';
 import { searchCities } from '../cities.js';
 
 describe('onboarding model', () => {
@@ -9,12 +10,12 @@ describe('onboarding model', () => {
       userId: '42', userData: { id: 42, is_ui_tester: true },
       isAuthReady: true, isCheckingAuth: false, showInputCode: false,
     };
-    expect(canAccessOnboarding(auth)).toBe(true);
-    expect(canAccessOnboarding({ ...auth, userData: { id: 42, is_admin: true, is_ui_tester: false } })).toBe(false);
-    expect(canAccessOnboarding({ ...auth, userData: { id: 43, is_ui_tester: true } })).toBe(false);
-    expect(canAccessOnboarding({ ...auth, isAuthReady: false })).toBe(false);
-    expect(canAccessOnboarding({ ...auth, showInputCode: true })).toBe(false);
-    expect(canAccessOnboarding({ ...auth, userId: null })).toBe(false);
+    expect(isUITester(auth)).toBe(true);
+    expect(isUITester({ ...auth, userData: { id: 42, is_admin: true, is_ui_tester: false } })).toBe(false);
+    expect(isUITester({ ...auth, userData: { id: 43, is_ui_tester: true } })).toBe(false);
+    expect(isUITester({ ...auth, isAuthReady: false })).toBe(false);
+    expect(isUITester({ ...auth, showInputCode: true })).toBe(false);
+    expect(isUITester({ ...auth, userId: null })).toBe(false);
   });
 
   it('uses defaults for a new user without mutating existing filters', () => {

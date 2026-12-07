@@ -11,9 +11,10 @@ import { useUserFilters } from "../../components/useUserFilters.jsx";
 import { useSavedEvents } from "../../components/SavedEventsContext.jsx";
 import { useNotInterested } from "../../components/NotInterestedContext.jsx";
 import ProgressiveList from "../../components/ProgressiveList.jsx";
+import { useWinterTheme } from "../../components/winterTheme.js";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from "../../data/featureFlags.js";
-import { Calendar, Clock, RussianRuble, MapPin, Users, Settings } from "lucide-react";
+import { Calendar, Clock, RussianRuble, MapPin, Users, Settings, Snowflake } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
 import { useAppTabs } from "../../hooks/useAppTabs.js";
@@ -36,6 +37,7 @@ const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'))
 
 export function Profile() {
   const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
+  const { enabled: winterEnabled } = useWinterTheme();
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
@@ -568,7 +570,10 @@ const copyInviteLink = () => {
   return (
     <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}`} {...bindSubtabSwipe()}>
       <div className="profile-header">
-        <h1 className="profile-header__title">Профиль</h1>
+        <h1 className="profile-header__title">
+          Профиль
+          {winterEnabled && <Snowflake className="profile-winter-mark" size={18} aria-hidden="true" />}
+        </h1>
         <div className="profile-header__actions">
           <button
             type="button"

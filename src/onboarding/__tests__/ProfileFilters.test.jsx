@@ -4,6 +4,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { Profile } from '../../pages/Profile/Profile.jsx';
 import { FiltersProvider } from '../../components/FiltersContext.jsx';
 import { ThemeProvider } from '../../components/ThemeContext.jsx';
+import { WinterThemeProvider } from '../../components/WinterThemeContext.jsx';
 import { OnboardingProvider } from '../OnboardingContext.jsx';
 import { completionKey } from '../model.js';
 
@@ -18,11 +19,11 @@ vi.mock('../../components/useCalendar.jsx', () => ({ useCalendar: () => ({ conne
 vi.mock('../../platform/usePlatform.js', () => ({ usePlatform: () => ({ openLink: vi.fn() }) }));
 
 function renderProfile() {
-  return render(<MemoryRouter initialEntries={['/profile']}><ThemeProvider><FiltersProvider><OnboardingProvider><Routes>
+  return render(<MemoryRouter initialEntries={['/profile']}><ThemeProvider><FiltersProvider><OnboardingProvider><WinterThemeProvider><Routes>
     <Route path="/profile" element={<Profile />} />
     <Route path="/onboarding" element={<h1>Онбординг</h1>} />
     <Route path="/" element={<h1>Мероприятия</h1>} />
-  </Routes></OnboardingProvider></FiltersProvider></ThemeProvider></MemoryRouter>);
+  </Routes></WinterThemeProvider></OnboardingProvider></FiltersProvider></ThemeProvider></MemoryRouter>);
 }
 
 describe('shared beta profile filters', () => {
@@ -134,12 +135,37 @@ describe('shared beta profile filters', () => {
     expect(screen.getByRole('heading', { name: 'Онбординг' })).toBeVisible();
   });
 
+  it('saves the winter theme separately from the light and dark setting', () => {
+    const { unmount } = renderProfile();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    const winter = screen.getByRole('switch', { name: 'Зимняя тема' });
+    expect(winter).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(winter);
+    expect(document.documentElement).toHaveAttribute('data-winter-theme');
+    fireEvent.click(screen.getByRole('button', { name: 'Тёмная' }));
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(winter).toHaveAttribute('aria-checked', 'true');
+    unmount();
+    expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
+    renderProfile();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    const restored = screen.getByRole('switch', { name: 'Зимняя тема' });
+    expect(restored).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(restored);
+    expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  });
+
   it('retains the existing profile filter UI outside the beta', async () => {
-    uiTester = false; renderProfile();
+    uiTester = false;
+    localStorage.setItem('ritm_winter_theme:88', 'on');
+    renderProfile();
     expect(await screen.findByText('Категории')).toBeVisible();
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument());
     expect(screen.queryByRole('searchbox', { name: 'Поиск города' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    expect(screen.queryByRole('switch', { name: 'Зимняя тема' })).not.toBeInTheDocument();
+    expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
     expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
   });
 });

@@ -9,3 +9,9 @@ export const NOT_INTERESTED_ALLOWLIST = ALL_USERS;
 
 export const hasFeature = (allowlist, userId) =>
   allowlist === ALL_USERS || allowlist.has(Number(userId));
+
+export function isUITester(auth) {
+  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
+    && auth.userId != null && String(auth.userData?.id) === String(auth.userId)
+    && auth.userData?.is_ui_tester === true);
+}

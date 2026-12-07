@@ -1,0 +1,92 @@
+:root[data-winter-theme]:not([data-theme="dark"]) {
+  --color-bg-secondary: #f0f7fc;
+  --color-bg-muted: #eaf3fa;
+  --color-bg-muted-2: #eef6fa;
+  --color-border: #cfdfec;
+  --color-border-soft: #e1edf6;
+  --color-accent: #174b81;
+  --color-accent-2: #1c679c;
+  --color-accent-hover: #123d6b;
+  --color-accent-soft: #e2f1fb;
+  --color-accent-gradient: linear-gradient(135deg, #174277, #176b9b);
+  --winter-frost: #ecf8ff;
+  --winter-ornament: #5187b4;
+}
+
+:root[data-winter-theme][data-theme="dark"] {
+  --color-bg-secondary: #1a2d3d;
+  --color-bg-muted: #233948;
+  --color-bg-muted-2: #243747;
+  --color-border: #345065;
+  --color-border-soft: #283f50;
+  --color-accent-soft: #243f58;
+  --color-accent-gradient: linear-gradient(135deg, #315c9b, #296786);
+  --winter-frost: #224155;
+  --winter-ornament: #a9d8f6;
+}
+
+[data-winter-theme] .bottom-nav {
+  background: linear-gradient(125deg, var(--winter-frost), var(--color-bg-elevated) 78%);
+}
+
+.profile-winter-mark {
+  display: inline-block;
+  margin-inline-start: 7px;
+  color: var(--winter-ornament);
+  vertical-align: -2px;
+}
+
+.profile-winter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-winter-toggle > svg { color: var(--color-accent); }
+
+.profile-winter-toggle[aria-checked="true"] { background: var(--color-accent-soft); }
+
+.profile-winter-toggle:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.profile-winter-toggle__track {
+  display: flex;
+  align-items: center;
+  width: 36px;
+  height: 22px;
+  margin-inline-start: auto;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-bg-muted);
+}
+
+.profile-winter-toggle__track::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text-secondary);
+}
+
+.profile-winter-toggle[aria-checked="true"] .profile-winter-toggle__track {
+  justify-content: flex-end;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.profile-winter-toggle[aria-checked="true"] .profile-winter-toggle__track::before {
+  background: var(--color-on-accent);
+}
