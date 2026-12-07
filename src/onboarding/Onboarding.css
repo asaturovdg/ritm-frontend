@@ -124,9 +124,6 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 :is(.onboarding, .profile-filter-picker) .onboarding-intro-benefits { display: grid; gap: 14px; padding: 24px 0; margin: 12px 0 18px; color: #e0e8ff; }
 :is(.onboarding, .profile-filter-picker) .onboarding-intro-benefits span { display: flex; align-items: center; gap: 10px; }
 .onboarding-wait { padding: 24px; text-align: center; color: var(--color-text-secondary); }
-.onboarding-beta-entry { margin: 12px 0; padding: 16px; border-radius: 12px; background: var(--color-accent-soft); }
-.onboarding-beta-entry p { font-size: 13px; margin: 0 0 10px; }
-.onboarding-beta-entry button { padding: 8px 12px; border-radius: 7px; color: var(--color-on-accent); background: var(--color-accent); font-weight: 600; cursor: pointer; }
 .page-wrapper--onboarding { padding-bottom: 0; overflow: hidden; }
 .onboarding .onboarding-close { padding: 8px; border: 0; border-radius: 7px; color: var(--p-navy); background: transparent; font-size: 12px; font-weight: 500; min-height: 36px; }
 .onboarding.rp-welcome .onboarding-close { color: #fff; background: #ffffff1a; }

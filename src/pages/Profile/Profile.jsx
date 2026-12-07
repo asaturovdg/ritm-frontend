@@ -583,6 +583,11 @@ const copyInviteLink = () => {
       {showSettingsModal && (
         <ProfileSettingsModal
           onClose={() => setShowSettingsModal(false)}
+          onStartOnboarding={onboardingEnabled ? () => {
+            setShowSettingsModal(false);
+            navigate('/onboarding', { state: { from: '/profile' } });
+          } : undefined}
+          onboardingCompleted={onboardingCompleted}
           digestPeriod={digestPeriod}
           digestDay={digestDay}
           digestHour={digestHour}
@@ -607,11 +612,6 @@ const copyInviteLink = () => {
           </button>
         ))}
       </div>
-
-      {onboardingEnabled && <div className="onboarding-beta-entry">
-        <p>Тестовый онбординг: интересы, города и подходящие мероприятия</p>
-        <button type="button" onClick={() => navigate('/onboarding', { state: { from: '/profile' } })}>{onboardingCompleted ? 'Пройти онбординг заново' : 'Пройти онбординг'}</button>
-      </div>}
 
       <div className="profile__tabs-content">
          {showFilterSuccessModal && (

@@ -405,7 +405,7 @@
   margin-top: 10px;
 }
 
-.profile-container--beta > :is(.profile-header, .profileTabs, .onboarding-beta-entry),
+.profile-container--beta > :is(.profile-header, .profileTabs),
 .profile-container--beta :is(.profile__calendars-section, .profile__events-section) {
   margin-inline: 5px;
 }
@@ -1422,6 +1422,22 @@
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
+}
+
+.profile-settings-onboarding {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-block: 8px;
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-settings-onboarding:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .ux-feedback-modal__textarea {
