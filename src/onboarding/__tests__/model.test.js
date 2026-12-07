@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { CATEGORIES, EVENT_TYPES } from '../../data/filters.js';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
 import { canAccessOnboarding, createDraft, toggleInterestGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, INTEREST_GROUPS } from '../model.js';
 import { searchCities } from '../cities.js';
 
@@ -16,11 +16,13 @@ describe('onboarding model', () => {
   it('uses defaults for a new user without mutating existing filters', () => {
     const filters = { categories: [], cities: [], eventTypes: [], participationTypes: [] };
     const draft = createDraft(filters);
+    expect(draft.categories).toEqual(CATEGORIES);
+    expect(draft.cities).toEqual(['Онлайн']);
     expect(draft.eventTypes).toEqual(EVENT_TYPES);
-    expect(draft.participationTypes).toEqual(['Слушатель']);
+    expect(draft.participationTypes).toEqual(PARTICIPATION_TYPES);
     draft.cities.push('Москва');
     expect(filters.cities).toEqual([]);
-    expect(hasCompleteFilters(draft)).toBe(false);
+    expect(hasCompleteFilters(draft)).toBe(true);
   });
 
   it('expands groups into real topics and preserves unrelated precise choices', () => {

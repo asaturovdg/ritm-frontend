@@ -1,4 +1,4 @@
-import { EVENT_TYPES } from '../data/filters.js';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../data/filters.js';
 
 export const INTEREST_GROUPS = [
   { id: 'technology', title: 'Технологии и разработка', note: 'Код, сервисы, безопасность', icon: 'code', topics: ['Backend', 'Frontend', 'Веб-разработка', 'Мобильная разработка', 'DevOps', 'Тестирование', 'Кибербезопасность', 'Общее IT'] },
@@ -17,9 +17,11 @@ export function canAccessOnboarding(allowlist, auth) {
 
 export function createDraft(filters) {
   return {
-    categories: [...filters.categories], cities: [...filters.cities],
+    // Направления — все по умолчанию; город — «Онлайн», свой город пользователь добавляет сам.
+    categories: filters.categories.length ? [...filters.categories] : [...CATEGORIES],
+    cities: filters.cities.length ? [...filters.cities] : ['Онлайн'],
     eventTypes: filters.eventTypes.length ? [...filters.eventTypes] : [...EVENT_TYPES],
-    participationTypes: filters.participationTypes.length ? [...filters.participationTypes] : ['Слушатель'],
+    participationTypes: filters.participationTypes.length ? [...filters.participationTypes] : [...PARTICIPATION_TYPES],
   };
 }
 

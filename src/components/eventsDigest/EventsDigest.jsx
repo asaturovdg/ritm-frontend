@@ -14,6 +14,7 @@ import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from '../../
 import { recordEventView } from '../../utils/eventView.js';
 
 import { Calendar, Clock, RussianRuble, MapPin, Users, Globe, ChevronLeft, ChevronRight, ChevronsLeft, Star, Sparkles } from "lucide-react";
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES, isUnrestricted } from '../../data/filters.js';
 
 
 const ITEMS_PER_PAGE = 20;
@@ -128,10 +129,8 @@ export default function EventsDigest() {
   const [totalPages, setTotalPages] = useState(0);
   const searchIdRef = useRef(0);
 
-  const hasFilters = filters.cities.length > 0 &&
-                     filters.categories.length > 0 &&
-                     filters.eventTypes.length > 0 &&
-                     filters.participationTypes.length > 0;
+  // Пустые направления/форматы/роли = «все» (бэкенд не фильтрует); обязателен только город.
+  const hasFilters = filters.cities.length > 0;
   const isSearchMode = searchQuery.trim().length > 0;
 
   useEffect(() => {
@@ -178,9 +177,15 @@ export default function EventsDigest() {
       const url = new URL('https://ritmevents.ru/api/v1/events');
 
       filters.cities.forEach(c => url.searchParams.append('city', c));
-      filters.categories.forEach(c => url.searchParams.append('track', c));
-      filters.eventTypes.forEach(t => url.searchParams.append('event_type', t));
-      filters.participationTypes.forEach(t => url.searchParams.append('participation_type', t));
+      [
+        ['track', filters.categories, CATEGORIES],
+        ['event_type', filters.eventTypes, EVENT_TYPES],
+        ['participation_type', filters.participationTypes, PARTICIPATION_TYPES],
+      ].forEach(([param, values, allValues]) => {
+        // «Всё выбрано» не отправляем: иначе отсекаются события с «Другое», как и в дайджесте.
+        if (isUnrestricted(values, allValues)) return;
+        values.forEach(value => url.searchParams.append(param, value));
+      });
       url.searchParams.append('date_from', dateFrom);
       url.searchParams.append('date_to', endISO);
       url.searchParams.append('limit', ITEMS_PER_PAGE);
@@ -514,8 +519,8 @@ export default function EventsDigest() {
         {!hasFilters && !isSearchMode ? (
           <Placeholder
             className="placeholder"
-            header="Дайджест неактивен"
-            description="Настрой предпочтения в профиле, чтобы увидеть события"
+            header="Выбери город"
+            description="Выбери город или «Онлайн» в профиле, чтобы увидеть события"
             action={
               <Button
                 mode="filled"

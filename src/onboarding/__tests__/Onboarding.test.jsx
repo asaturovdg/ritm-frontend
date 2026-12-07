@@ -22,11 +22,12 @@ function renderOnboarding() {
 }
 
 async function fillSteps() {
+  // Направления выбраны все, «Онлайн» отмечен заранее: оба шага проходятся без кликов по выбору.
   fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
-  fireEvent.click(await screen.findByRole('button', { name: /Бизнес и продукты/ }));
+  await screen.findByRole('button', { name: /Бизнес и продукты/ });
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
-  fireEvent.click(await screen.findByRole('button', { name: /Онлайн/ }));
+  expect(await screen.findByRole('button', { name: /Онлайн/ })).toHaveAttribute('aria-pressed', 'true');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
   await screen.findByRole('button', { name: /Буду слушателем/ });
@@ -76,8 +77,9 @@ describe('beta onboarding', () => {
     const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
     const payload = JSON.parse(request.body);
     expect(payload.city).toBe('Онлайн');
-    expect(payload.track.split(',')).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент']));
-    expect(payload.preferred_participation_types).toBe('Слушатель');
+    expect(payload.track).toBe('');
+    expect(payload.preferred_event_types).toBe('');
+    expect(payload.preferred_participation_types).toBe('');
     expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('done');
   });
 
