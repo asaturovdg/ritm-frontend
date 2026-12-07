@@ -9,6 +9,7 @@ import BookmarkButton from '../BookmarkButton/BookmarkButton.jsx';
 import NotInterestedButton from '../NotInterestedButton/NotInterestedButton.jsx';
 import CollectionsButton from '../CollectionsButton/CollectionsButton.jsx';
 import PulseCheckBanner from '../PulseCheck/PulseCheckBanner.jsx';
+import ProgressiveList from '../ProgressiveList.jsx';
 import { useNotInterested } from '../NotInterestedContext.jsx';
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from '../../data/featureFlags.js';
 import { recordEventView } from '../../utils/eventView.js';
@@ -537,7 +538,7 @@ export default function EventsDigest() {
             <p>Загрузка мероприятий...</p>
           </div>
         ) : events.length > 0 ? (
-          events.filter(event => !hasNotInterested || !isNotInterested(event.id)).map(event => (
+          <ProgressiveList items={events.filter(event => !hasNotInterested || !isNotInterested(event.id))} renderItem={event => (
             <div
               key={event.id}
               role="button"
@@ -632,7 +633,7 @@ export default function EventsDigest() {
                 <CollectionsButton event={event} source={isSearchMode ? 'search' : 'list'} compact />
               </div>
             </div>
-          ))
+          )} />
         ) : (
           <Placeholder
             className="placeholder"

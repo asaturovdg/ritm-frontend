@@ -22,6 +22,25 @@ html:has(.app-container--full-width) {
   touch-action: pan-y;
 }
 
+.page-transition-shell {
+  position: absolute;
+  inset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-wrapper[data-main-tab-slide="1"] { --main-tab-offset: 20px; }
+  .page-wrapper[data-main-tab-slide="-1"] { --main-tab-offset: -20px; }
+
+  .page-wrapper[data-main-tab-slide] {
+    animation: main-tab-slide-in 180ms ease-out;
+  }
+}
+
+@keyframes main-tab-slide-in {
+  from { transform: translateX(var(--main-tab-offset)); }
+  to { transform: translateX(0); }
+}
+
 /* Each routed page sits absolutely within app-content and scrolls internally */
 .page-wrapper {
   position: absolute;

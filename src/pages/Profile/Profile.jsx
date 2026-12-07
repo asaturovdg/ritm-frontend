@@ -10,6 +10,7 @@ import { usePlatform } from "../../platform/usePlatform.js";
 import { useUserFilters } from "../../components/useUserFilters.jsx";
 import { useSavedEvents } from "../../components/SavedEventsContext.jsx";
 import { useNotInterested } from "../../components/NotInterestedContext.jsx";
+import ProgressiveList from "../../components/ProgressiveList.jsx";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from "../../data/featureFlags.js";
 import { Calendar, Clock, RussianRuble, MapPin, Users, Settings } from "lucide-react";
@@ -995,7 +996,7 @@ const copyInviteLink = () => {
                         <p className="profile-calendar-no-events">Нет событий в этот день</p>
                       )
                     ) : (
-                      eventsForDay.map((event) => (
+                      <ProgressiveList key={selectedStr} items={eventsForDay} renderItem={event => (
                         <div key={event.id} className="profile-event-card">
                           <button
                             type="button"
@@ -1057,7 +1058,7 @@ const copyInviteLink = () => {
                             <button className="btn digest__knowMore">Подробнее</button>
                           </Link>
                         </div>
-                      ))
+                      )} />
                     )}
                   </div>
                 </>
