@@ -173,7 +173,6 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .profile-filter-picker .profile-picker-panel + .profile-picker-panel { border-top: 1px solid var(--p-border); }
 .profile-filter-picker .profile-picker-panel:last-child { min-height: var(--last-filter-min-height, 0px); }
 @media (prefers-reduced-motion: reduce) { .profile-filter-picker .profile-filter-marker { transition: none; } }
-.profile-filter-picker .profile-picker-current { margin: 0 0 14px; color: var(--p-secondary); font-size: 12px; line-height: 1.5; }
 .profile-filter-picker .profile-filter-title { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
 .profile-filter-picker .rp-group { min-height: 96px; padding: 8px; gap: 5px; }
 .profile-filter-picker .rp-group strong { font-size: 12px; }
