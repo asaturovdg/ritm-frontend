@@ -25,7 +25,7 @@ async function fillSteps() {
   // Направления выбраны все, «Онлайн» отмечен заранее: оба шага проходятся без кликов по выбору.
   fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
   await screen.findByRole('button', { name: /Бизнес и продукты/ });
-  expect(screen.queryByText('Отдельные темы')).not.toBeInTheDocument();
+  expect(screen.queryByText('Расширенные настройки тем')).not.toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
   expect(await screen.findByRole('button', { name: /Онлайн/ })).toHaveAttribute('aria-pressed', 'true');
@@ -100,7 +100,7 @@ describe('beta onboarding', () => {
     const formats = screen.getByRole('group', { name: 'Форматы мероприятий' });
     expect(within(formats).getAllByRole('button')).toHaveLength(5);
     expect(within(screen.getByRole('group', { name: 'Роли участия' })).getAllByRole('button')).toHaveLength(5);
-    expect(screen.queryByText('Отдельные форматы')).not.toBeInTheDocument();
+    expect(screen.queryByText('Расширенные настройки форматов')).not.toBeInTheDocument();
     expect(screen.queryByText('У меня другая роль')).not.toBeInTheDocument();
     const talks = within(formats).getByRole('button', { name: /^Послушать доклады/ });
     expect(talks).toHaveAttribute('aria-pressed', 'true');

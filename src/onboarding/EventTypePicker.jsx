@@ -12,7 +12,8 @@ export default function EventTypePicker({ selected, onChange, disabled, showDeta
     <FilterCards compact options={OPTIONS} label="Форматы мероприятий" mixedLabel="Выбрана часть форматов"
       selected={selected} onChange={onChange} disabled={disabled} />
     {showDetails && <details className="rp-details">
-      <summary>Отдельные форматы<ChevronDown aria-hidden="true" /></summary>
+      <summary>Расширенные настройки форматов<ChevronDown aria-hidden="true" /></summary>
+      <p className="rp-details-hint">Уточни, какие типы мероприятий выбрать в группах выше</p>
       <FilterChips values={EVENT_TYPES} selected={selected} onToggle={value => onChange(toggleFilterGroup(selected, [value]))}
         disabled={disabled} label="Типы мероприятий" />
     </details>}

@@ -12,7 +12,8 @@ export default function InterestPicker({ selected, onChange, disabled, showDetai
     <FilterCards options={OPTIONS} label="Направления интересов" mixedLabel="Выбрана часть тем"
       selected={selected} onChange={onChange} disabled={disabled} />
     {showDetails && <details className="rp-details">
-      <summary>Отдельные темы<ChevronDown aria-hidden="true" /></summary>
+      <summary>Расширенные настройки тем<ChevronDown aria-hidden="true" /></summary>
+      <p className="rp-details-hint">Уточни, какие темы выбрать в направлениях выше</p>
       <FilterChips values={CATEGORIES} selected={selected} onToggle={value => onChange(toggleFilterGroup(selected, [value]))}
         disabled={disabled} label="Отдельные темы" />
     </details>}

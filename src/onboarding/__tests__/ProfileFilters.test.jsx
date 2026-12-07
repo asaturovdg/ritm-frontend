@@ -47,7 +47,7 @@ describe('shared beta profile filters', () => {
     fireEvent.click(talks);
     expect(talks).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(talks);
-    const details = screen.getByText('Отдельные форматы').closest('details');
+    const details = screen.getByText('Расширенные настройки форматов').closest('details');
     details.open = true;
     const types = screen.getByRole('group', { name: 'Типы мероприятий' });
     expect(screen.queryByRole('button', { name: 'Сохранить фильтры' })).not.toBeInTheDocument();
