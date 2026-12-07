@@ -16,11 +16,11 @@ vi.mock('../../components/AuthContext.jsx', () => ({ useAuth: () => ({
 
 function renderOnboarding() {
   return render(<MemoryRouter initialEntries={['/onboarding']}><WhatsNewProvider><FiltersProvider><OnboardingProvider>
-    <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<h1>Профиль</h1>} /><Route path="/featured" element={<h1>Подборки</h1>} /></Routes>
+    <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<h1>Профиль</h1>} /><Route path="/featured" element={<h1>Подборки</h1>} /><Route path="/events/8" element={<h1>Карточка выбранного события</h1>} /></Routes>
   </OnboardingProvider></FiltersProvider></WhatsNewProvider></MemoryRouter>);
 }
 
-async function fillSteps() {
+async function fillSteps(finalAction = 'Показать мероприятия') {
   // Направления выбраны все, «Онлайн» отмечен заранее: оба шага проходятся без кликов по выбору.
   fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
   await screen.findByRole('button', { name: /Бизнес и продукты/ });
@@ -31,7 +31,7 @@ async function fillSteps() {
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
   await screen.findByRole('button', { name: /^Слушатель/ });
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
+  await waitFor(() => expect(screen.getByRole('button', { name: finalAction })).toBeEnabled());
 }
 
 describe('beta onboarding', () => {
@@ -81,6 +81,21 @@ describe('beta onboarding', () => {
     expect(payload.preferred_event_types).toBe('');
     expect(payload.preferred_participation_types).toBe('');
     expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('done');
+  });
+
+  it('opens the tapped welcome event after saving the filters', async () => {
+    mockUserData.is_ui_tester = true; renderOnboarding();
+    const preview = await screen.findByRole('button', { name: /Открыть после настройки: Настоящее мероприятие/ });
+    fireEvent.click(preview);
+    expect(preview).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Открою это событие после настройки фильтров')).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Карточка выбранного события' })).not.toBeInTheDocument();
+
+    await fillSteps('Открыть событие');
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть событие' }));
+    expect(await screen.findByRole('heading', { name: 'Карточка выбранного события' })).toBeVisible();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1);
   });
 
   it('keeps the selection and allows retry after a failed save', async () => {

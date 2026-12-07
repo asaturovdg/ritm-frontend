@@ -3,12 +3,12 @@ import { Globe, Search } from 'lucide-react';
 import { POPULAR_CITIES } from './model.js';
 import { searchCities } from './cities.js';
 
-export default function CityPicker({ selected, onToggle, disabled }) {
+export default function CityPicker({ selected, onToggle, disabled, quickCityLimit = POPULAR_CITIES.length }) {
   const [query, setQuery] = useState('');
   const matches = searchCities(query);
   const online = selected.includes('Онлайн');
   const selectedCities = selected.filter(city => city !== 'Онлайн');
-  const quickCities = POPULAR_CITIES.filter(city => !selected.includes(city));
+  const quickCities = POPULAR_CITIES.slice(0, quickCityLimit).filter(city => !selected.includes(city));
   const searching = Boolean(query.trim());
 
   function focusSearch(event) {
@@ -21,7 +21,6 @@ export default function CityPicker({ selected, onToggle, disabled }) {
     <button type="button" className="rp-online" aria-pressed={online} onClick={() => onToggle('Онлайн')} disabled={disabled}>
       <span className="rp-online-icon"><Globe aria-hidden="true" /></span><span><strong>Онлайн</strong><small>Участвовать из любого города</small></span>
     </button>
-    <div className="rp-section-label">Города</div>
     <label className="rp-city-search">
       <Search aria-hidden="true" />
       <input type="search" placeholder="Найти город" aria-label="Поиск города" autoComplete="off"

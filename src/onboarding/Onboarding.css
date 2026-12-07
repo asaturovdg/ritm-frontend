@@ -68,6 +68,7 @@
   :is(.onboarding, .profile-filter-picker) .rp-section-label{font-size:13px;font-weight:600;margin:24px 0 12px}
   :is(.onboarding, .profile-filter-picker) .rp-city-search{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;background:var(--p-muted);border:1px solid var(--p-border);border-radius:12px;color:var(--p-secondary)}
   :is(.onboarding, .profile-filter-picker) .rp-city-search:focus-within{border-color:var(--p-navy)}
+  :is(.onboarding, .profile-filter-picker) .rp-online + .rp-city-search{margin-top:12px}
   .profile-filter-picker .rp-city-search{scroll-margin-top:63px}
   :is(.onboarding, .profile-filter-picker) .rp-city-search input{min-width:0;width:100%;font-size:16px;border:0;padding:0;background:transparent;color:var(--p-text)}
   :is(.onboarding, .profile-filter-picker) .rp-city-options{margin-top:16px}
@@ -117,6 +118,43 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 :is(.onboarding, .profile-filter-picker) #rp-footer { flex-shrink: 0; margin-top: 16px; padding-bottom: env(safe-area-inset-bottom, 0); }
 :is(.onboarding, .profile-filter-picker) .onboarding-close { margin-left: auto; }
 .onboarding.rp-welcome .onboarding-close { background: #ffffff1a; color: #fff; }
+.onboarding .rp-preview-select {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px;
+  border-radius: 12px;
+  color: var(--p-navy);
+}
+.onboarding .rp-preview-select[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--p-navy); }
+.onboarding .rp-event:has(.rp-preview-select) h2 { padding-inline-end: 20px; }
+.onboarding .rp-preview-hint {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 5px;
+  align-items: start;
+  margin: -4px 4px 12px;
+  color: #c6f6e5;
+}
+.onboarding .rp-preview-hint svg { width: 52px; height: auto; margin-top: -6px; }
+.onboarding .rp-preview-hint p { font-size: 13px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .onboarding .rp-preview-hint { animation: welcome-hint-in 180ms ease-out; }
+}
+@keyframes welcome-hint-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.onboarding--cities .rp-header { margin-bottom: 12px; }
+.onboarding--cities .rp-progress { margin-bottom: 14px; }
+.onboarding--cities #rp-screen-2 h1 { font-size: clamp(26px, 8vw, 32px); margin-bottom: 8px; }
+.onboarding--cities #rp-screen-2 .rp-description { margin-bottom: 12px; }
+.onboarding--cities .rp-online { padding: 10px 12px; }
+.onboarding--cities .rp-online-icon { width: 38px; height: 38px; border-radius: 10px; }
+.onboarding--cities .rp-city-options { margin-top: 12px; }
+.onboarding--cities .rp-city-options .rp-chips { gap: 6px; }
 :is(.onboarding, .profile-filter-picker) .rp-group { cursor: pointer; }
 :is(.onboarding, .profile-filter-picker) button, :is(.onboarding, .profile-filter-picker) summary { cursor: pointer; }
 :is(.onboarding, .profile-filter-picker) button:disabled { cursor: not-allowed; }
