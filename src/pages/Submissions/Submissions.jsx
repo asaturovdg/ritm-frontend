@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../../components/AuthContext.jsx";
 import { useToast } from "../../components/Toast/ToastContext.jsx";
 import "./Submissions.css";
+import "../../components/SectionTabs.css";
 import SubmissionsList from "./SubmissionsList.jsx";
 import SubmissionForm from "./SubmissionForm.jsx";
 
@@ -106,10 +107,12 @@ export default function Submissions() {
   }
 
   return (
-    <div className="submissions-container">
-      <div className="profileTabs">
+    <div className="submissions-container submissions-container--main">
+      <div className="section-tabs" role="group" aria-label="Разделы заявок">
         <button
-          className={`profile-tab ${activeMainTab === 'create' ? 'active' : ''}`}
+          type="button"
+          className={activeMainTab === 'create' ? 'active' : undefined}
+          aria-pressed={activeMainTab === 'create'}
           onClick={() => {
             setActiveMainTab('create');
             resetToCreate();
@@ -118,7 +121,9 @@ export default function Submissions() {
           Создать событие
         </button>
         <button
-          className={`profile-tab ${activeMainTab === 'mySubmissions' ? 'active' : ''}`}
+          type="button"
+          className={activeMainTab === 'mySubmissions' ? 'active' : undefined}
+          aria-pressed={activeMainTab === 'mySubmissions'}
           onClick={() => setActiveMainTab('mySubmissions')}
         >
           Мои заявки

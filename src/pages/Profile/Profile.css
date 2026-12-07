@@ -405,7 +405,6 @@
   margin-top: 10px;
 }
 
-.profile-container--beta > :is(.profile-header, .profileTabs),
 .profile-container--beta :is(.profile__calendars-section, .profile__events-section) {
   margin-inline: 5px;
 }
@@ -1381,7 +1380,12 @@
   align-items: center;
   justify-content: space-between;
   margin-top: 8px;
+  margin-inline: 16px;
   gap: 12px;
+}
+
+.profile-container > .section-tabs {
+  margin-top: 10px;
 }
 
 .profile-header__title {

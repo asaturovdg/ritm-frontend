@@ -7,6 +7,7 @@ import { useCollections } from '../../components/CollectionsContext.jsx';
 import ColorSwatchPicker from '../../components/ColorSwatchPicker/ColorSwatchPicker.jsx';
 import { recordEventView } from '../../utils/eventView.js';
 import './Featured.css';
+import '../../components/SectionTabs.css';
 
 const formatDate = (d) => d ? d.split('-').reverse().join('.') : '';
 const formatTime = (t) => t ? t.substring(0, 5) : '';
@@ -591,17 +592,19 @@ export default function Featured() {
   };
 
   const subTabSwitcher = (
-    <div className="profileTabs featured-subtabs">
+    <div className="section-tabs featured-subtabs" role="group" aria-label="Разделы подборок">
       <button
         type="button"
-        className={`profile-tab ${activeSubTab === 'recommendations' ? 'active' : ''}`}
+        className={activeSubTab === 'recommendations' ? 'active' : undefined}
+        aria-pressed={activeSubTab === 'recommendations'}
         onClick={() => setActiveSubTab('recommendations')}
       >
         Рекомендации
       </button>
       <button
         type="button"
-        className={`profile-tab ${activeSubTab === 'mine' ? 'active' : ''}`}
+        className={activeSubTab === 'mine' ? 'active' : undefined}
+        aria-pressed={activeSubTab === 'mine'}
         onClick={() => setActiveSubTab('mine')}
       >
         Мои подборки

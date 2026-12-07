@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactCalendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import './Profile.css';
+import '../../components/SectionTabs.css';
 import { useAuth } from "../../components/AuthContext.jsx";
 import { useCalendar } from "../../components/useCalendar.jsx";
 import { usePlatform } from "../../platform/usePlatform.js";
@@ -599,11 +600,13 @@ const copyInviteLink = () => {
           saveDigestSettings={saveDigestSettings}
         />
       )}
-      <div className="profileTabs">
+      <div className="section-tabs" role="group" aria-label="Разделы профиля">
         {tabs.map((tab) => (
           <button
             key={tab}
-            className={`profile-tab ${activeTab === tab ? 'active' : ''}`}
+            type="button"
+            className={activeTab === tab ? 'active' : undefined}
+            aria-pressed={activeTab === tab}
             onClick={() => goToTab(tab)}
           >
             {tab === 'myFilters' ? 'Фильтры'

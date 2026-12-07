@@ -141,19 +141,10 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--p-soft);
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--p-bg);
   border-bottom: 1px solid var(--p-border);
-}
-.profile-filter-picker .profile-filter-marker {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 25%;
-  height: 3px;
-  background: var(--p-navy);
-  pointer-events: none;
-  transform: translateX(calc(var(--active-filter) * 100%));
-  transition: transform 230ms ease;
 }
 .profile-filter-picker .profile-filter-tab {
   position: relative;
@@ -161,21 +152,21 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   place-content: center;
   justify-items: center;
   gap: 3px;
-  min-height: 54px;
+  min-height: 46px;
   padding: 5px 2px 8px;
   border: 0;
+  border-radius: 9px;
   background: transparent;
   color: var(--p-secondary);
   font-size: 12px;
   font-weight: 500;
 }
-.profile-filter-picker .profile-filter-tab[aria-current] { color: var(--p-navy); font-weight: 700; }
+.profile-filter-picker .profile-filter-tab[aria-current] { background: var(--p-soft); color: var(--p-navy); font-weight: 700; }
 .profile-filter-picker .profile-filter-tab:focus-visible { outline-offset: -5px; }
 .profile-filter-picker .profile-filter-tab svg { width: 17px; height: 17px; }
 .profile-filter-picker .profile-picker-panel { padding: 20px 16px; overflow-wrap: anywhere; }
 .profile-filter-picker .profile-picker-panel + .profile-picker-panel { border-top: 1px solid var(--p-border); }
 .profile-filter-picker .profile-picker-panel:last-child { min-height: var(--last-filter-min-height, 0px); }
-@media (prefers-reduced-motion: reduce) { .profile-filter-picker .profile-filter-marker { transition: none; } }
 .profile-filter-picker .profile-filter-title { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
 .profile-filter-picker .rp-group { min-height: 96px; padding: 8px; gap: 5px; }
 .profile-filter-picker .rp-group strong { font-size: 12px; }
