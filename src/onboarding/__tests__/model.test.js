@@ -4,13 +4,17 @@ import { canAccessOnboarding, createDraft, toggleFilterGroup, getGroupState, has
 import { searchCities } from '../cities.js';
 
 describe('onboarding model', () => {
-  it('only enables explicitly listed authenticated accounts, without an admin bypass', () => {
-    const auth = { userId: '42', isAuthReady: true, isCheckingAuth: false, showInputCode: false };
-    expect(canAccessOnboarding(new Set(), { ...auth, userData: { is_admin: true } })).toBe(false);
-    expect(canAccessOnboarding(new Set([42]), auth)).toBe(true);
-    expect(canAccessOnboarding(new Set([42]), { ...auth, isAuthReady: false })).toBe(false);
-    expect(canAccessOnboarding(new Set([42]), { ...auth, showInputCode: true })).toBe(false);
-    expect(canAccessOnboarding(new Set([0]), { ...auth, userId: null })).toBe(false);
+  it('enables onboarding only for a tester on the current authenticated account', () => {
+    const auth = {
+      userId: '42', userData: { id: 42, is_ui_tester: true },
+      isAuthReady: true, isCheckingAuth: false, showInputCode: false,
+    };
+    expect(canAccessOnboarding(auth)).toBe(true);
+    expect(canAccessOnboarding({ ...auth, userData: { id: 42, is_admin: true, is_ui_tester: false } })).toBe(false);
+    expect(canAccessOnboarding({ ...auth, userData: { id: 43, is_ui_tester: true } })).toBe(false);
+    expect(canAccessOnboarding({ ...auth, isAuthReady: false })).toBe(false);
+    expect(canAccessOnboarding({ ...auth, showInputCode: true })).toBe(false);
+    expect(canAccessOnboarding({ ...auth, userId: null })).toBe(false);
   });
 
   it('uses defaults for a new user without mutating existing filters', () => {

@@ -22,8 +22,10 @@ export const EVENT_FORMAT_GROUPS = [
   { id: 'explore', title: 'Посмотреть и открыть новое', note: 'Выставки, фестивали, демо-дни и церемонии', values: ['Выставка', 'Фестиваль', 'Демо-день', 'День открытых дверей', 'Награждение'] },
 ];
 
-export function canAccessOnboarding(allowlist, auth) {
-  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode && auth.userId != null && allowlist.has(Number(auth.userId)));
+export function canAccessOnboarding(auth) {
+  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
+    && auth.userId != null && String(auth.userData?.id) === String(auth.userId)
+    && auth.userData?.is_ui_tester === true);
 }
 
 export function createDraft(filters) {

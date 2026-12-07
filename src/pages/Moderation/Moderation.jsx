@@ -7,13 +7,16 @@ import QueueListSheet from './QueueListSheet.jsx';
 import FeedbackReview from './FeedbackReview.jsx';
 import SubmissionsQueue from './SubmissionsQueue.jsx';
 import LinkQueue from './LinkQueue.jsx';
+import UITesters from './UITesters.jsx';
 import './Moderation.css';
 
 const API_BASE = 'https://ritmevents.ru/api/v1';
 const PAGE_SIZE = 20;
 
 export default function Moderation() {
-  const [section, setSection] = useState('queue'); // 'queue' | 'submissions' | 'links' | 'feedback'
+  const [section, setSection] = useState('queue');
+  const { userData } = useAuth();
+  const isAdmin = userData?.is_admin === true;
 
   return (
     <div className="moderation-page">
@@ -46,10 +49,18 @@ export default function Moderation() {
         >
           Обратная связь
         </button>
+        {isAdmin && <button
+          type="button"
+          className={`moderation-tab ${section === 'testers' ? 'active' : ''}`}
+          onClick={() => setSection('testers')}
+        >
+          Тестировщики UI
+        </button>}
       </div>
       {section === 'queue' ? <ModerationQueue />
         : section === 'submissions' ? <SubmissionsQueue />
         : section === 'links' ? <LinkQueue />
+        : section === 'testers' && isAdmin ? <UITesters />
         : <FeedbackReview />}
     </div>
   );
