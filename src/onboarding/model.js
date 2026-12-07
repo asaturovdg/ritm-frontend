@@ -11,6 +11,14 @@ export const INTEREST_GROUPS = [
 
 export const POPULAR_CITIES = ['Москва', 'Санкт-Петербург', 'Екатеринбург', 'Нижний Новгород', 'Калининград', 'Сочи'];
 
+export const EVENT_FORMAT_GROUPS = [
+  { id: 'listen', title: 'Послушать доклады', note: 'Конференции, митапы, лекции и вебинары', values: ['Конференция', 'Митап', 'Лекция', 'Вебинар'] },
+  { id: 'practice', title: 'Попробовать на практике', note: 'Мастер-классы, воркшопы и тренинги', values: ['Мастер-класс', 'Воркшоп', 'Тренинг'] },
+  { id: 'compete', title: 'Посоревноваться', note: 'Хакатоны и конкурсы', values: ['Хакатон', 'Конкурс'] },
+  { id: 'meet', title: 'Познакомиться и обсудить', note: 'Нетворкинг, форумы и круглые столы', values: ['Нетворкинг', 'Форум', 'Круглый стол'] },
+  { id: 'explore', title: 'Посмотреть и открыть новое', note: 'Выставки, фестивали, демо-дни и церемонии', values: ['Выставка', 'Фестиваль', 'Демо-день', 'День открытых дверей', 'Награждение'] },
+];
+
 export function canAccessOnboarding(allowlist, auth) {
   return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode && auth.userId != null && allowlist.has(Number(auth.userId)));
 }
@@ -25,17 +33,15 @@ export function createDraft(filters) {
   };
 }
 
-export function getGroupState(categories, groupId) {
-  const group = INTEREST_GROUPS.find(g => g.id === groupId);
-  const count = group.topics.filter(topic => categories.includes(topic)).length;
-  return count === group.topics.length ? true : count ? 'mixed' : false;
+export function getGroupState(selected, values) {
+  const count = values.filter(value => selected.includes(value)).length;
+  return count === values.length ? true : count ? 'mixed' : false;
 }
 
-export function toggleInterestGroup(categories, groupId) {
-  const group = INTEREST_GROUPS.find(g => g.id === groupId);
-  return getGroupState(categories, groupId) === true
-    ? categories.filter(topic => !group.topics.includes(topic))
-    : [...new Set([...categories, ...group.topics])];
+export function toggleFilterGroup(selected, values) {
+  return getGroupState(selected, values) === true
+    ? selected.filter(value => !values.includes(value))
+    : [...new Set([...selected, ...values])];
 }
 
 export const hasCompleteFilters = filters => ['categories', 'cities', 'eventTypes', 'participationTypes'].every(key => filters[key]?.length > 0);

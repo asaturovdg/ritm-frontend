@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
-import { canAccessOnboarding, createDraft, toggleInterestGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, INTEREST_GROUPS } from '../model.js';
+import { canAccessOnboarding, createDraft, toggleFilterGroup, getGroupState, hasCompleteFilters, shouldOfferOnboarding, EVENT_FORMAT_GROUPS, INTEREST_GROUPS } from '../model.js';
 import { searchCities } from '../cities.js';
 
 describe('onboarding model', () => {
@@ -27,11 +27,12 @@ describe('onboarding model', () => {
 
   it('expands groups into real topics and preserves unrelated precise choices', () => {
     const group = INTEREST_GROUPS.find(g => g.id === 'business');
-    const selected = toggleInterestGroup(['Кибербезопасность'], group.id);
+    const selected = toggleFilterGroup(['Кибербезопасность'], group.topics);
     expect(selected).toEqual(expect.arrayContaining(['Бизнес', 'E-commerce', 'Продуктовый менеджмент', 'Бизнес-анализ', 'Системный анализ', 'Кибербезопасность']));
-    expect(getGroupState(['Бизнес'], group.id)).toBe('mixed');
-    expect(toggleInterestGroup(selected, group.id)).toEqual(['Кибербезопасность']);
+    expect(getGroupState(['Бизнес'], group.topics)).toBe('mixed');
+    expect(toggleFilterGroup(selected, group.topics)).toEqual(['Кибербезопасность']);
     expect(new Set(INTEREST_GROUPS.flatMap(g => g.topics))).toEqual(new Set(CATEGORIES));
+    expect(EVENT_FORMAT_GROUPS.flatMap(group => group.values).sort()).toEqual([...EVENT_TYPES].sort());
   });
 
   it('searches the catalog rather than accepting arbitrary names', () => {

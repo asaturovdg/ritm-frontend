@@ -25,12 +25,13 @@ async function fillSteps() {
   // Направления выбраны все, «Онлайн» отмечен заранее: оба шага проходятся без кликов по выбору.
   fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
   await screen.findByRole('button', { name: /Бизнес и продукты/ });
+  expect(screen.queryByText('Отдельные темы')).not.toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
   expect(await screen.findByRole('button', { name: /Онлайн/ })).toHaveAttribute('aria-pressed', 'true');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
-  await screen.findByRole('button', { name: /Буду слушателем/ });
+  await screen.findByRole('button', { name: /^Слушатель/ });
   await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
 }
 
@@ -89,24 +90,27 @@ describe('beta onboarding', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
     expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
-    expect(screen.getByRole('button', { name: /Буду слушателем/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Слушатель/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
   });
 
-  it('shows selectable event types immediately and saves a deselected type correctly', async () => {
+  it('shows format and role cards and saves only the selected types', async () => {
     ONBOARDING_ALLOWLIST.add(42); renderOnboarding(); await fillSteps();
-    const types = screen.getByRole('group', { name: 'Типы мероприятий' });
-    expect(types).toBeVisible();
-    const lecture = within(types).getByRole('button', { name: 'Лекция' });
-    expect(lecture).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(lecture);
-    expect(lecture).toHaveAttribute('aria-pressed', 'false');
+    const formats = screen.getByRole('group', { name: 'Форматы мероприятий' });
+    expect(within(formats).getAllByRole('button')).toHaveLength(5);
+    expect(within(screen.getByRole('group', { name: 'Роли участия' })).getAllByRole('button')).toHaveLength(5);
+    expect(screen.queryByText('Отдельные форматы')).not.toBeInTheDocument();
+    expect(screen.queryByText('У меня другая роль')).not.toBeInTheDocument();
+    const talks = within(formats).getByRole('button', { name: /^Послушать доклады/ });
+    expect(talks).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(talks);
+    expect(talks).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     await screen.findByRole('heading', { name: 'Мероприятия из API' });
     const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
     const typesSaved = JSON.parse(request.body).preferred_event_types.split(',');
-    expect(typesSaved).not.toContain('Лекция');
+    expect(typesSaved.filter(type => ['Лекция', 'Конференция', 'Митап', 'Вебинар'].includes(type))).toEqual([]);
     expect(typesSaved).toContain('Мастер-класс');
   });
 
@@ -135,7 +139,7 @@ describe('beta onboarding', () => {
     expect(await screen.findByRole('button', { name: 'Москва' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
-    await screen.findByRole('button', { name: /Буду слушателем/ });
+    await screen.findByRole('button', { name: /^Слушатель/ });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     await screen.findByRole('heading', { name: 'Мероприятия из API' });

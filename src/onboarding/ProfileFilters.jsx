@@ -4,7 +4,7 @@ import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../data/filters.js
 import InterestPicker from './InterestPicker.jsx';
 import CityPicker from './CityPicker.jsx';
 import EventTypePicker from './EventTypePicker.jsx';
-import FilterChips from './FilterChips.jsx';
+import ParticipationPicker from './ParticipationPicker.jsx';
 
 const FILTER_TABS = [
   { id: 'interests', label: 'Интересы', Icon: Sparkles },
@@ -104,11 +104,15 @@ export default function ProfileFilters({ filters, onChange, disabled }) {
       <FilterPanel id="interests" title="Интересы" summary={selectionSummary(filters.categories, CATEGORIES, 'Выбраны все направления')}>
         <button type="button" className="rp-text-button" disabled={disabled} onClick={() => update('categories', allTopics ? [] : [...new Set([...filters.categories, ...CATEGORIES])])}>{allTopics ? 'Снять выбор со всех' : 'Выбрать все'}</button>
         <p className="rp-description">Выбирай направления или настраивай отдельные темы</p>
-        <InterestPicker selected={filters.categories} onChange={values => update('categories', values)} disabled={disabled} />
+        <InterestPicker showDetails selected={filters.categories} onChange={values => update('categories', values)} disabled={disabled} />
       </FilterPanel>
       <FilterPanel id="cities" title="Где участвовать?" summary={selectionSummary(filters.cities)}><CityPicker selected={filters.cities} onToggle={value => toggle('cities', value)} disabled={disabled} /></FilterPanel>
-      <FilterPanel id="types" title="Форматы" summary={selectionSummary(filters.eventTypes, EVENT_TYPES, 'Выбраны все типы')}><EventTypePicker selected={filters.eventTypes} onChange={values => update('eventTypes', values)} disabled={disabled} /></FilterPanel>
-      <FilterPanel id="roles" title="Роль участия" summary={selectionSummary(filters.participationTypes, PARTICIPATION_TYPES, 'Выбраны все роли')}><p className="rp-description">Можно выбрать несколько ролей</p><FilterChips values={PARTICIPATION_TYPES} selected={filters.participationTypes} onToggle={value => toggle('participationTypes', value)} disabled={disabled} label="Роли участия" /></FilterPanel>
+      <FilterPanel id="types" title="Форматы" summary={selectionSummary(filters.eventTypes, EVENT_TYPES, 'Выбраны все форматы')}>
+        <EventTypePicker showDetails selected={filters.eventTypes} onChange={values => update('eventTypes', values)} disabled={disabled} />
+      </FilterPanel>
+      <FilterPanel id="roles" title="Роль участия" summary={selectionSummary(filters.participationTypes, PARTICIPATION_TYPES, 'Выбраны все роли')}>
+        <ParticipationPicker selected={filters.participationTypes} onChange={values => update('participationTypes', values)} disabled={disabled} />
+      </FilterPanel>
     </div>
   </div>;
 }

@@ -1,14 +1,20 @@
-import { Tickets } from 'lucide-react';
+import { ChevronDown, Headphones, MessagesSquare, Sparkles, Trophy, Wrench } from 'lucide-react';
 import { EVENT_TYPES } from '../data/filters.js';
+import { EVENT_FORMAT_GROUPS, toggleFilterGroup } from './model.js';
+import FilterCards from './FilterCards.jsx';
 import FilterChips from './FilterChips.jsx';
 
-export default function EventTypePicker({ selected, onChange, disabled }) {
-  const count = EVENT_TYPES.filter(type => selected.includes(type)).length;
-  const allSelected = count === EVENT_TYPES.length;
-  return <div className="rp-format-box">
-    <div className="rp-format-heading"><Tickets aria-hidden="true" /><strong>Какие мероприятия показывать?</strong></div>
-    <p>{allSelected ? 'Все типы выбраны — нажми на ненужные, чтобы убрать' : `Выбрано типов: ${count} из ${EVENT_TYPES.length} — нажми на тип, чтобы добавить или убрать его`}</p>
-    <button type="button" className="rp-text-button" onClick={() => onChange(allSelected ? [] : [...new Set([...selected, ...EVENT_TYPES])])} disabled={disabled}>{allSelected ? 'Снять выбор со всех' : 'Выбрать все'}</button>
-    <FilterChips values={EVENT_TYPES} selected={selected} onToggle={value => onChange(selected.includes(value) ? selected.filter(type => type !== value) : [...selected, value])} disabled={disabled} label="Типы мероприятий" />
-  </div>;
+const ICONS = { listen: Headphones, practice: Wrench, compete: Trophy, meet: MessagesSquare, explore: Sparkles };
+const OPTIONS = EVENT_FORMAT_GROUPS.map(({ id, ...group }) => ({ ...group, Icon: ICONS[id] }));
+
+export default function EventTypePicker({ selected, onChange, disabled, showDetails = false }) {
+  return <>
+    <FilterCards compact options={OPTIONS} label="Форматы мероприятий" mixedLabel="Выбрана часть форматов"
+      selected={selected} onChange={onChange} disabled={disabled} />
+    {showDetails && <details className="rp-details">
+      <summary>Отдельные форматы<ChevronDown aria-hidden="true" /></summary>
+      <FilterChips values={EVENT_TYPES} selected={selected} onToggle={value => onChange(toggleFilterGroup(selected, [value]))}
+        disabled={disabled} label="Типы мероприятий" />
+    </details>}
+  </>;
 }
