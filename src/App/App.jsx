@@ -50,7 +50,7 @@ export default function App() {
     if (isTab(prev) && isTab(curr)) {
       const pi = TAB_PATHS.indexOf(prev);
       const ci = TAB_PATHS.indexOf(curr);
-      transitionConfigRef.current = { direction: ci > pi ? 1 : -1, type: 'tab' };
+      transitionConfigRef.current = { direction: ci > pi ? 1 : -1, type: 'tab', key: location.key };
     } else if (isTab(prev) && isEvent(curr)) {
       transitionConfigRef.current = { direction: 0, type: 'event-enter' };
     } else if (isEvent(prev) && isTab(curr)) {
@@ -221,7 +221,10 @@ export default function App() {
   const isEventPage = location.pathname.startsWith('/events/');
   const isOnboardingPage = location.pathname === '/onboarding';
   const useFullWidth = onboardingEnabled && (isOnboardingPage || location.pathname === '/profile');
-  const showFloatingMenu = isAuthReady && TAB_PATHS.includes(location.pathname);
+  const isTabRoute = TAB_PATHS.includes(curr);
+  const showFloatingMenu = isAuthReady && isTabRoute;
+  const tabSlideDirection = isTabRoute && transitionConfig.type === 'tab' && transitionConfig.key === location.key
+    ? transitionConfig.direction : undefined;
   const bindSwipe = useSwipeNavigation({
     currentIndex: TAB_PATHS.indexOf(location.pathname),
     itemCount: TAB_PATHS.length,
@@ -232,7 +235,7 @@ export default function App() {
     ignoreSelector: '.featured-carousel',
   });
 
-  // Page slide variants — direction-aware for tabs, fade for event transitions
+  // The main tab shell stays mounted while its scrollable screen changes.
   const pageVariants = {
     initial: (cfg) => {
       if (prefersReduced) return { opacity: 0 };
@@ -260,8 +263,8 @@ export default function App() {
             <div className="app-content" {...bindSwipe()}>
               <AnimatePresence initial={false} custom={transitionConfig}>
                 <motion.div
-                  key={location.key}
-                  className={`page-wrapper${curr === '/profile' ? ' page-wrapper--profile' : ''}${isOnboardingPage ? ' page-wrapper--onboarding' : ''}`}
+                  key={isTabRoute ? 'main-tabs' : location.key}
+                  className="page-transition-shell"
                   custom={transitionConfig}
                   variants={pageVariants}
                   initial="initial"
@@ -269,17 +272,23 @@ export default function App() {
                   exit="exit"
                   transition={activeTransition}
                 >
-                  {showInputCode && !isCheckingAuth ? <Login /> : <Routes location={location}>
-                    <Route path='/featured' element={hasFeatured ? <Featured /> : <Navigate to="/" replace />} />
-                    <Route path='/' element={<EventsDigest />} />
-                    <Route path='/events/:id' element={<Event />} />
-                    <Route path='/profile' element={<Profile />} />
-                    <Route path='/onboarding' element={<Suspense fallback={<div className="onboarding-wait" role="status">Загрузка</div>}><OnboardingRoute /></Suspense>} />
-                    <Route path='/submissions' element={<Submissions />} />
-                    <Route path='/moderation' element={<Moderation />} />
-                    <Route path='/invite/assistant/:token' element={<InviteAccept />} />
-                    <Route path='*' element={<Navigate to="/" replace />} />
-                  </Routes>}
+                  <div
+                    key={location.key}
+                    className={`page-wrapper${curr === '/profile' ? ' page-wrapper--profile' : ''}${isOnboardingPage ? ' page-wrapper--onboarding' : ''}`}
+                    data-main-tab-slide={tabSlideDirection}
+                  >
+                    {showInputCode && !isCheckingAuth ? <Login /> : <Routes location={location}>
+                      <Route path='/featured' element={hasFeatured ? <Featured /> : <Navigate to="/" replace />} />
+                      <Route path='/' element={<EventsDigest />} />
+                      <Route path='/events/:id' element={<Event />} />
+                      <Route path='/profile' element={<Profile />} />
+                      <Route path='/onboarding' element={<Suspense fallback={<div className="onboarding-wait" role="status">Загрузка</div>}><OnboardingRoute /></Suspense>} />
+                      <Route path='/submissions' element={<Submissions />} />
+                      <Route path='/moderation' element={<Moderation />} />
+                      <Route path='/invite/assistant/:token' element={<InviteAccept />} />
+                      <Route path='*' element={<Navigate to="/" replace />} />
+                    </Routes>}
+                  </div>
                 </motion.div>
               </AnimatePresence>
               {!showInputCode && showFloatingMenu && <FloatingMenu tab={activeTab} />}
