@@ -15,7 +15,6 @@ const VARIANT_ICON_COLOR = {
   default: '#1032A1',
   sber: '#0A8043',
   foryou: '#8A3FFC',
-  halfyear: '#C2410C',
 };
 
 const getIconColor = (variant) => VARIANT_ICON_COLOR[variant] || VARIANT_ICON_COLOR.default;
@@ -561,7 +560,6 @@ export default function Featured() {
         setData(json);
         reportImpressions(json?.for_you?.items, 'for_you');
         reportImpressions(json?.top_month?.items, 'top_month');
-        reportImpressions(json?.top_half_year?.items, 'top_half_year');
         reportImpressions(json?.sber?.items, 'sber');
       })
       .catch(() => setError(true))
@@ -674,13 +672,6 @@ export default function Featured() {
         items={data?.top_month?.items}
         onCardClick={(id) => handleCardClick(id, 'top_month')}
         showHint={claimHint(data?.top_month?.items)}
-      />
-      <FeaturedCarousel
-        title="Главное за 6 месяцев"
-        items={data?.top_half_year?.items}
-        onCardClick={(id) => handleCardClick(id, 'top_half_year')}
-        variant="halfyear"
-        showHint={claimHint(data?.top_half_year?.items)}
       />
       <FeaturedCarousel
         title="Открывая Сбер"

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 vi.mock('@telegram-apps/telegram-ui', () => ({
@@ -13,7 +13,7 @@ vi.mock('@telegram-apps/telegram-ui', () => ({
 
 // Stable references — prevent useCallback dependency churn that causes infinite render loops
 const setShowInputCodeFn = vi.fn();
-const emptyFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
+let mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
 const openLinkFn = vi.fn();
 const expandAppFn = vi.fn();
 
@@ -30,7 +30,7 @@ vi.mock('../../AuthContext.jsx', () => ({
 
 vi.mock('../../useUserFilters.jsx', () => ({
   useUserFilters: () => ({
-    filters: emptyFilters,
+    filters: mockFilters,
     setFilters: vi.fn(),
   }),
 }));
@@ -45,6 +45,7 @@ global.fetch = vi.fn().mockResolvedValue({
 });
 
 import EventsDigest from '../EventsDigest.jsx';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../../data/filters.js';
 
 // Records current router location so tests can assert on navigation
 let lastLocation;
@@ -66,9 +67,37 @@ describe('EventsDigest — inactive placeholder', () => {
     lastLocation = undefined;
   });
 
-  it('shows "Дайджест неактивен" when no filters are set', () => {
+  it('asks for a city when no city is chosen', () => {
     render$();
-    expect(screen.getByText('Дайджест неактивен')).toBeInTheDocument();
+    expect(screen.getByText('Выбери город')).toBeInTheDocument();
+    expect(screen.queryByText('Дайджест неактивен')).not.toBeInTheDocument();
+  });
+
+  it('loads events when only the city is chosen: empty sections mean all', () => {
+    mockFilters = { cities: ['Москва'], categories: [], eventTypes: [], participationTypes: [] };
+    render$();
+    expect(screen.queryByText('Выбери город')).not.toBeInTheDocument();
+    mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
+  });
+
+  it('does not narrow the feed when a section has every value selected', async () => {
+    // Иначе из ленты выпадают события с «Другое», которые приходят в дайджесте.
+    mockFilters = {
+      cities: ['Москва'],
+      categories: [...CATEGORIES],
+      eventTypes: [...EVENT_TYPES],
+      participationTypes: [PARTICIPATION_TYPES[0]],
+    };
+    global.fetch.mockClear();
+    render$();
+    const eventsUrl = () => global.fetch.mock.calls
+      .map(([url]) => new URL(String(url), 'http://localhost'))
+      .find(url => url.searchParams.has('city'));
+    await waitFor(() => expect(eventsUrl()).toBeDefined());
+    mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
+    expect(eventsUrl().searchParams.getAll('track')).toEqual([]);
+    expect(eventsUrl().searchParams.getAll('event_type')).toEqual([]);
+    expect(eventsUrl().searchParams.getAll('participation_type')).toEqual([PARTICIPATION_TYPES[0]]);
   });
 
   it('shows "Настроить предпочтения" button when no filters', () => {

@@ -62,7 +62,7 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
   const [myEventsSubTab, setMyEventsSubTab] = useState('going');
   const [calendarPendingProvider, setCalendarPendingProvider] = useState(null);
   const [error, setError] = useState(null);
-  const [digestPeriod, setDigestPeriod] = useState('daily');
+  const [digestPeriod, setDigestPeriod] = useState('weekly');
   const [digestDay, setDigestDay] = useState(null);
   const [digestHour, setDigestHour] = useState(utcHourToLocal(6));
   const [weeklyDayError, setWeeklyDayError] = useState(false);
@@ -170,7 +170,7 @@ const resetFilters = () => saveFilters({ cities: [], categories: [], eventTypes:
 
   useEffect(() => {
     if (!userData) return;
-    setDigestPeriod(userData.digest_period ?? 'daily');
+    setDigestPeriod(userData.digest_period ?? 'weekly');
     setDigestDay(userData.digest_day_of_week ?? null);
     setDigestHour(utcHourToLocal(userData.digest_hour ?? 6));
     fetchAllExtraData(userData.id);
@@ -537,10 +537,8 @@ const copyInviteLink = () => {
     }
   };
 
-  const hasAllFilters = filters.cities.length > 0 &&
-                        filters.categories.length > 0 &&
-                        filters.eventTypes.length > 0 &&
-                        filters.participationTypes.length > 0;
+  // Пустые направления/форматы/роли = «все»; обязателен только выбор города.
+  const hasCity = filters.cities.length > 0;
 
   if (isCheckingAuth) {
     return (
@@ -656,9 +654,9 @@ const copyInviteLink = () => {
               <p role="alert">Не удалось сохранить фильтры</p>
               <button type="button" className="edit-filters-btn" onClick={() => retryAutoSave()}>Повторить</button>
             </div>}
-            {!hasAllFilters && (
+            {!hasCity && (
               <div className="profile-inactive-banner">
-                {onboardingEnabled ? 'Выбери интересы, города, типы мероприятий и роли участия' : '⚠️ Дайджест неактивен — заполни все разделы'}
+                Выбери город или «Онлайн», чтобы получать события рядом
               </div>
             )}
             {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>

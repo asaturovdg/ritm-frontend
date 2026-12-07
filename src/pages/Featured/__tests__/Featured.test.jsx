@@ -66,7 +66,6 @@ const sampleEvent = {
 const sampleData = {
   for_you: { items: [sampleEvent] },
   top_month: { items: [] },
-  top_half_year: { items: [] },
   sber: { items: [] },
 };
 
@@ -95,6 +94,19 @@ describe('Featured page', () => {
     expect(await screen.findByText('Highload++ 2025')).toBeInTheDocument();
     expect(screen.getByText('Что-то для тебя')).toBeInTheDocument();
     expect(screen.getByText('1')).toBeInTheDocument();
+  });
+
+  it('shows the month block and no longer shows the half-year block', async () => {
+    // top_half_year ещё может прийти от старого бэкенда — блок всё равно не рисуем.
+    const data = {
+      ...sampleData,
+      top_month: { items: [{ ...sampleEvent, id: 2 }] },
+      top_half_year: { items: [{ ...sampleEvent, id: 3 }] },
+    };
+    global.fetch.mockResolvedValue({ ok: true, status: 200, json: async () => data });
+    renderFeatured();
+    expect(await screen.findByText('Главное за месяц')).toBeInTheDocument();
+    expect(screen.queryByText('Главное за 6 месяцев')).not.toBeInTheDocument();
   });
 
   it('shows profile placeholder when for_you is null', async () => {

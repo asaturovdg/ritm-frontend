@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 let mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
@@ -62,16 +62,26 @@ const render$ = (locationState) =>
   );
 
 describe('Profile — inactive banner', () => {
-  it('shows inactive banner when filters are empty', () => {
+  it('asks for a city when no city is chosen', () => {
     mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
     render$();
-    expect(screen.getByText(/Дайджест неактивен/)).toBeInTheDocument();
+    expect(screen.getByText(/Выбери город или «Онлайн», чтобы получать события рядом/)).toBeInTheDocument();
+    expect(screen.queryByText(/Дайджест неактивен/)).not.toBeInTheDocument();
   });
 
-  it('hides inactive banner when all 4 sections are filled', () => {
-    mockFilters = { cities: ['Москва'], categories: ['IT'], eventTypes: ['Конференция'], participationTypes: ['Онлайн'] };
+  it('shows no banner when the city is chosen even if other sections are empty', () => {
+    mockFilters = { cities: ['Москва'], categories: [], eventTypes: [], participationTypes: [] };
     render$();
+    expect(screen.queryByText(/Выбери город/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Дайджест неактивен/)).not.toBeInTheDocument();
+  });
+
+  it('preselects no weekday when a daily user switches to weekly', () => {
+    // Выбор дня — это и есть сохранение: подсвеченный заранее «Пн» выглядел бы сохранённым.
+    render$();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByText('Раз в неделю'));
+    expect(screen.getByText('Пн')).not.toHaveClass('profile_chip-active');
   });
 
   it('opens myFilters tab when navigated with state.tab = myFilters', () => {

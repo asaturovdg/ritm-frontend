@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { FiltersProvider, useFilters } from '../FiltersContext.jsx';
+import { FiltersProvider, useFilters, parseFiltersFromUserData, serializeSection } from '../FiltersContext.jsx';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
 
 vi.mock('../AuthContext.jsx', () => ({
   useAuth: () => ({
@@ -156,6 +157,36 @@ describe('FiltersContext — confirmed onboarding save', () => {
     expect(JSON.parse(sessionStorage.getItem('user_filters_session'))).toEqual(filtersB);
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/users/42/filters'), expect.objectContaining({
       method: 'PATCH', body: JSON.stringify({ city: 'Санкт-Петербург', track: 'IT', preferred_event_types: 'Митап', preferred_participation_types: 'Офлайн' }),
+    }));
+  });
+});
+
+describe('FiltersContext — empty section means all values', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('shows empty server sections as all values selected, except the city', () => {
+    const filters = parseFiltersFromUserData({ city: '', track: '', preferred_event_types: '', preferred_participation_types: '' });
+    expect(filters).toEqual({
+      cities: [],
+      categories: CATEGORIES,
+      eventTypes: EVENT_TYPES,
+      participationTypes: PARTICIPATION_TYPES,
+    });
+  });
+
+  it('serializes all or nothing as an empty string and a partial choice as a list', () => {
+    expect(serializeSection([...CATEGORIES], CATEGORIES)).toBe('');
+    expect(serializeSection([], CATEGORIES)).toBe('');
+    expect(serializeSection(['ИИ', 'Backend'], CATEGORIES)).toBe('ИИ,Backend');
+  });
+
+  it('sends empty strings instead of the full lists when everything is selected', async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true });
+    const { result } = renderHook(() => useFilters(), { wrapper });
+    const all = { cities: ['Москва'], categories: [...CATEGORIES], eventTypes: [...EVENT_TYPES], participationTypes: [...PARTICIPATION_TYPES] };
+    await act(async () => { await result.current.saveFiltersConfirmed(all); });
+    expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/users/42/filters'), expect.objectContaining({
+      body: JSON.stringify({ city: 'Москва', track: '', preferred_event_types: '', preferred_participation_types: '' }),
     }));
   });
 });

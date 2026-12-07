@@ -68,3 +68,7 @@ export const FILTER_SECTIONS = [
     { title: "Тип события", key: "eventTypes", items: EVENT_TYPES },
     { title: "Роль участия", key: "participationTypes", items: PARTICIPATION_TYPES },
 ];
+
+// Ничего или всё выбрано в разделе = без ограничения по этому полю.
+export const isUnrestricted = (values, allValues) =>
+  values.length === 0 || allValues.every(value => values.includes(value));
