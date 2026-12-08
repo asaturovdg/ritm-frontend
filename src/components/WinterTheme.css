@@ -43,6 +43,91 @@
   background: linear-gradient(125deg, var(--winter-frost), var(--color-bg-elevated) 78%);
 }
 
+[data-winter-theme] nav.bottom-nav {
+  padding-block-start: 19px;
+}
+
+.winter-garland {
+  position: absolute;
+  inset: 0 12px auto;
+  display: flex;
+  max-width: 424px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.winter-garland__segment {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: space-evenly;
+  height: 8px;
+  border-bottom: 1px solid var(--winter-ornament);
+  border-radius: 0 0 50% 50%;
+}
+
+.winter-garland__segment i {
+  position: relative;
+  top: 5px;
+  width: 5px;
+  height: 7px;
+  border-radius: 2px 2px 60% 60%;
+  color: #2681ac;
+  background-color: currentColor;
+  box-shadow: 0 0 4px currentColor;
+  opacity: .8;
+}
+
+.winter-garland__segment i:nth-child(2) {
+  top: 7px;
+  color: #9474c0;
+  animation-delay: -2s;
+}
+
+.winter-garland__segment i:nth-child(3) {
+  color: #258d83;
+  animation-delay: -4s;
+}
+
+.winter-garland__segment:nth-child(2) i:first-child {
+  color: #bb628c;
+  animation-delay: -3s;
+}
+
+[data-theme="dark"] .winter-garland {
+  --winter-ornament: #628697;
+}
+
+[data-theme="dark"] .winter-garland__segment i {
+  color: #80caec;
+}
+
+[data-theme="dark"] .winter-garland__segment i:nth-child(2) {
+  color: #c9abf6;
+}
+
+[data-theme="dark"] .winter-garland__segment i:nth-child(3) {
+  color: #79d4bf;
+}
+
+[data-theme="dark"] .winter-garland__segment:nth-child(2) i:first-child {
+  color: #e89ebf;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-garland__segment i {
+    animation-name: winter-garland-glow;
+    animation-duration: 6s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+}
+
+@keyframes winter-garland-glow {
+  0%, 100% { opacity: .58; }
+  50% { opacity: .94; }
+}
+
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {
   border-color: var(--winter-card-edge);
   background:
