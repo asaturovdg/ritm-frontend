@@ -49,24 +49,22 @@
 
 .winter-garland {
   --garland-wire: #526977;
-  --garland-ice: #7eb8ce;
-  --garland-berry: #c67488;
-  --garland-pine: #7ab2a1;
-  --garland-lilac: #a189bc;
+  --garland-ice: #5bbfed;
+  --garland-berry: #e5678b;
+  --garland-pine: #4bc7a3;
+  --garland-lilac: #ae8de6;
   position: absolute;
-  inset: 0 12px auto;
+  inset: 0 0 auto;
   height: 24px;
-  max-width: 424px;
-  margin-inline: auto;
   pointer-events: none;
 }
 
 [data-theme="dark"] .winter-garland {
   --garland-wire: #9ab2c2;
-  --garland-ice: #a9d8ec;
-  --garland-berry: #eba2b5;
-  --garland-pine: #8bc7b4;
-  --garland-lilac: #c5b0e1;
+  --garland-ice: #91ddff;
+  --garland-berry: #ff8eaf;
+  --garland-pine: #72dfba;
+  --garland-lilac: #cdb0ff;
 }
 
 .winter-garland__wire {
@@ -101,14 +99,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .winter-garland__bulb {
-    animation: winter-garland-glow 8s ease-in-out infinite;
+    animation: winter-garland-glow 20.4s ease-in-out infinite;
     animation-delay: var(--lamp-delay);
   }
 }
 
 @keyframes winter-garland-glow {
-  0%, 100% { opacity: .76; }
-  50% { opacity: 1; }
+  0%, 94%, 100% { opacity: .82; }
+  96%, 97% { opacity: 1; }
 }
 
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {

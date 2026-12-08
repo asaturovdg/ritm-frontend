@@ -28,7 +28,7 @@ export default function WinterGarland() {
           key={x}
           className="winter-garland__lamp"
           data-color={color}
-          style={{ left: `${x}%`, top: y, '--lamp-tilt': `${tilt}deg`, '--lamp-delay': `${index * -.73}s` }}
+          style={{ left: `${x}%`, top: y, '--lamp-tilt': `${tilt}deg`, '--lamp-delay': `${-index * 1700}ms` }}
           width="8"
           height="11"
           viewBox="0 0 8 11"
