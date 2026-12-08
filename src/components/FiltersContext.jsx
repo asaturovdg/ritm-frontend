@@ -28,6 +28,21 @@ export const parseFiltersFromUserData = (userData) => ({
 export const serializeSection = (values, allValues) =>
   isUnrestricted(values, allValues) ? '' : values.join(',');
 
+const toRequestBody = (filters) => JSON.stringify({
+  city: filters.cities.join(','),
+  track: serializeSection(filters.categories, CATEGORIES),
+  preferred_event_types: serializeSection(filters.eventTypes, EVENT_TYPES),
+  preferred_participation_types: serializeSection(filters.participationTypes, PARTICIPATION_TYPES),
+});
+
+// Пустой раздел сохранён на сервере как «всё» — так и показываем. Город не трогаем.
+const withEmptySectionsAsAll = (filters) => ({
+  ...filters,
+  categories: filters.categories.length ? filters.categories : [...CATEGORIES],
+  eventTypes: filters.eventTypes.length ? filters.eventTypes : [...EVENT_TYPES],
+  participationTypes: filters.participationTypes.length ? filters.participationTypes : [...PARTICIPATION_TYPES],
+});
+
 const EMPTY_FILTERS = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
 
 const getSessionFilters = userId => {
@@ -64,12 +79,7 @@ export function FiltersProvider({ children }) {
         method: 'PATCH',
         ...(keepalive && { keepalive: true }),
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          city: filtersToSave.cities.join(','),
-          track: serializeSection(filtersToSave.categories, CATEGORIES),
-          preferred_event_types: serializeSection(filtersToSave.eventTypes, EVENT_TYPES),
-          preferred_participation_types: serializeSection(filtersToSave.participationTypes, PARTICIPATION_TYPES),
-        }),
+        body: toRequestBody(filtersToSave),
       });
       if (res.ok) {
         if (refresh && userId === userIdRef.current) await refreshUserData();
@@ -99,7 +109,8 @@ export function FiltersProvider({ children }) {
     const snapshot = filtersRef.current;
     setAutoSaveFailed(false);
     void queuePatch(snapshot, { keepalive }).then(saved => {
-      if (owner === userIdRef.current && snapshot === filtersRef.current) setAutoSaveFailed(!saved);
+      // Сравниваем то, что уходит на сервер: «пусто» и «всё» — один и тот же выбор.
+      if (owner === userIdRef.current && toRequestBody(snapshot) === toRequestBody(filtersRef.current)) setAutoSaveFailed(!saved);
     });
   }, [queuePatch]);
 
@@ -110,6 +121,7 @@ export function FiltersProvider({ children }) {
     saveTimerRef.current = null;
     setAutoSaveFailed(false);
     initializedRef.current = userId;
+    // Снятый в этой сессии выбор переживает перезагрузку как есть: «всё» подставим, когда уйдёт с вкладки.
     const initial = getSessionFilters(userId) || parseFiltersFromUserData(userData);
     filtersRef.current = initial;
     setFiltersState(initial);
@@ -133,6 +145,16 @@ export function FiltersProvider({ children }) {
       autosave();
     }, 800);
   }, [autosave]);
+
+  // PATCH не нужен: «пусто» и «всё» уходят на сервер одним и тем же телом.
+  const showEmptySectionsAsAll = useCallback(() => {
+    // До загрузки фильтров этого пользователя заполнять нечего: иначе в сессию попадёт заглушка.
+    if (initializedRef.current == null || initializedRef.current !== userIdRef.current) return;
+    const next = withEmptySectionsAsAll(filtersRef.current);
+    filtersRef.current = next;
+    setFiltersState(next);
+    try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(next)); } catch { /* State is enough without session storage. */ }
+  }, []);
 
   // Explicit save: cancels debounce and PATCHes immediately
   const saveFilters = useCallback(async (filtersToSave) => {
@@ -186,7 +208,7 @@ export function FiltersProvider({ children }) {
   }, [flushPendingSave]);
 
   return (
-    <FiltersContext.Provider value={{ filters, filtersReady: userId != null && initializedFor === userId, setFilters, saveFilters, saveFiltersConfirmed, flushPendingSave, autoSaveFailed, retryAutoSave: autosave, isSaving }}>
+    <FiltersContext.Provider value={{ filters, filtersReady: userId != null && initializedFor === userId, setFilters, saveFilters, saveFiltersConfirmed, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave: autosave, isSaving }}>
       {children}
     </FiltersContext.Provider>
   );

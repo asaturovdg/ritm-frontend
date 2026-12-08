@@ -42,7 +42,7 @@ export function Profile() {
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
-  const { filters, filtersReady, setFilters, saveFilters, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
+  const { filters, filtersReady, setFilters, saveFilters, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
   const { savedEvents, loading: savedLoading, unsaveEvent } = useSavedEvents();
   const { hiddenEvents, loading: hiddenLoading, unmarkNotInterested } = useNotInterested();
   const hasCalendar = hasFeature(CALENDAR_ALLOWLIST, userId);
@@ -173,7 +173,7 @@ const applyFilters = async () => {
   navigate('/');
 };
 
-const resetFilters = () => saveFilters({ cities: [], categories: [], eventTypes: [], participationTypes: [] });
+const resetFilters = () => saveFilters({ cities: [], categories: [...CATEGORIES], eventTypes: [...EVENT_TYPES], participationTypes: [...PARTICIPATION_TYPES] });
 
   useEffect(() => {
     if (!userData) return;
@@ -182,6 +182,13 @@ const resetFilters = () => saveFilters({ cities: [], categories: [], eventTypes:
     setDigestHour(utcHourToLocal(userData.digest_hour ?? 6));
     fetchAllExtraData(userData.id);
   }, [userData]);
+
+  // Уходя с вкладки фильтров, пустой раздел показываем как «всё» — для сервера это одно и то же.
+  // Пока пользователь на вкладке, снятый выбор остаётся снятым.
+  useEffect(() => {
+    if (activeTab !== 'myFilters' || !filtersReady) return;
+    return () => showEmptySectionsAsAll();
+  }, [activeTab, filtersReady, showEmptySectionsAsAll]);
 
   const flushFiltersOnExit = !onboardingEnabled || activeTab === 'myFilters';
   useEffect(() => {
