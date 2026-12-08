@@ -180,6 +180,21 @@ describe('FiltersContext — empty section means all values', () => {
     expect(serializeSection(['ИИ', 'Backend'], CATEGORIES)).toBe('ИИ,Backend');
   });
 
+  it('shows cleared sections as all again on request, without saving anything', () => {
+    const cleared = { cities: [], categories: [], eventTypes: [], participationTypes: ['Спикер'] };
+    sessionStorage.setItem('user_filters_session', JSON.stringify(cleared));
+    sessionStorage.setItem('user_filters_session_user', '42');
+    global.fetch = vi.fn();
+    const { result } = renderHook(() => useFilters(), { wrapper });
+
+    act(() => { result.current.showEmptySectionsAsAll(); });
+
+    const expected = { cities: [], categories: CATEGORIES, eventTypes: EVENT_TYPES, participationTypes: ['Спикер'] };
+    expect(result.current.filters).toEqual(expected);
+    expect(JSON.parse(sessionStorage.getItem('user_filters_session'))).toEqual(expected);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('sends empty strings instead of the full lists when everything is selected', async () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true });
     const { result } = renderHook(() => useFilters(), { wrapper });

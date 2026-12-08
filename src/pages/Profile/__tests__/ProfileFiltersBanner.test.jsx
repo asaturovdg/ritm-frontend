@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 let mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
+const showEmptySectionsAsAll = vi.fn();
 
 vi.mock('../../../components/AuthContext.jsx', () => {
   const userData = {
@@ -28,6 +29,8 @@ vi.mock('../../../components/AuthContext.jsx', () => {
 vi.mock('../../../components/useUserFilters.jsx', () => ({
   useUserFilters: () => ({
     filters: mockFilters,
+    filtersReady: true,
+    showEmptySectionsAsAll,
     setFilters: vi.fn(),
     saveFilters: vi.fn(),
     flushPendingSave: vi.fn(),
@@ -82,6 +85,11 @@ describe('Profile — inactive banner', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
     fireEvent.click(screen.getByText('Раз в неделю'));
     expect(screen.getByText('Пн')).not.toHaveClass('profile_chip-active');
+  });
+
+  it('shows empty sections as all when the filters tab is opened', () => {
+    render$({ tab: 'myFilters' });
+    expect(showEmptySectionsAsAll).toHaveBeenCalled();
   });
 
   it('opens myFilters tab when navigated with state.tab = myFilters', () => {

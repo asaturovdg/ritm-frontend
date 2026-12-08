@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Profile } from '../Profile.jsx';
 import { NotInterestedProvider } from '../../../components/NotInterestedContext.jsx';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../../data/filters.js';
 
 const mockSetFilters = vi.fn();
 const mockSaveFilters = vi.fn().mockResolvedValue(undefined);
@@ -85,16 +86,16 @@ describe('Profile — "Сбросить всё" button', () => {
     vi.clearAllMocks();
   });
 
-  it('calls saveFilters with empty filters and NOT setFilters', () => {
+  it('resets to no city and everything else selected, via saveFilters and NOT setFilters', () => {
     renderProfile();
 
     fireEvent.click(screen.getByText('Сбросить всё'));
 
     expect(mockSaveFilters).toHaveBeenCalledWith({
       cities: [],
-      categories: [],
-      eventTypes: [],
-      participationTypes: [],
+      categories: CATEGORIES,
+      eventTypes: EVENT_TYPES,
+      participationTypes: PARTICIPATION_TYPES,
     });
     expect(mockSetFilters).not.toHaveBeenCalled();
   });
