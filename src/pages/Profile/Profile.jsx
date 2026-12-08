@@ -11,6 +11,7 @@ import { useUserFilters } from "../../components/useUserFilters.jsx";
 import { useSavedEvents } from "../../components/SavedEventsContext.jsx";
 import { useNotInterested } from "../../components/NotInterestedContext.jsx";
 import ProgressiveList from "../../components/ProgressiveList.jsx";
+import WinterCardMark from "../../components/WinterCardMark.jsx";
 import { useWinterTheme } from "../../components/winterTheme.js";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from "../../data/featureFlags.js";
@@ -891,6 +892,7 @@ const copyInviteLink = () => {
                       return (
                       <div key={eventId} className="profile-event-card profile-event-card--hidden">
                         <div className="digest__header">
+                          {winterEnabled && <WinterCardMark />}
                           <p className="digest__type">{event.event_type?.join(', ')}</p>
                           <h3 className="digest__title">{event.title}</h3>
                         </div>
@@ -1012,6 +1014,7 @@ const copyInviteLink = () => {
                             ×
                           </button>
                           <div className="digest__header">
+                            {winterEnabled && <WinterCardMark />}
                             <p className="digest__type">{event.event_type?.join(', ')}</p>
                             <h3 className="digest__title">{event.title}</h3>
                           </div>

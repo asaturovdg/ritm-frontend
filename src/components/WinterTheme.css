@@ -13,7 +13,7 @@
   --winter-ornament: #5187b4;
   --winter-card-frost: #e4f3ff;
   --winter-card-edge: #a9cce9;
-  --winter-card-snow: #356e9b;
+  --winter-card-snow: #1d5e91;
 }
 
 :root[data-winter-theme][data-theme="dark"] {
@@ -44,27 +44,21 @@
 
 [data-winter-theme] :is(.digest__item, .profile-event-card) .digest__header {
   position: relative;
-  padding-inline-end: 36px;
+  padding-inline-end: 40px;
 }
 
-[data-winter-theme] :where(
-  .digest__item .digest__header,
-  .profile-event-card .digest__header,
-  .featured-card__header
-)::after {
-  content: "\2744\fe0e" / "";
+.winter-card-mark {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--winter-card-edge);
   border-radius: 9px;
   background: var(--winter-frost);
   color: var(--winter-card-snow);
-  font: 20px/1 system-ui, sans-serif;
   pointer-events: none;
 }
 
@@ -90,18 +84,26 @@
   background: linear-gradient(132deg, #116147, #227c78);
 }
 
-[data-winter-theme] .featured-card__header::after {
+.featured-card__header .winter-card-mark {
   inset-block-start: 10px;
   inset-inline-end: 10px;
-  border-color: #e5f6ff5e;
-  background: #e5f6ff24;
-  color: #e5f6ff;
+  border-color: #e5f6ff99;
+  background: #e5f6ff;
+  color: #1d5e91;
 }
 
-[data-winter-theme] .rp-welcome-events .rp-event-kind::after {
-  content: "\2744\fe0e" / "";
-  margin-inline-start: 7px;
-  color: var(--winter-card-snow);
+.rp-welcome-events .rp-event-kind .winter-card-mark {
+  position: static;
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+}
+
+.rp-welcome-events .rp-event-kind .winter-card-mark svg {
+  width: 17px;
+  height: 17px;
 }
 
 .profile-winter-mark {

@@ -10,6 +10,8 @@ import NotInterestedButton from '../NotInterestedButton/NotInterestedButton.jsx'
 import CollectionsButton from '../CollectionsButton/CollectionsButton.jsx';
 import PulseCheckBanner from '../PulseCheck/PulseCheckBanner.jsx';
 import ProgressiveList from '../ProgressiveList.jsx';
+import WinterCardMark from '../WinterCardMark.jsx';
+import { useWinterTheme } from '../winterTheme.js';
 import { useNotInterested } from '../NotInterestedContext.jsx';
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from '../../data/featureFlags.js';
 import { recordEventView } from '../../utils/eventView.js';
@@ -75,6 +77,7 @@ const getSearchPeriodRange = (period) => {
 };
 
 export default function EventsDigest() {
+  const { enabled: winterEnabled } = useWinterTheme();
   const {
     token,
     userId,
@@ -560,6 +563,7 @@ export default function EventsDigest() {
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click(); }}
             >
               <div className="digest__header">
+                {winterEnabled && <WinterCardMark />}
                 <p className="digest__type">
                   {event.event_type?.join(', ')}
                 </p>
