@@ -585,7 +585,7 @@ export default function EventsDigest() {
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.currentTarget.click(); }}
             >
               <div className="digest__header">
-                {winterEnabled && <WinterCardMark />}
+                {winterEnabled && <WinterCardMark wide />}
                 <p className="digest__type">
                   {event.event_type?.join(', ')}
                 </p>

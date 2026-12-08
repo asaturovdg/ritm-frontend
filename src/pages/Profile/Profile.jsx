@@ -624,7 +624,7 @@ const copyInviteLink = () => {
             onClick={() => goToTab(tab)}
           >
             {tab === 'myFilters' ? 'Фильтры'
-              : tab === 'myEvents' ? 'События'
+              : tab === 'myEvents' ? 'Мероприятия'
               : 'Календари'}
           </button>
         ))}

@@ -55,6 +55,11 @@
   padding-inline-end: 48px;
 }
 
+[data-winter-theme] .events .digest__item .digest__header {
+  --snow-pattern-width: clamp(80px, 25vw, 104px);
+  padding-inline-end: var(--snow-pattern-width);
+}
+
 .winter-card-mark {
   position: absolute;
   inset-block-start: 0;
@@ -72,8 +77,8 @@
 
 .winter-card-mark svg {
   position: absolute;
-  inset-inline-end: 4px;
-  inset-block-start: 1px;
+  inset-inline-end: var(--flake-first-right, 4px);
+  inset-block-start: var(--flake-first-top, 1px);
 }
 
 .winter-card-mark svg:first-child {
@@ -82,12 +87,120 @@
   transform: rotate(12deg);
 }
 
-.winter-card-mark svg:last-child {
-  inset-inline-end: 24px;
-  inset-block-start: 16px;
+.winter-card-mark svg:nth-child(2) {
+  inset-inline-end: var(--flake-second-right, 24px);
+  inset-block-start: var(--flake-second-top, 16px);
   width: 11px;
   height: 11px;
-  opacity: .75;
+  --flake-opacity: .75;
+  opacity: var(--flake-opacity);
+}
+
+:is(.featured-card--foryou, .featured-card:nth-child(3n + 2), .digest__item:nth-child(3n + 2), .profile-event-card:nth-child(3n + 2)) .winter-card-mark {
+  --flake-first-right: 22px;
+  --flake-first-top: 6px;
+  --flake-second-right: 4px;
+  --flake-second-top: 21px;
+  --snow-wide-dot-positions: 79% 16%, 59% 77%, 29% 85%;
+  background-position: 70% 8%, 20% 76%, 96% 28%;
+}
+
+:is(.featured-card--sber, .featured-card:nth-child(3n), .digest__item:nth-child(3n), .profile-event-card:nth-child(3n)) .winter-card-mark {
+  --flake-first-right: 9px;
+  --flake-first-top: 11px;
+  --flake-second-right: 29px;
+  --flake-second-top: 2px;
+  --snow-wide-first-right: 7px;
+  --snow-wide-first-sway: -2px;
+  --snow-wide-second-right: 42px;
+  --snow-wide-third-sway: 3px;
+  --snow-wide-dot-positions: 14% 16%, 92% 86%, 56% 84%;
+  background-position: 96% 15%, 44% 88%, 8% 48%;
+}
+
+.events .digest__item .winter-card-mark--wide {
+  --snow-start-offset: -6px;
+  --snow-fall-distance: 14px;
+  width: var(--snow-pattern-width);
+  height: 70px;
+  background-position: var(--snow-wide-dot-positions, 22% 24%, 77% 68%, 39% 88%);
+}
+
+.winter-card-mark--wide svg:first-child {
+  inset-inline-end: var(--snow-wide-first-right, calc(var(--flake-first-right, 4px) * 1.6));
+  inset-block-start: calc(var(--flake-first-top, 1px) + 3px);
+  width: 23px;
+  height: 23px;
+}
+
+.winter-card-mark--wide svg:nth-child(2) {
+  inset-inline-end: var(--snow-wide-second-right, calc(var(--flake-second-right, 24px) * 1.5));
+  inset-block-start: calc(var(--flake-second-top, 16px) + 12px);
+  width: 14px;
+  height: 14px;
+}
+
+.winter-card-mark--wide svg:nth-child(3) {
+  --flake-opacity: .55;
+  inset-inline-start: 5px;
+  inset-inline-end: auto;
+  inset-block-start: calc(44px - var(--flake-first-top, 1px));
+  opacity: var(--flake-opacity);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-card-mark[data-snow-visible] svg {
+    animation: winter-card-fall 6.8s -2.7s linear infinite;
+  }
+
+  .winter-card-mark[data-snow-visible] svg:nth-child(2) {
+    --flake-drift: -4px;
+    animation-duration: 8.6s;
+    animation-delay: -5.8s;
+  }
+
+  .winter-card-mark--wide[data-snow-visible] svg {
+    animation-name: winter-card-drift;
+  }
+
+  .winter-card-mark--wide[data-snow-visible] svg:first-child {
+    --flake-sway: var(--snow-wide-first-sway, -5px);
+  }
+
+  .winter-card-mark--wide[data-snow-visible] svg:nth-child(2) {
+    --flake-sway: 5px;
+  }
+
+  .winter-card-mark--wide[data-snow-visible] svg:nth-child(3) {
+    --flake-sway: var(--snow-wide-third-sway, 6px);
+    animation-duration: 9.5s;
+    animation-delay: -3.8s;
+  }
+}
+
+@keyframes winter-card-fall {
+  from {
+    translate: var(--flake-drift, 3px) var(--snow-start-offset, -8px);
+    opacity: 0;
+  }
+  16%, 78% { opacity: var(--flake-opacity, 1); }
+  to {
+    translate: 0 var(--snow-fall-distance, 9px);
+    opacity: 0;
+  }
+}
+
+@keyframes winter-card-drift {
+  from {
+    translate: var(--flake-drift, 3px) var(--snow-start-offset);
+    opacity: 0;
+  }
+  16%, 78% { opacity: var(--flake-opacity, 1); }
+  50% { translate: var(--flake-sway, -5px) 4px; }
+  to {
+    translate: 0 var(--snow-fall-distance);
+    opacity: 0;
+  }
 }
 
 [data-winter-theme] :is(.digest__item, .profile-event-card) .digest__mainInfo svg {
@@ -119,6 +232,8 @@
 }
 
 .rp-welcome-events .rp-event-kind .winter-card-mark {
+  --snow-start-offset: -5px;
+  --snow-fall-distance: 4px;
   position: relative;
   display: inline-block;
   width: 44px;
