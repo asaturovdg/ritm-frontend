@@ -44,106 +44,71 @@
 }
 
 [data-winter-theme] nav.bottom-nav {
-  padding-block-start: 21px;
+  padding-block-start: 26px;
 }
 
 .winter-garland {
+  --garland-wire: #526977;
+  --garland-ice: #7eb8ce;
+  --garland-berry: #c67488;
+  --garland-pine: #7ab2a1;
+  --garland-lilac: #a189bc;
   position: absolute;
-  inset: 0 18px auto 10px;
-  display: flex;
+  inset: 0 12px auto;
+  height: 24px;
   max-width: 424px;
   margin-inline: auto;
   pointer-events: none;
 }
 
-.winter-garland__segment {
-  --garland-sag: 7px;
-  --garland-phase: 0s;
-  position: relative;
-  flex: 1;
-  height: var(--garland-sag);
-  border-bottom: 1px solid var(--winter-ornament);
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-}
-
-.winter-garland__segment:nth-child(2) {
-  --garland-sag: 11px;
-  --garland-phase: -2.7s;
-  flex: .8;
-}
-
-.winter-garland__segment:nth-child(3) {
-  --garland-sag: 8px;
-  --garland-phase: -5.3s;
-  flex: 1.3;
-}
-
-.winter-garland__segment i {
-  --garland-lamp-phase: 0s;
-  position: absolute;
-  inset-block-start: calc(var(--garland-sag) - 2px);
-  inset-inline-start: 20%;
-  width: 5px;
-  height: 7px;
-  border-radius: 2px 2px 60% 60%;
-  color: #2681ac;
-  background-color: currentColor;
-  box-shadow: 0 0 4px currentColor;
-  opacity: .8;
-}
-
-.winter-garland__segment i:nth-child(2) {
-  --garland-lamp-phase: -3.1s;
-  inset-block-start: calc(var(--garland-sag) - 1px);
-  inset-inline-start: 48%;
-  color: #9474c0;
-}
-
-.winter-garland__segment i:nth-child(3) {
-  --garland-lamp-phase: -6.2s;
-  inset-inline-start: 76%;
-  color: #258d83;
-}
-
-.winter-garland__segment:nth-child(2) i:first-child {
-  color: #bb628c;
-  inset-inline-start: 25%;
-}
-
-.winter-garland__segment:nth-child(3) i:nth-child(2) {
-  inset-inline-start: 54%;
-}
-
 [data-theme="dark"] .winter-garland {
-  --winter-ornament: #628697;
+  --garland-wire: #9ab2c2;
+  --garland-ice: #a9d8ec;
+  --garland-berry: #eba2b5;
+  --garland-pine: #8bc7b4;
+  --garland-lilac: #c5b0e1;
 }
 
-[data-theme="dark"] .winter-garland__segment i {
-  color: #80caec;
+.winter-garland__wire {
+  display: block;
+  width: 100%;
+  height: 24px;
+  fill: none;
+  stroke: var(--garland-wire);
+  stroke-width: 1;
+  stroke-linecap: round;
 }
 
-[data-theme="dark"] .winter-garland__segment i:nth-child(2) {
-  color: #c9abf6;
+.winter-garland__lamp {
+  position: absolute;
+  color: var(--garland-ice);
+  transform: translateX(-50%) rotate(var(--lamp-tilt));
+  transform-origin: center top;
 }
 
-[data-theme="dark"] .winter-garland__segment i:nth-child(3) {
-  color: #79d4bf;
-}
+.winter-garland__lamp[data-color="berry"] { color: var(--garland-berry); }
+.winter-garland__lamp[data-color="pine"] { color: var(--garland-pine); }
+.winter-garland__lamp[data-color="lilac"] { color: var(--garland-lilac); }
 
-[data-theme="dark"] .winter-garland__segment:nth-child(2) i:first-child {
-  color: #e89ebf;
+.winter-garland__socket { fill: var(--garland-wire); }
+
+.winter-garland__bulb {
+  fill: currentColor;
+  stroke: var(--garland-wire);
+  stroke-width: .6;
+  stroke-linejoin: round;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .winter-garland__segment i {
+  .winter-garland__bulb {
     animation: winter-garland-glow 8s ease-in-out infinite;
-    animation-delay: calc(var(--garland-phase) + var(--garland-lamp-phase));
+    animation-delay: var(--lamp-delay);
   }
 }
 
 @keyframes winter-garland-glow {
-  0%, 100% { opacity: .72; }
-  50% { opacity: .92; }
+  0%, 100% { opacity: .76; }
+  50% { opacity: 1; }
 }
 
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {

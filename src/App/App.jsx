@@ -12,6 +12,7 @@ import Moderation from '../pages/Moderation/Moderation.jsx';
 import FloatingMenu from '../components/FloatingMenu/FloatingMenu.jsx';
 import Login from '../components/Login/Login.jsx';
 import { TransitionContext } from '../components/TransitionContext';
+import WinterGarland from '../components/WinterGarland.jsx';
 import { useWinterTheme } from '../components/winterTheme.js';
 
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
@@ -305,17 +306,7 @@ export default function App() {
                   exit={{ y: '100%' }}
                   transition={{ duration: prefersReduced ? 0 : 0.25, ease: 'easeInOut' }}
                 >
-                  {winterEnabled && (
-                    <span className="winter-garland" aria-hidden="true">
-                      {[0, 1, 2].map(segment => (
-                        <span className="winter-garland__segment" key={segment}>
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                      ))}
-                    </span>
-                  )}
+                  {winterEnabled && <WinterGarland />}
                   {TABS.map(({ id, label, Icon }) => {
                     const isActive = activeTab === id;
                     return (
