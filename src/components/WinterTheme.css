@@ -110,7 +110,11 @@
   --flake-first-top: 11px;
   --flake-second-right: 29px;
   --flake-second-top: 2px;
-  --snow-wide-dot-positions: 14% 16%, 96% 43%, 56% 84%;
+  --snow-wide-first-right: 7px;
+  --snow-wide-first-sway: -2px;
+  --snow-wide-second-right: 42px;
+  --snow-wide-third-sway: 3px;
+  --snow-wide-dot-positions: 14% 16%, 92% 86%, 56% 84%;
   background-position: 96% 15%, 44% 88%, 8% 48%;
 }
 
@@ -123,14 +127,14 @@
 }
 
 .winter-card-mark--wide svg:first-child {
-  inset-inline-end: calc(var(--flake-first-right, 4px) * 1.6);
+  inset-inline-end: var(--snow-wide-first-right, calc(var(--flake-first-right, 4px) * 1.6));
   inset-block-start: calc(var(--flake-first-top, 1px) + 3px);
   width: 23px;
   height: 23px;
 }
 
 .winter-card-mark--wide svg:nth-child(2) {
-  inset-inline-end: calc(var(--flake-second-right, 24px) * 1.5);
+  inset-inline-end: var(--snow-wide-second-right, calc(var(--flake-second-right, 24px) * 1.5));
   inset-block-start: calc(var(--flake-second-top, 16px) + 12px);
   width: 14px;
   height: 14px;
@@ -159,12 +163,16 @@
     animation-name: winter-card-drift;
   }
 
+  .winter-card-mark--wide[data-snow-visible] svg:first-child {
+    --flake-sway: var(--snow-wide-first-sway, -5px);
+  }
+
   .winter-card-mark--wide[data-snow-visible] svg:nth-child(2) {
     --flake-sway: 5px;
   }
 
   .winter-card-mark--wide[data-snow-visible] svg:nth-child(3) {
-    --flake-sway: 6px;
+    --flake-sway: var(--snow-wide-third-sway, 6px);
     animation-duration: 9.5s;
     animation-delay: -3.8s;
   }
