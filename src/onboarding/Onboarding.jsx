@@ -5,6 +5,8 @@ import { addMonths, format } from 'date-fns';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
+import WinterCardMark from '../components/WinterCardMark.jsx';
+import { useWinterTheme } from '../components/winterTheme.js';
 import { useOnboardingBeta } from './context.js';
 import { createDraft, hasCompleteFilters } from './model.js';
 import CityPicker from './CityPicker.jsx';
@@ -34,9 +36,10 @@ function useWelcomeEvent(token) {
 }
 
 function EventPreview({ event, selected, onSelect }) {
+  const { enabled: winterEnabled } = useWinterTheme();
   if (!event) return <div className="onboarding-intro-benefits"><span><CalendarDays />Лекции, встречи, мастер-классы</span><span><MapPin />В твоём городе и онлайн</span><span><Users />По твоим интересам</span></div>;
   return <><div className="rp-welcome-events"><article className="rp-event" aria-label="Пример реального мероприятия">
-    <p className="rp-event-kind">{event.event_type?.join(', ')}</p><h2>{event.title}</h2>
+    <p className="rp-event-kind">{event.event_type?.join(', ')}{winterEnabled && <WinterCardMark />}</p><h2>{event.title}</h2>
     <div className="rp-event-meta">
       {event.start_date && <span><CalendarDays aria-hidden="true" />{event.start_date.split('-').reverse().join('.')}{event.start_time && `, ${event.start_time.slice(0, 5)}`}</span>}
       {event.city?.length > 0 && <span><MapPin aria-hidden="true" />{event.city.join(', ')}</span>}

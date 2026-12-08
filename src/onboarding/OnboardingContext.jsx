@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useWhatsNew } from '../components/WhatsNew/WhatsNewContext.jsx';
-import { canAccessOnboarding, completionKey, hasCompletedOnboarding } from './model.js';
+import { isUITester } from '../data/featureFlags.js';
+import { completionKey, hasCompletedOnboarding } from './model.js';
 import './fonts.css';
 import './Onboarding.css';
 import { OnboardingContext } from './context.js';
@@ -12,7 +13,7 @@ export function OnboardingProvider({ children }) {
   const location = useLocation();
   const whatsNew = useWhatsNew();
   const [completedAccounts, setCompletedAccounts] = useState(() => new Set());
-  const enabled = canAccessOnboarding(auth);
+  const enabled = isUITester(auth);
   const completed = completedAccounts.has(String(auth.userId)) || hasCompletedOnboarding(auth.userId);
   const active = enabled && location.pathname === '/onboarding';
 

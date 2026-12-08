@@ -5,6 +5,8 @@ import { Calendar, Clock, MapPin, RussianRuble, Hand, MoreVertical } from 'lucid
 import { useAuth } from '../../components/AuthContext.jsx';
 import { useCollections } from '../../components/CollectionsContext.jsx';
 import ColorSwatchPicker from '../../components/ColorSwatchPicker/ColorSwatchPicker.jsx';
+import WinterCardMark from '../../components/WinterCardMark.jsx';
+import { useWinterTheme } from '../../components/winterTheme.js';
 import { recordEventView } from '../../utils/eventView.js';
 import './Featured.css';
 import '../../components/SectionTabs.css';
@@ -55,6 +57,7 @@ const recordHintShown = () => {
 };
 
 function FeaturedCard({ event, onClick, variant = 'default', accentColor }) {
+  const { enabled: winterEnabled } = useWinterTheme();
   const iconColor = accentColor || getIconColor(variant);
   const headerStyle = accentColor
     ? { background: `linear-gradient(135deg, ${darkenHex(accentColor, 0.3)}, ${accentColor})` }
@@ -62,6 +65,7 @@ function FeaturedCard({ event, onClick, variant = 'default', accentColor }) {
   return (
     <button className={`featured-card featured-card--${variant}`} onClick={onClick}>
       <div className="featured-card__header" style={headerStyle}>
+        {winterEnabled && <WinterCardMark />}
         <div className="featured-card__type">
           {event.event_type?.join(', ')}
         </div>

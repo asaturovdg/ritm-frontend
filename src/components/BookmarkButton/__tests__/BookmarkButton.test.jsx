@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import { WinterThemeContext } from '../../winterTheme.js';
 import BookmarkButton from '../BookmarkButton.jsx';
 
 const mockSaveEvent = vi.fn();
@@ -77,5 +78,39 @@ describe('BookmarkButton — external calendar prompt', () => {
     expect(screen.queryByText('Добавить также во внешний?')).not.toBeInTheDocument();
     expect(mockSetSkipPrompt).toHaveBeenCalledWith(true);
     expect(mockShowAlert).toHaveBeenCalledWith('Ты можешь изменить эту настройку в профиле');
+  });
+});
+
+describe('BookmarkButton — winter confirmation', () => {
+  const renderWinter = () => render(
+    <WinterThemeContext.Provider value={{ enabled: true }}>
+      <BookmarkButton event={event} />
+    </WinterThemeContext.Provider>
+  );
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows three flakes only after the save is confirmed', async () => {
+    let confirmSave;
+    mockSaveEvent.mockReturnValueOnce(new Promise(resolve => { confirmSave = resolve; }));
+    mockIsSaved.mockReturnValue(false);
+    const { container } = renderWinter();
+    fireEvent.click(screen.getByText('+ В календарь'));
+    expect(container.querySelector('.bookmark-snow-burst')).toBeNull();
+
+    await act(async () => { confirmSave(true); });
+    expect(container.querySelectorAll('.bookmark-snow-burst svg')).toHaveLength(3);
+  });
+
+  it.each([
+    [false, false],
+    [true, true],
+  ])('skips the effect for save success %s and reduced motion %s', async (saved, reduced) => {
+    vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+    mockSaveEvent.mockResolvedValueOnce(saved);
+    mockIsSaved.mockReturnValue(false);
+    const { container } = renderWinter();
+    await act(async () => { fireEvent.click(screen.getByText('+ В календарь')); });
+    expect(container.querySelector('.bookmark-snow-burst')).toBeNull();
   });
 });

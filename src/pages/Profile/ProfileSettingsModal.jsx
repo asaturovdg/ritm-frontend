@@ -1,4 +1,6 @@
+import { Snowflake } from "lucide-react";
 import { useTheme } from "../../components/ThemeContext.jsx";
+import { useWinterTheme } from "../../components/winterTheme.js";
 import { useCalendarPromptPreference } from "../../components/useCalendarPromptPreference.jsx";
 
 const THEME_OPTIONS = [
@@ -34,6 +36,7 @@ export function ProfileSettingsModal({
   saveDigestSettings,
 }) {
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
+  const { available: winterAvailable, enabled: winterEnabled, setEnabled: setWinterEnabled } = useWinterTheme();
   const { skipPrompt, setSkipPrompt, isPending: isCalendarPromptPending } = useCalendarPromptPreference();
 
   return (
@@ -56,6 +59,14 @@ export function ProfileSettingsModal({
               </button>
             ))}
           </div>
+          {winterAvailable && (
+            <button type="button" className="profile-winter-toggle" role="switch" aria-checked={winterEnabled}
+              onClick={() => setWinterEnabled(!winterEnabled)}>
+              <Snowflake size={20} aria-hidden="true" />
+              <span>Зимняя тема</span>
+              <span className="profile-winter-toggle__track" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <div className="filter-section">
