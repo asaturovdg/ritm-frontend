@@ -16,7 +16,7 @@ import { useNotInterested } from '../NotInterestedContext.jsx';
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from '../../data/featureFlags.js';
 import { recordEventView } from '../../utils/eventView.js';
 
-import { Calendar, Clock, RussianRuble, MapPin, Users, Globe, ChevronLeft, ChevronRight, ChevronsLeft, Star, Sparkles } from "lucide-react";
+import { Calendar, Clock, RussianRuble, MapPin, Users, Globe, ChevronLeft, ChevronRight, ChevronsLeft, Star, Sparkles, Banknote } from "lucide-react";
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES, isUnrestricted } from '../../data/filters.js';
 
 
@@ -126,6 +126,10 @@ export default function EventsDigest() {
     return localStorage.getItem('events_unseen_only') === 'true';
   });
 
+  const [freeOnly, setFreeOnly] = useState(() => {
+    return localStorage.getItem('events_free_only') === 'true';
+  });
+
   const [weekRange, setWeekRange] = useState({ start: '', end: '' });
   const [events, setEvents] = useState([]);
   const [isLoadingEvents, setIsLoadingEvents] = useState(false);
@@ -156,6 +160,10 @@ export default function EventsDigest() {
   useEffect(() => {
     localStorage.setItem('events_unseen_only', unseenOnly);
   }, [unseenOnly]);
+
+  useEffect(() => {
+    localStorage.setItem('events_free_only', freeOnly);
+  }, [freeOnly]);
 
   const handleInvalidToken = useCallback(() => {
     localStorage.removeItem('access_token');
@@ -196,6 +204,7 @@ export default function EventsDigest() {
       url.searchParams.append('offset', page * ITEMS_PER_PAGE);
       url.searchParams.append('sort', sortByImportance ? 'importance' : 'date');
       if (unseenOnly) url.searchParams.append('seen', 'unseen');
+      if (freeOnly) url.searchParams.append('free_only', 'true');
 
       const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
       const res = await fetch(url.toString(), { headers });
@@ -217,7 +226,7 @@ export default function EventsDigest() {
     } finally {
       setIsLoadingEvents(false);
     }
-  }, [filters, token, hasFilters, isAuthReady, handleInvalidToken, currentPage, currentWeekOffset, sortByImportance, unseenOnly]);
+  }, [filters, token, hasFilters, isAuthReady, handleInvalidToken, currentPage, currentWeekOffset, sortByImportance, unseenOnly, freeOnly]);
 
   const fetchAndSetEventsByIds = useCallback(async (ids, page, searchId) => {
     if (!ids || ids.length === 0 || !token) {
@@ -277,6 +286,11 @@ export default function EventsDigest() {
 
   const toggleUnseenOnly = () => {
     setUnseenOnly(prev => !prev);
+    setCurrentPage(0);
+  };
+
+  const toggleFreeOnly = () => {
+    setFreeOnly(prev => !prev);
     setCurrentPage(0);
   };
 
@@ -444,6 +458,14 @@ export default function EventsDigest() {
           >
             <Sparkles size={13} />
             Новые
+          </button>
+          <button
+            className={`events-chip${freeOnly ? ' events-chip--active' : ''}`}
+            aria-pressed={freeOnly}
+            onClick={toggleFreeOnly}
+          >
+            <Banknote size={13} />
+            Бесплатные
           </button>
         </div>
       )}

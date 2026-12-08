@@ -189,6 +189,7 @@ describe('EventsDigest — sort by importance toggle', () => {
 
   const importantChip = () => screen.getByRole('button', { name: /Важные/ });
   const unseenChip = () => screen.getByRole('button', { name: /Новые/ });
+  const freeChip = () => screen.getByRole('button', { name: /Бесплатные/ });
 
   it('defaults to sort=date, chips are off and seen is not sent', async () => {
     renderDigest();
@@ -198,6 +199,20 @@ describe('EventsDigest — sort by importance toggle', () => {
     expect(unseenChip()).toHaveAttribute('aria-pressed', 'false');
     expect(lastFetchedUrl().searchParams.get('sort')).toBe('date');
     expect(lastFetchedUrl().searchParams.has('seen')).toBe(false);
+    expect(freeChip()).toHaveAttribute('aria-pressed', 'false');
+    expect(lastFetchedUrl().searchParams.has('free_only')).toBe(false);
+  });
+
+  it('sends free_only=true when the "Бесплатные" chip is on and persists it', async () => {
+    renderDigest();
+    await screen.findByRole('button', { name: /Бесплатные/ });
+
+    fireEvent.click(freeChip());
+
+    await vi.waitFor(() => expect(lastFetchedUrl().searchParams.get('free_only')).toBe('true'));
+    expect(freeChip()).toHaveAttribute('aria-pressed', 'true');
+    expect(lastFetchedUrl().searchParams.get('offset')).toBe('0');
+    expect(localStorage.getItem('events_free_only')).toBe('true');
   });
 
   it('switches to sort=importance and resets page to 1 on toggle', async () => {
