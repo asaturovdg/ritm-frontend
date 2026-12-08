@@ -101,6 +101,7 @@
   --flake-first-top: 6px;
   --flake-second-right: 4px;
   --flake-second-top: 21px;
+  --snow-wide-dot-positions: 79% 16%, 59% 77%, 29% 85%;
   background-position: 70% 8%, 20% 76%, 96% 28%;
 }
 
@@ -109,6 +110,7 @@
   --flake-first-top: 11px;
   --flake-second-right: 29px;
   --flake-second-top: 2px;
+  --snow-wide-dot-positions: 14% 16%, 96% 43%, 56% 84%;
   background-position: 96% 15%, 44% 88%, 8% 48%;
 }
 
@@ -117,7 +119,7 @@
   --snow-fall-distance: 14px;
   width: var(--snow-pattern-width);
   height: 70px;
-  background-position: 5% 12%, 95% 98%, 26% 95%;
+  background-position: var(--snow-wide-dot-positions, 22% 24%, 77% 68%, 39% 88%);
 }
 
 .winter-card-mark--wide svg:first-child {
