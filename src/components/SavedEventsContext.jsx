@@ -83,27 +83,29 @@ export function SavedEventsProvider({ children }) {
 
   const saveEvent = useCallback(async (eventObj) => {
     const eventId = eventObj.id ?? eventObj;
-    if (pendingIds.has(eventId)) return;
+    if (pendingIds.has(eventId)) return false;
     setPendingIds(prev => new Set([...prev, eventId]));
     setSavedIds(prev => new Set([...prev, eventId]));
     if (eventObj.id) {
       setSavedEvents(prev => prev.some(e => (e.id ?? e.event_id) === eventId) ? prev : [...prev, eventObj]);
     }
+    let saved = false;
     try {
       const res = await fetch(`https://ritmevents.ru/api/v1/events/${eventId}/save`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` }
       });
-      if (!res.ok) {
+      saved = res.ok;
+    } catch {
+      // The optimistic save is rolled back below.
+    } finally {
+      if (!saved) {
         setSavedIds(prev => { const s = new Set(prev); s.delete(eventId); return s; });
         setSavedEvents(prev => prev.filter(e => (e.id ?? e.event_id) !== eventId));
       }
-    } catch {
-      setSavedIds(prev => { const s = new Set(prev); s.delete(eventId); return s; });
-      setSavedEvents(prev => prev.filter(e => (e.id ?? e.event_id) !== eventId));
-    } finally {
       setPendingIds(prev => { const s = new Set(prev); s.delete(eventId); return s; });
     }
+    return saved;
   }, [token, pendingIds]);
 
   const unsaveEvent = useCallback(async (eventId) => {

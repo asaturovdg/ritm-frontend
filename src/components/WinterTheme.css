@@ -14,6 +14,10 @@
   --winter-card-frost: #e4f3ff;
   --winter-card-edge: #a9cce9;
   --winter-card-snow: #1d5e91;
+  --winter-calendar-selection: #d3ebfa;
+  --winter-calendar-ink: #174b81;
+  --winter-calendar-ring: #639ecb;
+  --winter-calendar-dot: #3c88b6;
 }
 
 :root[data-winter-theme][data-theme="dark"] {
@@ -29,6 +33,10 @@
   --winter-card-frost: #223f59;
   --winter-card-edge: #416687;
   --winter-card-snow: #b6deff;
+  --winter-calendar-selection: #31536e;
+  --winter-calendar-ink: #e4f6ff;
+  --winter-calendar-ring: #86bde9;
+  --winter-calendar-dot: #a4d8ff;
 }
 
 [data-winter-theme] .bottom-nav {
@@ -126,6 +134,75 @@
 
 .rp-welcome-events .winter-card-mark svg:last-child {
   inset-block-start: 9px;
+}
+
+[data-winter-theme] .calendar-tile-highlight--active {
+  background: var(--winter-calendar-selection);
+}
+
+[data-winter-theme] .profile-react-calendar .react-calendar__tile--active abbr {
+  color: var(--winter-calendar-ink);
+}
+
+[data-winter-theme] .calendar-tile-highlight--now {
+  background: transparent;
+}
+
+[data-winter-theme] .react-calendar__tile--now .calendar-tile-highlight {
+  box-shadow: inset 0 0 0 1px var(--winter-calendar-ring);
+}
+
+[data-winter-theme] .calendar-event-dot {
+  background: var(--winter-calendar-dot);
+}
+
+[data-winter-theme] .save-calendar-btn {
+  position: relative;
+}
+
+.bookmark-snow-burst {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 20px;
+  color: var(--winter-card-snow);
+  pointer-events: none;
+  animation: winter-save-fade 480ms ease-out both;
+}
+
+.bookmark-snow-burst svg {
+  position: absolute;
+  inset: auto auto 0 0;
+  animation: winter-save-flake 480ms ease-out both;
+  --snow-x: -24px;
+  --snow-y: -17px;
+  --snow-angle: -24deg;
+}
+
+.bookmark-snow-burst svg:nth-child(2) {
+  --snow-x: -3px;
+  --snow-y: -32px;
+  --snow-angle: 16deg;
+}
+
+.bookmark-snow-burst svg:nth-child(3) {
+  --snow-x: 17px;
+  --snow-y: -20px;
+  --snow-angle: 28deg;
+}
+
+@keyframes winter-save-fade {
+  0%, 100% { opacity: 0; }
+  25%, 55% { opacity: 1; }
+}
+
+@keyframes winter-save-flake {
+  from { transform: scale(.65); }
+  to { transform: translate(var(--snow-x), var(--snow-y)) rotate(var(--snow-angle)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bookmark-snow-burst { visibility: hidden; }
 }
 
 .profile-winter-mark {

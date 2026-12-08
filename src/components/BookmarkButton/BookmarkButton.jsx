@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Snowflake } from 'lucide-react';
 import { useSavedEvents } from '../SavedEventsContext.jsx';
 import { useCalendar } from '../useCalendar.jsx';
 import { useCalendarPromptPreference } from '../useCalendarPromptPreference.jsx';
 import { useToast } from '../Toast/ToastContext.jsx';
+import { useWinterTheme } from '../winterTheme.js';
 import google from '../../assets/icons/Google.svg';
 import yandex from '../../assets/icons/Yandex.svg';
 import './BookmarkButton.css';
@@ -13,22 +15,29 @@ export default function BookmarkButton({ event, className = '' }) {
   const showToast = useToast();
   const { skipPrompt, setSkipPrompt } = useCalendarPromptPreference();
   const [showExternalPrompt, setShowExternalPrompt] = useState(false);
+  const { enabled: winterEnabled } = useWinterTheme();
+  const [showSnow, setShowSnow] = useState(false);
 
   const eventId = event?.id;
   const saved = isSaved(eventId);
   const pending = isPending(eventId);
 
-  const handleClick = (e) => {
+  const handleClick = async (e) => {
     e.stopPropagation();
     e.preventDefault();
     if (saved) {
       unsaveEvent(eventId);
       setShowExternalPrompt(false);
-    } else {
-      saveEvent(event);
-      if (event?.start_date && !skipPrompt) {
-        setShowExternalPrompt(true);
-      }
+      setShowSnow(false);
+      return;
+    }
+
+    const saving = saveEvent(event);
+    if (event?.start_date && !skipPrompt) {
+      setShowExternalPrompt(true);
+    }
+    if (await saving && winterEnabled && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setShowSnow(true);
     }
   };
 
@@ -64,6 +73,14 @@ export default function BookmarkButton({ event, className = '' }) {
         disabled={pending}
       >
         {saved ? '✓ В календаре' : '+ В календарь'}
+        {winterEnabled && showSnow && <span className="bookmark-snow-burst" aria-hidden="true"
+          onAnimationEnd={event => {
+            if (event.target === event.currentTarget) setShowSnow(false);
+          }}>
+          <Snowflake size={12} />
+          <Snowflake size={16} />
+          <Snowflake size={10} />
+        </span>}
       </button>
 
       {showExternalPrompt && (
