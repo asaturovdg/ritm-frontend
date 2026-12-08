@@ -90,6 +90,23 @@
   opacity: .75;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .winter-card-mark svg {
+    animation: winter-card-fall 1.45s ease-out backwards;
+  }
+
+  .winter-card-mark svg:last-child {
+    --flake-drift: -4px;
+    animation-duration: 1.75s;
+    animation-delay: .18s;
+  }
+}
+
+@keyframes winter-card-fall {
+  from { translate: var(--flake-drift, 3px) -11px; }
+  to { translate: 0 0; }
+}
+
 [data-winter-theme] :is(.digest__item, .profile-event-card) .digest__mainInfo svg {
   stroke: var(--winter-card-snow);
 }
