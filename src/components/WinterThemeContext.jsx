@@ -6,9 +6,9 @@ import './WinterTheme.css';
 
 function readPreference(key) {
   try {
-    return localStorage.getItem(key) === 'on';
+    return localStorage.getItem(key) !== 'off';
   } catch {
-    return false;
+    return true;
   }
 }
 

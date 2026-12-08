@@ -135,24 +135,24 @@ describe('shared beta profile filters', () => {
     expect(screen.getByRole('heading', { name: 'Онбординг' })).toBeVisible();
   });
 
-  it('saves the winter theme separately from the light and dark setting', () => {
+  it('enables winter by default and respects a saved opt-out in the dark theme', () => {
     const { unmount } = renderProfile();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
     const winter = screen.getByRole('switch', { name: 'Зимняя тема' });
-    expect(winter).toHaveAttribute('aria-checked', 'false');
-    fireEvent.click(winter);
+    expect(winter).toHaveAttribute('aria-checked', 'true');
     expect(document.documentElement).toHaveAttribute('data-winter-theme');
     fireEvent.click(screen.getByRole('button', { name: 'Тёмная' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(winter).toHaveAttribute('aria-checked', 'true');
-    unmount();
+    fireEvent.click(winter);
     expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
+    unmount();
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
     const restored = screen.getByRole('switch', { name: 'Зимняя тема' });
-    expect(restored).toHaveAttribute('aria-checked', 'true');
+    expect(restored).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(restored);
-    expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
+    expect(document.documentElement).toHaveAttribute('data-winter-theme');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
