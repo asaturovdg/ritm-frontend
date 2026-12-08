@@ -44,12 +44,12 @@
 }
 
 [data-winter-theme] nav.bottom-nav {
-  padding-block-start: 19px;
+  padding-block-start: 21px;
 }
 
 .winter-garland {
   position: absolute;
-  inset: 0 12px auto;
+  inset: 0 18px auto 10px;
   display: flex;
   max-width: 424px;
   margin-inline: auto;
@@ -57,18 +57,32 @@
 }
 
 .winter-garland__segment {
+  --garland-sag: 7px;
+  --garland-phase: 0s;
   position: relative;
   flex: 1;
-  display: flex;
-  justify-content: space-evenly;
-  height: 8px;
+  height: var(--garland-sag);
   border-bottom: 1px solid var(--winter-ornament);
-  border-radius: 0 0 50% 50%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.winter-garland__segment:nth-child(2) {
+  --garland-sag: 11px;
+  --garland-phase: -2.7s;
+  flex: .8;
+}
+
+.winter-garland__segment:nth-child(3) {
+  --garland-sag: 8px;
+  --garland-phase: -5.3s;
+  flex: 1.3;
 }
 
 .winter-garland__segment i {
-  position: relative;
-  top: 5px;
+  --garland-lamp-phase: 0s;
+  position: absolute;
+  inset-block-start: calc(var(--garland-sag) - 2px);
+  inset-inline-start: 20%;
   width: 5px;
   height: 7px;
   border-radius: 2px 2px 60% 60%;
@@ -79,19 +93,25 @@
 }
 
 .winter-garland__segment i:nth-child(2) {
-  top: 7px;
+  --garland-lamp-phase: -3.1s;
+  inset-block-start: calc(var(--garland-sag) - 1px);
+  inset-inline-start: 48%;
   color: #9474c0;
-  animation-delay: -2s;
 }
 
 .winter-garland__segment i:nth-child(3) {
+  --garland-lamp-phase: -6.2s;
+  inset-inline-start: 76%;
   color: #258d83;
-  animation-delay: -4s;
 }
 
 .winter-garland__segment:nth-child(2) i:first-child {
   color: #bb628c;
-  animation-delay: -3s;
+  inset-inline-start: 25%;
+}
+
+.winter-garland__segment:nth-child(3) i:nth-child(2) {
+  inset-inline-start: 54%;
 }
 
 [data-theme="dark"] .winter-garland {
@@ -116,16 +136,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .winter-garland__segment i {
-    animation-name: winter-garland-glow;
-    animation-duration: 6s;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
+    animation: winter-garland-glow 8s ease-in-out infinite;
+    animation-delay: calc(var(--garland-phase) + var(--garland-lamp-phase));
   }
 }
 
 @keyframes winter-garland-glow {
-  0%, 100% { opacity: .58; }
-  50% { opacity: .94; }
+  0%, 100% { opacity: .72; }
+  50% { opacity: .92; }
 }
 
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {
