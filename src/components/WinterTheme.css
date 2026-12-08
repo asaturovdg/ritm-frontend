@@ -55,6 +55,11 @@
   padding-inline-end: 48px;
 }
 
+[data-winter-theme] .events .digest__item .digest__header {
+  --snow-pattern-width: clamp(72px, 23vw, 92px);
+  padding-inline-end: var(--snow-pattern-width);
+}
+
 .winter-card-mark {
   position: absolute;
   inset-block-start: 0;
@@ -82,7 +87,7 @@
   transform: rotate(12deg);
 }
 
-.winter-card-mark svg:last-child {
+.winter-card-mark svg:nth-child(2) {
   inset-inline-end: var(--flake-second-right, 24px);
   inset-block-start: var(--flake-second-top, 16px);
   width: 11px;
@@ -107,15 +112,49 @@
   background-position: 96% 15%, 44% 88%, 8% 48%;
 }
 
+.winter-card-mark--wide {
+  --snow-start-offset: -6px;
+  --snow-fall-distance: 14px;
+  width: var(--snow-pattern-width);
+  height: 62px;
+}
+
+.winter-card-mark--wide svg:first-child {
+  inset-inline-end: calc(var(--flake-first-right, 4px) * 1.6);
+  inset-block-start: calc(var(--flake-first-top, 1px) + 3px);
+  width: 23px;
+  height: 23px;
+}
+
+.winter-card-mark--wide svg:nth-child(2) {
+  inset-inline-end: calc(var(--flake-second-right, 24px) * 1.5);
+  inset-block-start: calc(var(--flake-second-top, 16px) + 12px);
+  width: 14px;
+  height: 14px;
+}
+
+.winter-card-mark--wide svg:nth-child(3) {
+  --flake-opacity: .55;
+  inset-inline-start: 5px;
+  inset-inline-end: auto;
+  inset-block-start: calc(44px - var(--flake-first-top, 1px));
+  opacity: var(--flake-opacity);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winter-card-mark[data-snow-visible] svg {
     animation: winter-card-fall 6.8s -2.7s linear infinite;
   }
 
-  .winter-card-mark[data-snow-visible] svg:last-child {
+  .winter-card-mark[data-snow-visible] svg:nth-child(2) {
     --flake-drift: -4px;
     animation-duration: 8.6s;
     animation-delay: -5.8s;
+  }
+
+  .winter-card-mark--wide[data-snow-visible] svg:nth-child(3) {
+    animation-duration: 9.5s;
+    animation-delay: -3.8s;
   }
 }
 

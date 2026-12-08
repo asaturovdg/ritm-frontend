@@ -124,7 +124,7 @@ describe('Profile — hidden events subtab', () => {
   it('does not show the Пойду/Скрытые toggle for non-allowlisted users', () => {
     renderProfile();
 
-    fireEvent.click(screen.getByText('События'));
+    fireEvent.click(screen.getByRole('button', { name: 'Мероприятия' }));
 
     expect(screen.queryByText('Скрытые')).not.toBeInTheDocument();
   });
@@ -133,7 +133,7 @@ describe('Profile — hidden events subtab', () => {
     mockUserId = '88';
     renderProfile();
 
-    fireEvent.click(screen.getByText('События'));
+    fireEvent.click(screen.getByRole('button', { name: 'Мероприятия' }));
     fireEvent.click(screen.getByText('Скрытые'));
 
     expect(screen.getByText('Скрытых событий нет')).toBeInTheDocument();
@@ -163,7 +163,7 @@ describe('Profile — hidden events subtab', () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByText('События'));
+    fireEvent.click(screen.getByRole('button', { name: 'Мероприятия' }));
     fireEvent.click(await screen.findByText('Скрытые'));
 
     const title = await screen.findByText('Hidden Test Event');

@@ -3,7 +3,7 @@ import { Snowflake } from 'lucide-react';
 
 let snowObserver;
 
-export default function WinterCardMark() {
+export default function WinterCardMark({ wide = false }) {
   const markRef = useRef(null);
 
   useEffect(() => {
@@ -18,8 +18,9 @@ export default function WinterCardMark() {
     return () => snowObserver.unobserve(mark);
   }, []);
 
-  return <span ref={markRef} className="winter-card-mark" aria-hidden="true">
+  return <span ref={markRef} className={wide ? 'winter-card-mark winter-card-mark--wide' : 'winter-card-mark'} aria-hidden="true">
     <Snowflake size={18} strokeWidth={1.6} focusable="false" />
     <Snowflake size={11} strokeWidth={1.6} focusable="false" />
+    {wide && <Snowflake size={10} strokeWidth={1.6} focusable="false" />}
   </span>;
 }
