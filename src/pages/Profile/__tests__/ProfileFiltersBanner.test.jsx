@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -65,6 +65,8 @@ const render$ = (locationState) =>
   );
 
 describe('Profile — inactive banner', () => {
+  beforeEach(() => { showEmptySectionsAsAll.mockClear(); });
+
   it('asks for a city when no city is chosen', () => {
     mockFilters = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
     render$();
@@ -87,9 +89,21 @@ describe('Profile — inactive banner', () => {
     expect(screen.getByText('Пн')).not.toHaveClass('profile_chip-active');
   });
 
-  it('shows empty sections as all when the filters tab is opened', () => {
+  it('keeps cleared sections cleared while the filters tab is open', () => {
     render$({ tab: 'myFilters' });
-    expect(showEmptySectionsAsAll).toHaveBeenCalled();
+    expect(showEmptySectionsAsAll).not.toHaveBeenCalled();
+  });
+
+  it('shows empty sections as all once the user leaves the profile', () => {
+    const { unmount } = render$({ tab: 'myFilters' });
+    unmount();
+    expect(showEmptySectionsAsAll).toHaveBeenCalledOnce();
+  });
+
+  it('shows empty sections as all once the user switches to another profile tab', () => {
+    render$({ tab: 'myFilters' });
+    fireEvent.click(screen.getByText('Календари'));
+    expect(showEmptySectionsAsAll).toHaveBeenCalledOnce();
   });
 
   it('opens myFilters tab when navigated with state.tab = myFilters', () => {

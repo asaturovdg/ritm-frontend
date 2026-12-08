@@ -35,6 +35,14 @@ const toRequestBody = (filters) => JSON.stringify({
   preferred_participation_types: serializeSection(filters.participationTypes, PARTICIPATION_TYPES),
 });
 
+// Пустой раздел сохранён на сервере как «всё» — так и показываем. Город не трогаем.
+const withEmptySectionsAsAll = (filters) => ({
+  ...filters,
+  categories: filters.categories.length ? filters.categories : [...CATEGORIES],
+  eventTypes: filters.eventTypes.length ? filters.eventTypes : [...EVENT_TYPES],
+  participationTypes: filters.participationTypes.length ? filters.participationTypes : [...PARTICIPATION_TYPES],
+});
+
 const EMPTY_FILTERS = { cities: [], categories: [], eventTypes: [], participationTypes: [] };
 
 const getSessionFilters = userId => {
@@ -113,6 +121,7 @@ export function FiltersProvider({ children }) {
     saveTimerRef.current = null;
     setAutoSaveFailed(false);
     initializedRef.current = userId;
+    // Снятый в этой сессии выбор переживает перезагрузку как есть: «всё» подставим, когда уйдёт с вкладки.
     const initial = getSessionFilters(userId) || parseFiltersFromUserData(userData);
     filtersRef.current = initial;
     setFiltersState(initial);
@@ -137,15 +146,11 @@ export function FiltersProvider({ children }) {
     }, 800);
   }, [autosave]);
 
-  // Пустой раздел сохранён на сервере как «всё» — так и показываем. PATCH не нужен: тело не меняется.
+  // PATCH не нужен: «пусто» и «всё» уходят на сервер одним и тем же телом.
   const showEmptySectionsAsAll = useCallback(() => {
-    const current = filtersRef.current;
-    const next = {
-      ...current,
-      categories: current.categories.length ? current.categories : [...CATEGORIES],
-      eventTypes: current.eventTypes.length ? current.eventTypes : [...EVENT_TYPES],
-      participationTypes: current.participationTypes.length ? current.participationTypes : [...PARTICIPATION_TYPES],
-    };
+    // До загрузки фильтров этого пользователя заполнять нечего: иначе в сессию попадёт заглушка.
+    if (initializedRef.current == null || initializedRef.current !== userIdRef.current) return;
+    const next = withEmptySectionsAsAll(filtersRef.current);
     filtersRef.current = next;
     setFiltersState(next);
     try { sessionStorage.setItem(FILTERS_KEY, JSON.stringify(next)); } catch { /* State is enough without session storage. */ }

@@ -3,16 +3,19 @@ import { renderHook, act } from '@testing-library/react';
 import { FiltersProvider, useFilters, parseFiltersFromUserData, serializeSection } from '../FiltersContext.jsx';
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
 
+const DEFAULT_USER_DATA = {
+  city: 'Москва',
+  track: 'IT',
+  preferred_event_types: 'Конференция',
+  preferred_participation_types: 'Онлайн',
+};
+let mockUserData = DEFAULT_USER_DATA;
+
 vi.mock('../AuthContext.jsx', () => ({
   useAuth: () => ({
     token: 'test-token',
     userId: '42',
-    userData: {
-      city: 'Москва',
-      track: 'IT',
-      preferred_event_types: 'Конференция',
-      preferred_participation_types: 'Онлайн',
-    },
+    userData: mockUserData,
     refreshUserData: vi.fn(),
   }),
 }));
@@ -162,7 +165,12 @@ describe('FiltersContext — confirmed onboarding save', () => {
 });
 
 describe('FiltersContext — empty section means all values', () => {
-  afterEach(() => { vi.restoreAllMocks(); });
+  beforeEach(() => { sessionStorage.clear(); });
+  afterEach(() => {
+    mockUserData = DEFAULT_USER_DATA;
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('shows empty server sections as all values selected, except the city', () => {
     const filters = parseFiltersFromUserData({ city: '', track: '', preferred_event_types: '', preferred_participation_types: '' });
@@ -180,19 +188,41 @@ describe('FiltersContext — empty section means all values', () => {
     expect(serializeSection(['ИИ', 'Backend'], CATEGORIES)).toBe('ИИ,Backend');
   });
 
-  it('shows cleared sections as all again on request, without saving anything', () => {
-    const cleared = { cities: [], categories: [], eventTypes: [], participationTypes: ['Спикер'] };
-    sessionStorage.setItem('user_filters_session', JSON.stringify(cleared));
-    sessionStorage.setItem('user_filters_session_user', '42');
-    global.fetch = vi.fn();
+  it('shows sections cleared in this session as all again on request, without an extra save', () => {
+    vi.useFakeTimers();
+    global.fetch = vi.fn().mockResolvedValue({ ok: true });
     const { result } = renderHook(() => useFilters(), { wrapper });
+    const cleared = { cities: [], categories: [], eventTypes: [], participationTypes: ['Спикер'] };
 
+    act(() => { result.current.setFilters(cleared); });
     act(() => { result.current.showEmptySectionsAsAll(); });
 
     const expected = { cities: [], categories: CATEGORIES, eventTypes: EVENT_TYPES, participationTypes: ['Спикер'] };
     expect(result.current.filters).toEqual(expected);
     expect(JSON.parse(sessionStorage.getItem('user_filters_session'))).toEqual(expected);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('keeps sections cleared in this session empty after a reload', () => {
+    const cleared = { cities: ['Москва'], categories: [], eventTypes: [], participationTypes: ['Спикер'] };
+    sessionStorage.setItem('user_filters_session', JSON.stringify(cleared));
+    sessionStorage.setItem('user_filters_session_user', '42');
+    global.fetch = vi.fn();
+
+    const { result } = renderHook(() => useFilters(), { wrapper });
+
+    expect(result.current.filters).toEqual(cleared);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('does not fill or store anything before the user filters are loaded', () => {
+    mockUserData = null;
+    const { result } = renderHook(() => useFilters(), { wrapper });
+
+    act(() => { result.current.showEmptySectionsAsAll(); });
+
+    expect(result.current.filters).toEqual({ cities: [], categories: [], eventTypes: [], participationTypes: [] });
+    expect(sessionStorage.getItem('user_filters_session')).toBeNull();
   });
 
   it('sends empty strings instead of the full lists when everything is selected', async () => {

@@ -183,9 +183,11 @@ const resetFilters = () => saveFilters({ cities: [], categories: [...CATEGORIES]
     fetchAllExtraData(userData.id);
   }, [userData]);
 
-  // Только при входе на вкладку: пока пользователь на ней, снятый выбор остаётся снятым.
+  // Уходя с вкладки фильтров, пустой раздел показываем как «всё» — для сервера это одно и то же.
+  // Пока пользователь на вкладке, снятый выбор остаётся снятым.
   useEffect(() => {
-    if (activeTab === 'myFilters' && filtersReady) showEmptySectionsAsAll();
+    if (activeTab !== 'myFilters' || !filtersReady) return;
+    return () => showEmptySectionsAsAll();
   }, [activeTab, filtersReady, showEmptySectionsAsAll]);
 
   const flushFiltersOnExit = !onboardingEnabled || activeTab === 'myFilters';
