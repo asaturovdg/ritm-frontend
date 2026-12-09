@@ -83,6 +83,12 @@
   text-underline-offset:4px;
 }
 
+.events .digest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 
 .digest__location img,
 .digest__day img,

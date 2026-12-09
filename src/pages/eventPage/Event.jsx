@@ -1,5 +1,5 @@
 import { useParams, useLocation, useNavigate, Link, useSearchParams } from "react-router-dom";
-import { CornerUpRight, Calendar, Clock, RussianRuble, MapPin, Users, Globe } from "lucide-react";
+import { CornerUpRight, Calendar, ChevronLeft, Clock, ExternalLink, RussianRuble, MapPin, Users, Globe } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import blueCalendar from "../../assets/icons/calendarBlue.svg";
 import yandex from "../../assets/icons/Yandex.svg"
@@ -233,8 +233,11 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
   return (
     <div className={`event ${isPreview ? 'event-preview' : ''}`}>
       {(platform === 'max' || platform === 'telegram') && !isPreview && (
-        <button onClick={handleBack} className="event-back-btn">
-          ← Назад
+        <button type="button" onClick={handleBack} className="event-back-btn">
+          <span className="event-back-btn__label">
+            <ChevronLeft size={18} aria-hidden="true" />
+            Назад
+          </span>
         </button>
       )}
 
@@ -335,8 +338,10 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 href={event.event_url}
                 onClick={(e) => handleOpenLink(e, event.event_url)}
                 className="event-link"
+                aria-label="Сайт мероприятия, внешняя ссылка"
               >
                 Сайт мероприятия
+                <ExternalLink size={14} aria-hidden="true" />
               </a>
             </div>
           )}
@@ -365,6 +370,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 href={event.registration_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Регистрация на внешнем сайте"
                 onClick={(e) => {
                   e.preventDefault();
                   if (event.registration_url) {
@@ -374,6 +380,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 className="event-register--btn"
               >
                 Регистрация
+                <ExternalLink size={14} aria-hidden="true" />
               </a>
             )}
             {!isPreview && !fromProfileEvents && (
