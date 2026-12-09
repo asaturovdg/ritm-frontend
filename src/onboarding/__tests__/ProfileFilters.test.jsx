@@ -93,6 +93,28 @@ describe('shared beta profile filters', () => {
     expect(JSON.parse(saves[1][1].body).city).toBe('Казань,Москва');
   });
 
+  it('selects and clears all formats and roles independently', async () => {
+    renderProfile();
+    const formats = within(await screen.findByRole('region', { name: 'Форматы' }));
+    const roles = within(screen.getByRole('region', { name: 'Роль' }));
+    const formatCards = within(formats.getByRole('group', { name: 'Форматы мероприятий' }));
+    const roleCards = within(roles.getByRole('group', { name: 'Роли участия' }));
+
+    fireEvent.click(formats.getByRole('button', { name: 'Выбрать все' }));
+    expect(formatCards.getAllByRole('button', { pressed: true })).toEqual(formatCards.getAllByRole('button'));
+    expect(roleCards.getAllByRole('button', { pressed: true })).toHaveLength(1);
+
+    fireEvent.click(roles.getByRole('button', { name: 'Выбрать все' }));
+    expect(roleCards.getAllByRole('button', { pressed: true })).toEqual(roleCards.getAllByRole('button'));
+
+    fireEvent.click(formats.getByRole('button', { name: 'Снять выбор со всех' }));
+    expect(formatCards.queryAllByRole('button', { pressed: true })).toHaveLength(0);
+    expect(roleCards.getAllByRole('button', { pressed: true })).toEqual(roleCards.getAllByRole('button'));
+
+    fireEvent.click(roles.getByRole('button', { name: 'Снять выбор со всех' }));
+    expect(roleCards.queryAllByRole('button', { pressed: true })).toHaveLength(0);
+  });
+
   it('keeps sections in one scroll flow and follows the current section', async () => {
     renderProfile();
     const interests = await screen.findByRole('button', { name: 'Интересы' }, { timeout: 5000 });
