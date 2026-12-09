@@ -234,8 +234,10 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
     <div className={`event ${isPreview ? 'event-preview' : ''}`}>
       {(platform === 'max' || platform === 'telegram') && !isPreview && (
         <button type="button" onClick={handleBack} className="event-back-btn">
-          <ChevronLeft size={18} aria-hidden="true" />
-          Назад
+          <span className="event-back-btn__label">
+            <ChevronLeft size={18} aria-hidden="true" />
+            Назад
+          </span>
         </button>
       )}
 
