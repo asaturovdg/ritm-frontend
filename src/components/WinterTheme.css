@@ -47,6 +47,18 @@
   padding-block-start: 26px;
 }
 
+@media (max-width: 480px) {
+  html[data-winter-theme]:has(.app-container:not(.app-container--full-width) > nav.bottom-nav) {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  [data-winter-theme] .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+    width: min(410px, calc(100% - 10px));
+    margin-inline: auto;
+  }
+}
+
 .winter-garland {
   --garland-wire: #526977;
   --garland-ice: #5bbfed;
