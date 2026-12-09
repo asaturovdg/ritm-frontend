@@ -9,7 +9,7 @@ const lamps = [
   { x: 72, y: 6, tilt: 15, color: 'ice' },
   { x: 81, y: 7, tilt: -17, color: 'lilac' },
   { x: 90, y: 10, tilt: 11, color: 'berry' },
-  { x: 97, y: 8, tilt: -10, color: 'pine' },
+  { x: 96, y: 8, tilt: -10, color: 'pine' },
 ];
 
 export default function WinterGarland() {
@@ -19,7 +19,7 @@ export default function WinterGarland() {
         <path
           d="M0 5 Q3 6 5 7 C8 8.5 10 10 14 10 S20 9 24 8 S29 6 33 6
              S39 8 42 9 S48 12 52 12 S58 10 62 9 S68 6 72 6 S78 6 81 7
-             S87 10 90 10 S94 9 97 8 Q99 7 100 6"
+             S87 10 90 10 S94 9 96 8 Q99 7 100 6"
           vectorEffect="non-scaling-stroke"
         />
       </svg>
@@ -28,13 +28,17 @@ export default function WinterGarland() {
           key={x}
           className="winter-garland__lamp"
           data-color={color}
-          style={{ left: `${x}%`, top: y, '--lamp-tilt': `${tilt}deg`, '--lamp-delay': `${-index * 1700}ms` }}
+          style={{ left: `${x}%`, top: y, '--lamp-tilt': `${tilt}deg`, '--lamp-delay': `${-3600 - index * 1700}ms` }}
           width="8"
           height="11"
           viewBox="0 0 8 11"
         >
           <path className="winter-garland__bulb" d="M2.6 2.8C1.5 4 1.6 6.8 2.6 8.4c.5.8 1.1 1.2 1.5 1.1C5.4 9 6.5 6.2 6.2 4.7c-.1-.8-.5-1.6-1-2Z" />
           <rect className="winter-garland__socket" x="2.15" y=".3" width="3.7" height="2.7" rx=".7" />
+          <path
+            className="winter-garland__sparkle"
+            d="M9 0Q9.7 3.8 13.5 4.5Q9.7 5.2 9 9Q8.3 5.2 4.5 4.5Q8.3 3.8 9 0Z"
+          />
         </svg>
       ))}
     </span>

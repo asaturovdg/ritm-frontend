@@ -99,6 +99,7 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
 
 .winter-garland__lamp {
   position: absolute;
+  overflow: visible;
   color: var(--garland-ice);
   transform: translateX(-50%) rotate(var(--lamp-tilt));
   transform-origin: center top;
@@ -117,9 +118,24 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
   stroke-linejoin: round;
 }
 
+.winter-garland__sparkle {
+  fill: #fff;
+  stroke: currentColor;
+  stroke-width: .8;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .winter-garland__bulb {
     animation: winter-garland-glow 20.4s ease-in-out infinite;
+    animation-delay: var(--lamp-delay);
+  }
+
+  .winter-garland__sparkle {
+    animation: winter-garland-sparkle 20.4s ease-in-out infinite;
     animation-delay: var(--lamp-delay);
   }
 }
@@ -127,6 +143,11 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
 @keyframes winter-garland-glow {
   0%, 94%, 100% { opacity: .82; }
   96%, 97% { opacity: 1; }
+}
+
+@keyframes winter-garland-sparkle {
+  0%, 94%, 100% { opacity: 0; scale: .45; }
+  96%, 97% { opacity: 1; scale: 1; }
 }
 
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {
