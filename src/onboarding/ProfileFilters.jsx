@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapPin, Sparkles, Tickets, Users } from 'lucide-react';
-import { CATEGORIES } from '../data/filters.js';
+import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../data/filters.js';
+import { getGroupState, toggleFilterGroup } from './model.js';
 import InterestPicker from './InterestPicker.jsx';
 import CityPicker from './CityPicker.jsx';
 import EventTypePicker from './EventTypePicker.jsx';
@@ -18,6 +19,14 @@ function FilterPanel({ id, title, children }) {
     <h3 className="profile-filter-title">{title}</h3>
     {children}
   </section>;
+}
+
+function SelectAllButton({ options, selected, onChange, disabled }) {
+  const allSelected = getGroupState(selected, options) === true;
+  return <button type="button" className="rp-text-button" disabled={disabled}
+    onClick={() => onChange(allSelected ? [] : toggleFilterGroup(selected, options))}>
+    {allSelected ? 'Снять выбор со всех' : 'Выбрать все'}
+  </button>;
 }
 
 export default function ProfileFilters({ filters, onChange, disabled, children }) {
@@ -81,7 +90,6 @@ export default function ProfileFilters({ filters, onChange, disabled, children }
 
   const update = (key, values) => onChange(previous => ({ ...previous, [key]: values }));
   const toggle = (key, value) => onChange(previous => ({ ...previous, [key]: previous[key].includes(value) ? previous[key].filter(item => item !== value) : [...previous[key], value] }));
-  const allTopics = CATEGORIES.every(topic => filters.categories.includes(topic));
   return <div className="profile-filter-picker" ref={rootRef}>
     <nav ref={navRef} className="profile-filter-tabs" aria-label="Разделы фильтров">
       {FILTER_TABS.map((tab, index) => {
@@ -95,15 +103,17 @@ export default function ProfileFilters({ filters, onChange, disabled, children }
     {children}
     <div className="profile-filter-flow">
       <FilterPanel id="interests" title="Интересы">
-        <button type="button" className="rp-text-button" disabled={disabled} onClick={() => update('categories', allTopics ? [] : [...new Set([...filters.categories, ...CATEGORIES])])}>{allTopics ? 'Снять выбор со всех' : 'Выбрать все'}</button>
+        <SelectAllButton options={CATEGORIES} selected={filters.categories} onChange={values => update('categories', values)} disabled={disabled} />
         <p className="rp-description">Выбирай направления или настраивай отдельные темы</p>
         <InterestPicker showDetails selected={filters.categories} onChange={values => update('categories', values)} disabled={disabled} />
       </FilterPanel>
       <FilterPanel id="cities" title="Где участвовать?"><CityPicker selected={filters.cities} onToggle={value => toggle('cities', value)} disabled={disabled} /></FilterPanel>
       <FilterPanel id="types" title="Форматы">
+        <SelectAllButton options={EVENT_TYPES} selected={filters.eventTypes} onChange={values => update('eventTypes', values)} disabled={disabled} />
         <EventTypePicker showDetails selected={filters.eventTypes} onChange={values => update('eventTypes', values)} disabled={disabled} />
       </FilterPanel>
       <FilterPanel id="roles" title="Роль участия">
+        <SelectAllButton options={PARTICIPATION_TYPES} selected={filters.participationTypes} onChange={values => update('participationTypes', values)} disabled={disabled} />
         <ParticipationPicker selected={filters.participationTypes} onChange={values => update('participationTypes', values)} disabled={disabled} />
       </FilterPanel>
     </div>

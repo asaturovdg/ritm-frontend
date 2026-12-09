@@ -9,9 +9,27 @@ html:has(.app-container--full-width) {
   padding: 0;
 }
 
+html:has(.app-container > nav.bottom-nav) {
+  padding-block: 0;
+}
+
+.app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+  margin-block-start: var(--app-shell-padding);
+}
+
 @media (max-width: 480px) {
-  html:has(.app-container--full-width) {
+  html:has(.app-container--full-width, .app-container > nav.bottom-nav) {
     max-width: none;
+  }
+
+  html:has(.app-container > nav.bottom-nav) {
+    padding-inline: 0;
+  }
+
+  /* Keep the content gutters when the navigation reaches the viewport edges. */
+  .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+    width: calc(min(100%, var(--app-shell-width)) - 2 * var(--app-shell-padding));
+    margin-inline: auto;
   }
 }
 

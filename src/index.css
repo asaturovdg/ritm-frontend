@@ -108,12 +108,14 @@ a{
 }
 
 html{
+  --app-shell-width: 420px;
+  --app-shell-padding: 5px;
   font-family: 'Montserrat', 'sans-serif';
   box-sizing: border-box;
   display: block;
-  max-width: 420px;
+  max-width: var(--app-shell-width);
   margin-inline: auto;
-  padding: 5px;
+  padding: var(--app-shell-padding);
   background-color: var(--color-bg);
   color: var(--color-text);
 }
