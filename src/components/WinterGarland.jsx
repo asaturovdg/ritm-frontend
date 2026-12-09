@@ -37,7 +37,7 @@ export default function WinterGarland() {
           <rect className="winter-garland__socket" x="2.15" y=".3" width="3.7" height="2.7" rx=".7" />
           <path
             className="winter-garland__sparkle"
-            d="M9 0Q9.7 3.8 13.5 4.5Q9.7 5.2 9 9Q8.3 5.2 4.5 4.5Q8.3 3.8 9 0Z"
+            d="M4 1.6Q4.7 5.4 8.5 6.1Q4.7 6.8 4 10.6Q3.3 6.8 -.5 6.1Q3.3 5.4 4 1.6Z"
           />
         </svg>
       ))}
