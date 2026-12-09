@@ -18,7 +18,7 @@
   :is(.onboarding, .profile-filter-picker) .rp-description{color:var(--p-secondary);font-size:14px;line-height:1.6;margin:0 0 24px}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-label{display:inline-block;font-size:11px;font-weight:500;line-height:1.4;background:#bff5e3;color:#153d42;border-radius:7px;padding:7px 10px;margin:0 0 20px;transform:rotate(-2deg)}
   .onboarding.rp-welcome h1{font-size:46px;line-height:1;letter-spacing:-.04em;margin-bottom:16px}
-  :is(.onboarding, .profile-filter-picker) .rp-intro{font-size:16px;line-height:1.5;color:#e0e8ff;margin:0}
+  .onboarding .rp-intro{font-size:clamp(12px,calc((100vw - 40px) / 24),16px);line-height:1.5;letter-spacing:-.025em;color:#e0e8ff;margin:0}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-events{display:grid;position:relative;gap:10px;margin:28px 4px 16px}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-events:before{content:'';position:absolute;inset:5px -2px -3px 2px;background:#aeeaca;transform:rotate(2deg);border-radius:12px}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-events .rp-event{position:relative;color:var(--p-text);margin:0;transform:rotate(-1deg);box-shadow:0 8px 20px #00000014}
