@@ -69,10 +69,10 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
 
 .winter-garland {
   --garland-wire: #526977;
-  --garland-ice: #5bbfed;
-  --garland-berry: #e5678b;
-  --garland-pine: #4bc7a3;
-  --garland-lilac: #ae8de6;
+  --garland-ice: #49c1f3;
+  --garland-berry: #eb5a87;
+  --garland-pine: #3bcc9f;
+  --garland-lilac: #af82ed;
   position: absolute;
   inset: 0 0 auto;
   height: 24px;
@@ -81,10 +81,10 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
 
 [data-theme="dark"] .winter-garland {
   --garland-wire: #9ab2c2;
-  --garland-ice: #91ddff;
-  --garland-berry: #ff8eaf;
-  --garland-pine: #72dfba;
-  --garland-lilac: #cdb0ff;
+  --garland-ice: #99e4ff;
+  --garland-berry: #ff9bb9;
+  --garland-pine: #7be8c2;
+  --garland-lilac: #d3b8ff;
 }
 
 .winter-garland__wire {
@@ -141,7 +141,7 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
 }
 
 @keyframes winter-garland-glow {
-  0%, 94%, 100% { opacity: .82; }
+  0%, 94%, 100% { opacity: .9; }
   96%, 97% { opacity: 1; }
 }
 
