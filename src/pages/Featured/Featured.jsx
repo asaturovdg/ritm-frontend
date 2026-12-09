@@ -109,7 +109,6 @@ function FeaturedCard({ event, onClick, variant = 'default', accentColor }) {
 }
 
 function FeaturedCarousel({ title, items, onCardClick, variant = 'default', showHint = false, headerExtra = null, accentColor = null }) {
-  const iconColor = accentColor || getIconColor(variant);
   const carouselRef = useRef(null);
   const rafRef = useRef(null);
   const scrollEndTimerRef = useRef(null);
@@ -193,12 +192,7 @@ function FeaturedCarousel({ title, items, onCardClick, variant = 'default', show
     <div className="featured-section">
       <div className="featured-section__header">
         <span className="featured-section__title" style={accentColor ? { color: accentColor } : undefined}>{title}</span>
-        <span
-          className="featured-section__count"
-          style={{ color: iconColor, borderColor: iconColor }}
-        >
-          {items.length}
-        </span>
+        <span className="featured-section__count">{items.length}</span>
         {headerExtra}
       </div>
       <div className="featured-carousel-wrap">
