@@ -16,7 +16,7 @@ import { useNotInterested } from '../NotInterestedContext.jsx';
 import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from '../../data/featureFlags.js';
 import { recordEventView } from '../../utils/eventView.js';
 
-import { Calendar, Clock, RussianRuble, MapPin, Users, Globe, ChevronLeft, ChevronRight, ChevronsLeft, Star, Sparkles, Banknote } from "lucide-react";
+import { Calendar, Clock, ExternalLink, RussianRuble, MapPin, Users, Globe, ChevronLeft, ChevronRight, ChevronsLeft, Star, Sparkles, Banknote } from "lucide-react";
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES, isUnrestricted } from '../../data/filters.js';
 
 
@@ -630,8 +630,10 @@ export default function EventsDigest() {
                       href={event.event_url}
                       onClick={(e) => { e.stopPropagation(); handleOpenLink(e, event.event_url); }}
                       className="digest-link"
+                      aria-label="Сайт мероприятия, внешняя ссылка"
                     >
                       Сайт мероприятия
+                      <ExternalLink size={14} aria-hidden="true" />
                     </a>
                   </div>
                 )}
