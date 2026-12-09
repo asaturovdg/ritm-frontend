@@ -43,6 +43,113 @@
   background: linear-gradient(125deg, var(--winter-frost), var(--color-bg-elevated) 78%);
 }
 
+[data-winter-theme] nav.bottom-nav {
+  padding-block-start: 26px;
+}
+
+html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
+  padding-block: 0;
+}
+
+[data-winter-theme] .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+  margin-block-start: 5px;
+}
+
+@media (max-width: 480px) {
+  html[data-winter-theme]:has(.app-container:not(.app-container--full-width) > nav.bottom-nav) {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  [data-winter-theme] .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+    width: min(410px, calc(100% - 10px));
+    margin-inline: auto;
+  }
+}
+
+.winter-garland {
+  --garland-wire: #526977;
+  --garland-ice: #49c1f3;
+  --garland-berry: #eb5a87;
+  --garland-pine: #3bcc9f;
+  --garland-lilac: #af82ed;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 24px;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .winter-garland {
+  --garland-wire: #9ab2c2;
+  --garland-ice: #99e4ff;
+  --garland-berry: #ff9bb9;
+  --garland-pine: #7be8c2;
+  --garland-lilac: #d3b8ff;
+}
+
+.winter-garland__wire {
+  display: block;
+  width: 100%;
+  height: 24px;
+  fill: none;
+  stroke: var(--garland-wire);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.winter-garland__lamp {
+  position: absolute;
+  overflow: visible;
+  color: var(--garland-ice);
+  transform: translateX(-50%) rotate(var(--lamp-tilt));
+  transform-origin: center top;
+}
+
+.winter-garland__lamp[data-color="berry"] { color: var(--garland-berry); }
+.winter-garland__lamp[data-color="pine"] { color: var(--garland-pine); }
+.winter-garland__lamp[data-color="lilac"] { color: var(--garland-lilac); }
+
+.winter-garland__socket { fill: var(--garland-wire); }
+
+.winter-garland__bulb {
+  fill: currentColor;
+  stroke: var(--garland-wire);
+  stroke-width: .6;
+  stroke-linejoin: round;
+}
+
+.winter-garland__sparkle {
+  fill: #fff;
+  stroke: currentColor;
+  stroke-width: .8;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .winter-garland__bulb {
+    animation: winter-garland-glow 20.4s ease-in-out infinite;
+    animation-delay: var(--lamp-delay);
+  }
+
+  .winter-garland__sparkle {
+    animation: winter-garland-sparkle 20.4s ease-in-out infinite;
+    animation-delay: var(--lamp-delay);
+  }
+}
+
+@keyframes winter-garland-glow {
+  0%, 94%, 100% { opacity: .9; }
+  96%, 97% { opacity: 1; }
+}
+
+@keyframes winter-garland-sparkle {
+  0%, 94%, 100% { opacity: 0; scale: .45; }
+  96%, 97% { opacity: 1; scale: 1; }
+}
+
 [data-winter-theme] :is(.digest__item, .profile-event-card, .rp-welcome-events .rp-event) {
   border-color: var(--winter-card-edge);
   background:

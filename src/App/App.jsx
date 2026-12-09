@@ -12,6 +12,8 @@ import Moderation from '../pages/Moderation/Moderation.jsx';
 import FloatingMenu from '../components/FloatingMenu/FloatingMenu.jsx';
 import Login from '../components/Login/Login.jsx';
 import { TransitionContext } from '../components/TransitionContext';
+import WinterGarland from '../components/WinterGarland.jsx';
+import { useWinterTheme } from '../components/winterTheme.js';
 
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { useAuth } from '../components/AuthContext.jsx';
@@ -32,6 +34,7 @@ export default function App() {
   const { isAuthReady, isCheckingAuth, showInputCode, token } = useAuth();
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
   const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
+  const { enabled: winterEnabled } = useWinterTheme();
   const onboardingOfferedRef = useRef(false);
 
   const prevPathRef = useRef(location.pathname);
@@ -303,6 +306,7 @@ export default function App() {
                   exit={{ y: '100%' }}
                   transition={{ duration: prefersReduced ? 0 : 0.25, ease: 'easeInOut' }}
                 >
+                  {winterEnabled && <WinterGarland />}
                   {TABS.map(({ id, label, Icon }) => {
                     const isActive = activeTab === id;
                     return (
