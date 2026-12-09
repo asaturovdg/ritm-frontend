@@ -21,17 +21,11 @@
 }
 
 .featured-section__count {
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Carousel ── */
