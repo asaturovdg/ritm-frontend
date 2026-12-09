@@ -45,7 +45,7 @@ function EventPreview({ event, selected, onSelect }) {
       {event.city?.length > 0 && <span><MapPin aria-hidden="true" />{event.city.join(', ')}</span>}
       {event.participation_type?.length > 0 && <span><Users aria-hidden="true" />{event.participation_type.join(', ')}</span>}
     </div><div className="rp-event-tags">{event.track?.slice(0, 3).map(track => <span key={track}>{track}</span>)}</div>
-    {event.id != null && <button type="button" className="rp-preview-select" onClick={onSelect}
+    {event.id != null && <button type="button" className="rp-preview-select" onClick={onSelect} disabled={selected}
       aria-label={`Открыть после настройки: ${event.title}`} aria-pressed={selected}>
       <ArrowUpRight aria-hidden="true" />
     </button>}
@@ -154,10 +154,12 @@ function Onboarding() {
           {step === 0 ? <>
             <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
             <h1 ref={headingRef} tabIndex={-1}>А куда<br /><span className="rp-highlight">пойдём?</span></h1>
-            <p className="rp-intro">За новыми идеями<br />За полезными знакомствами</p>
+            <p className="rp-intro">
+              За новыми идеями? За полезными знакомствами?<br />
+              Подберу мероприятия по твоим интересам
+            </p>
             <EventPreview event={welcomeEvent} selected={openPreview && selectedEventId === welcomeEvent?.id}
-              onSelect={() => setSelectedEventId(previous => previous === welcomeEvent.id ? null : welcomeEvent.id)} />
-            <p className="rp-welcome-copy">Расскажи, что тебе интересно<br />Подберу мероприятия по твоим интересам</p>
+              onSelect={() => setSelectedEventId(welcomeEvent.id)} />
           </> : <>
             {step !== 2 && <span className="rp-kicker">{step === 1 ? 'Интересы' : 'Последний штрих'}</span>}
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
@@ -177,7 +179,7 @@ function Onboarding() {
     <footer id="rp-footer">
       {error && <p className="onboarding-error" role="alert">{error}</p>}
       {!valid && <p id="rp-validation" className="rp-small">{step === 1 ? 'Выбери хотя бы одно направление' : step === 2 ? 'Выбери город или «Онлайн»' : 'Выбери хотя бы один тип мероприятия и роль'}</p>}
-      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Подобрать мероприятия', 'Продолжить', 'Продолжить', openPreview ? 'Открыть событие' : 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
+      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Настроить фильтры', 'Продолжить', 'Продолжить', openPreview ? 'Открыть событие' : 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
       {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
     </footer>
   </div>;

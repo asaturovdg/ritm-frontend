@@ -23,7 +23,6 @@
   :is(.onboarding, .profile-filter-picker) .rp-welcome-events:before{content:'';position:absolute;inset:5px -2px -3px 2px;background:#aeeaca;transform:rotate(2deg);border-radius:12px}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-events .rp-event{position:relative;color:var(--p-text);margin:0;transform:rotate(-1deg);box-shadow:0 8px 20px #00000014}
   :is(.onboarding, .profile-filter-picker) .rp-welcome-demo{font-size:11px;color:#c7d7ff;margin:0 0 18px}
-  :is(.onboarding, .profile-filter-picker) .rp-welcome-copy{font-size:13px;color:#e0e8ff;margin:0}
   .onboarding.rp-welcome{background:light-dark(#1032a1,#142d65);border-color:transparent;color:#fff}
   .onboarding.rp-welcome .rp-brand{color:#fff}
   .onboarding.rp-welcome .rp-cta{background:#bff5e3;color:#153d42}

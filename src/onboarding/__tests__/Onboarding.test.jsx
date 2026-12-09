@@ -22,7 +22,7 @@ function renderOnboarding() {
 
 async function fillSteps(finalAction = 'Показать мероприятия') {
   // Направления выбраны все, «Онлайн» отмечен заранее: оба шага проходятся без кликов по выбору.
-  fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Настроить фильтры' }));
   await screen.findByRole('button', { name: /Бизнес и продукты/ });
   expect(screen.queryByText('Расширенные настройки тем')).not.toBeInTheDocument();
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
@@ -86,6 +86,10 @@ describe('beta onboarding', () => {
   it('opens the tapped welcome event after saving the filters', async () => {
     mockUserData.is_ui_tester = true; renderOnboarding();
     const preview = await screen.findByRole('button', { name: /Открыть после настройки: Настоящее мероприятие/ });
+    expect(screen.getByText(/За новыми идеями\? За полезными знакомствами\?/)).toHaveTextContent('Подберу мероприятия по твоим интересам');
+    expect(screen.queryByText(/Расскажи, что тебе интересно/)).not.toBeInTheDocument();
+    fireEvent.click(preview);
+    expect(preview).toBeDisabled();
     fireEvent.click(preview);
     expect(preview).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('Открою это событие после настройки фильтров')).toBeVisible();
@@ -130,7 +134,7 @@ describe('beta onboarding', () => {
 
   it('only accepts a catalog result and does not PATCH when cancelled', async () => {
     mockUserData.is_ui_tester = true; renderOnboarding();
-    fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Настроить фильтры' }));
     fireEvent.click(await screen.findByRole('button', { name: /Бизнес и продукты/ }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
@@ -146,7 +150,7 @@ describe('beta onboarding', () => {
   it('initializes a direct entry from the existing server preferences before creating its draft', async () => {
     mockUserData = { id: 42, city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
     mockUserData.is_ui_tester = true; renderOnboarding();
-    fireEvent.click(await screen.findByRole('button', { name: 'Подобрать мероприятия' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Настроить фильтры' }));
     await screen.findByRole('button', { name: /Технологии и разработка/ });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
@@ -166,7 +170,7 @@ describe('beta onboarding', () => {
     window.Telegram = { WebApp: { BackButton: { show: vi.fn(), hide, onClick: vi.fn(), offClick: vi.fn() } } };
     mockUserData.is_ui_tester = true;
     const view = renderOnboarding();
-    await screen.findByRole('button', { name: 'Подобрать мероприятия' });
+    await screen.findByRole('button', { name: 'Настроить фильтры' });
     view.unmount();
     expect(hide).not.toHaveBeenCalled();
     delete window.Telegram;
