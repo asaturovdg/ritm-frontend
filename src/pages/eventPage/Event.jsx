@@ -1,5 +1,5 @@
 import { useParams, useLocation, useNavigate, Link, useSearchParams } from "react-router-dom";
-import { CornerUpRight, Calendar, Clock, RussianRuble, MapPin, Users, Globe } from "lucide-react";
+import { CornerUpRight, Calendar, Clock, ExternalLink, RussianRuble, MapPin, Users, Globe } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import blueCalendar from "../../assets/icons/calendarBlue.svg";
 import yandex from "../../assets/icons/Yandex.svg"
@@ -365,6 +365,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 href={event.registration_url}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label="Регистрация на внешнем сайте"
                 onClick={(e) => {
                   e.preventDefault();
                   if (event.registration_url) {
@@ -374,6 +375,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 className="event-register--btn"
               >
                 Регистрация
+                <ExternalLink size={14} aria-hidden="true" />
               </a>
             )}
             {!isPreview && !fromProfileEvents && (
