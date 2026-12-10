@@ -183,7 +183,7 @@
     --cta-elevation: 0 4px 12px rgba(16, 50, 161, 0.25), 0 1px 3px rgba(0, 0, 0, 0.12);
 
     /* Цвета уровней. В тёмной теме переопределяются ниже */
-    --cta-elevated-bg: var(--cta-elevated-bg);
+    --cta-elevated-bg: var(--color-accent-gradient);
     --cta-filled-bg: var(--color-accent);
     --cta-filled-bg-hover: var(--color-accent-hover);
     --cta-tonal-bg: var(--color-accent-soft);
