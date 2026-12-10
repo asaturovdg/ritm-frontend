@@ -11,7 +11,15 @@ export const hasFeature = (allowlist, userId) =>
   allowlist === ALL_USERS || allowlist.has(Number(userId));
 
 export function isUITester(auth) {
+  return hasTesterFlag(auth, 'is_ui_tester');
+}
+
+export function isBlueProfileTester(auth) {
+  return hasTesterFlag(auth, 'is_blue_profile_tester');
+}
+
+function hasTesterFlag(auth, flag) {
   return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
     && auth.userId != null && String(auth.userData?.id) === String(auth.userId)
-    && auth.userData?.is_ui_tester === true);
+    && auth.userData?.[flag] === true);
 }

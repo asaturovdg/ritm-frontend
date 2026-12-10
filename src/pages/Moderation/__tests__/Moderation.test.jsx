@@ -66,29 +66,34 @@ beforeEach(() => {
 const renderModeration = () => render(<MemoryRouter><Moderation /></MemoryRouter>);
 
 describe('Moderation page', () => {
-  it('lets an admin grant and revoke UI tester access by user ID', async () => {
+  it.each([
+    ['Общий UI', 'ui-testers', 'is_ui_tester'],
+    ['Синий профиль', 'blue-profile-testers', 'is_blue_profile_tester'],
+  ])('lets an admin manage tester access for %s', async (category, path, flag) => {
     isAdmin = true;
+    const listUrl = `https://ritmevents.ru/api/v1/admin/${path}`;
     global.fetch.mockImplementation(async (url, init) => {
-      if (url.endsWith('/admin/ui-testers')) return { ok: true, json: async () => [] };
-      if (url.endsWith('/admin/ui-testers/147')) {
+      if (url === listUrl || url.endsWith('/admin/ui-testers')) return { ok: true, json: async () => [] };
+      if (url === `${listUrl}/147`) {
         return { ok: true, json: async () => ({ id: 147, username: 'tester', ...JSON.parse(init.body) }) };
       }
       return { ok: true, json: async () => ({ items: [], total: 0 }) };
     });
     renderModeration();
     await userEvent.click(screen.getByRole('button', { name: 'Тестировщики UI' }));
+    await userEvent.click(screen.getByRole('button', { name: category }));
     await userEvent.type(await screen.findByLabelText('Внутренний ID пользователя'), '147');
     await userEvent.click(screen.getByRole('button', { name: 'Добавить' }));
     expect(await screen.findByText('@tester')).toBeVisible();
     expect(fetch).toHaveBeenCalledWith(
-      'https://ritmevents.ru/api/v1/admin/ui-testers/147',
-      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_ui_tester: true }) }),
+      `${listUrl}/147`,
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ [flag]: true }) }),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Отозвать доступ у пользователя 147' }));
     expect(await screen.findByText('Тестировщиков пока нет')).toBeVisible();
     expect(fetch).toHaveBeenLastCalledWith(
-      'https://ritmevents.ru/api/v1/admin/ui-testers/147',
-      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ is_ui_tester: false }) }),
+      `${listUrl}/147`,
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ [flag]: false }) }),
     );
   });
 

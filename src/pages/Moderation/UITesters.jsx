@@ -1,9 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../components/AuthContext.jsx';
+import '../../components/SectionTabs.css';
 
-const API_URL = 'https://ritmevents.ru/api/v1/admin/ui-testers';
+const TESTER_LISTS = [
+  { label: 'Общий UI', title: 'Тестировщики UI', path: 'ui-testers', flag: 'is_ui_tester', description: 'Пользователи из списка получают доступ к тестовому интерфейсу и онбордингу' },
+  { label: 'Синий профиль', title: 'Тестировщики синего профиля', path: 'blue-profile-testers', flag: 'is_blue_profile_tester', description: 'Пользователи из списка получают доступ к синему оформлению профиля' },
+];
 
 export default function UITesters() {
+  const [active, setActive] = useState(TESTER_LISTS[0]);
+  return <>
+    <div className="section-tabs" role="group" aria-label="Категории тестирования">
+      {TESTER_LISTS.map(list => (
+        <button key={list.path} type="button" className={list === active ? 'active' : undefined}
+          aria-pressed={list === active} onClick={() => setActive(list)}>{list.label}</button>
+      ))}
+    </div>
+    <TesterList key={active.path} config={active} />
+  </>;
+}
+
+function TesterList({ config }) {
+  const apiUrl = `https://ritmevents.ru/api/v1/admin/${config.path}`;
   const { token, userId, refreshUserData } = useAuth();
   const [testers, setTesters] = useState(null);
   const [id, setId] = useState('');
@@ -15,7 +33,7 @@ export default function UITesters() {
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    fetch(API_URL, { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal })
+    fetch(apiUrl, { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Failed to load UI testers');
         return response.json();
@@ -23,17 +41,17 @@ export default function UITesters() {
       .then(items => { if (!controller.signal.aborted) setTesters(items); })
       .catch(() => { if (!controller.signal.aborted) setLoadError(true); });
     return () => controller.abort();
-  }, [token, loadAttempt]);
+  }, [apiUrl, token, loadAttempt]);
 
   async function saveTester(targetId, enabled) {
     if (saving || !token) return;
     setSaving(true);
     setSaveError('');
     try {
-      const response = await fetch(`${API_URL}/${targetId}`, {
+      const response = await fetch(`${apiUrl}/${targetId}`, {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_ui_tester: enabled }),
+        body: JSON.stringify({ [config.flag]: enabled }),
       });
       if (response.status === 404) {
         setSaveError('Пользователь с таким ID не найден');
@@ -43,7 +61,7 @@ export default function UITesters() {
       const tester = await response.json();
       setTesters(previous => {
         const remaining = previous.filter(item => item.id !== tester.id);
-        return tester.is_ui_tester ? [...remaining, tester].sort((a, b) => a.id - b.id) : remaining;
+        return tester[config.flag] ? [...remaining, tester].sort((a, b) => a.id - b.id) : remaining;
       });
       if (enabled) setId('');
       if (String(targetId) === String(userId)) refreshUserData();
@@ -65,8 +83,8 @@ export default function UITesters() {
   }
 
   return <section className="ui-testers" aria-labelledby="ui-testers-title">
-    <h2 id="ui-testers-title">Тестировщики UI</h2>
-    <p>Пользователи из списка получают доступ к тестовому интерфейсу и онбордингу</p>
+    <h2 id="ui-testers-title">{config.title}</h2>
+    <p>{config.description}</p>
     {loadError ? <>
       <p role="alert">Не удалось загрузить список тестировщиков</p>
       <button type="button" className="ui-testers__secondary" onClick={() => {

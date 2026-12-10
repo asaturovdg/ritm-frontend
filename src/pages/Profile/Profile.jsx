@@ -14,7 +14,8 @@ import ProgressiveList from "../../components/ProgressiveList.jsx";
 import WinterCardMark from "../../components/WinterCardMark.jsx";
 import { useWinterTheme } from "../../components/winterTheme.js";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
-import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from "../../data/featureFlags.js";
+import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature, isBlueProfileTester } from "../../data/featureFlags.js";
+import './BlueProfile.css';
 import { Calendar, Clock, RussianRuble, MapPin, Users, Settings, Snowflake } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
@@ -39,7 +40,10 @@ const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'))
 export function Profile() {
   const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
-  const { token, userData, isCheckingAuth, userId } = useAuth();
+  const auth = useAuth();
+  const { token, userData, isCheckingAuth, userId } = auth;
+  const blueProfile = isBlueProfileTester(auth);
+  const modernProfile = onboardingEnabled || blueProfile;
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
   const { filters, filtersReady, setFilters, saveFilters, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
@@ -190,7 +194,7 @@ const resetFilters = () => saveFilters({ cities: [], categories: [...CATEGORIES]
     return () => showEmptySectionsAsAll();
   }, [activeTab, filtersReady, showEmptySectionsAsAll]);
 
-  const flushFiltersOnExit = !onboardingEnabled || activeTab === 'myFilters';
+  const flushFiltersOnExit = !modernProfile || activeTab === 'myFilters';
   useEffect(() => {
     if (!flushFiltersOnExit) return;
     return () => flushPendingSave();
@@ -576,7 +580,7 @@ const copyInviteLink = () => {
   );
 
   return (
-    <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}`} {...bindSubtabSwipe()}>
+    <div className={`profile-container${modernProfile ? ' profile-container--beta' : ''}${blueProfile ? ' profile-container--blue' : ''}`} {...bindSubtabSwipe()}>
       <div className="profile-header">
         <h1 className="profile-header__title">
           Профиль
@@ -675,7 +679,7 @@ const copyInviteLink = () => {
         {/* фильтры */}
         {activeTab === 'myFilters' && (
           <div className="profile__filters-section">
-            {onboardingEnabled ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>
+            {modernProfile ? <Suspense fallback={<p role="status">Загрузка фильтров</p>}>
               <ProfileFilters filters={filters} onChange={setFilters} disabled={isSaving || filtersReady === false}>
                 {autoSaveFailed && <div className="profile-filter-error">
                   <p role="alert">Не удалось сохранить фильтры</p>
@@ -766,7 +770,7 @@ const copyInviteLink = () => {
               </div>
             </div>
             </>}
-            {!onboardingEnabled && <><button
+            {!modernProfile && <><button
               className={`apply-filters__btn ${isSaving ? 'saving' : ''}`}
               onClick={applyFilters}
               disabled={isSaving}
@@ -786,7 +790,7 @@ const copyInviteLink = () => {
         {/* календари */}
         {activeTab === 'myCalendars' && (
           <div className="profile__calendars-section">
-            {onboardingEnabled && <header className="profile-calendars-intro">
+            {modernProfile && <header className="profile-calendars-intro">
               <h2>Внешние календари</h2>
               <p>Подключи календарь, чтобы добавлять в него мероприятия из рИТма</p>
             </header>}
@@ -804,10 +808,10 @@ const copyInviteLink = () => {
                     return (
                       <div key={calendar.id} className="calendar-item">
                         <div className="calendar-info">
-                          {onboardingEnabled && <span className="calendar-provider-icon"><img src={calendar.icon} alt="" /></span>}
+                          {modernProfile && <span className="calendar-provider-icon"><img src={calendar.icon} alt="" /></span>}
                           <div>
                             <span className="calendar-name">{calendar.name}</span>
-                            {onboardingEnabled && isConnected && <p className="calendar-connected">Подключён</p>}
+                            {modernProfile && isConnected && <p className="calendar-connected">Подключён</p>}
                           </div>
                         </div>
                         {isConnected ? (
@@ -824,8 +828,8 @@ const copyInviteLink = () => {
                               disabled={calendarPendingProvider === calendar.id}
                             >
                               {calendarPendingProvider === calendar.id
-                                ? (onboardingEnabled ? 'Отключаю…' : 'Удаление...')
-                                : (onboardingEnabled ? 'Отключить' : 'Удалить')}
+                                ? (modernProfile ? 'Отключаю…' : 'Удаление...')
+                                : (modernProfile ? 'Отключить' : 'Удалить')}
                             </button>
                           </div>
                         ) : (

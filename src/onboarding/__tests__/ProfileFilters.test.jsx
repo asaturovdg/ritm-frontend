@@ -9,11 +9,13 @@ import { OnboardingProvider } from '../OnboardingContext.jsx';
 import { completionKey } from '../model.js';
 
 let uiTester;
+let blueProfileTester;
 
 vi.mock('../../components/AuthContext.jsx', () => {
   const userData = { id: 88, first_name: 'Тест', city: 'Казань', track: 'Бизнес', preferred_event_types: 'Лекция', preferred_participation_types: 'Спикер' };
   const testerData = { ...userData, is_ui_tester: true };
-  return { useAuth: () => ({ userId: 88, userData: uiTester ? testerData : userData, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false, refreshUserData: vi.fn() }) };
+  const blueTesterData = { ...userData, is_blue_profile_tester: true };
+  return { useAuth: () => ({ userId: 88, userData: blueProfileTester ? blueTesterData : uiTester ? testerData : userData, token: 'test-token', isAuthReady: true, isCheckingAuth: false, showInputCode: false, refreshUserData: vi.fn() }) };
 });
 vi.mock('../../components/useCalendar.jsx', () => ({ useCalendar: () => ({ connectCalendar: vi.fn(), waitForCalendarConnection: vi.fn() }) }));
 vi.mock('../../platform/usePlatform.js', () => ({ usePlatform: () => ({ openLink: vi.fn() }) }));
@@ -29,6 +31,7 @@ function renderProfile() {
 describe('shared beta profile filters', () => {
   beforeEach(() => {
     uiTester = true; localStorage.clear(); sessionStorage.clear();
+    blueProfileTester = false;
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
   });
   afterEach(() => { vi.restoreAllMocks(); });
@@ -176,6 +179,18 @@ describe('shared beta profile filters', () => {
     fireEvent.click(restored);
     expect(document.documentElement).toHaveAttribute('data-winter-theme');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  });
+
+  it('opens the blue profile with modern filters and independent onboarding access', async () => {
+    uiTester = false;
+    blueProfileTester = true;
+    const { container } = renderProfile();
+
+    expect(container.querySelector('.profile-container--blue')).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: 'Интересы' }));
+    expect(await screen.findByRole('group', { name: 'Направления интересов' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
   });
 
   it('retains the existing profile filter UI outside the beta', async () => {
