@@ -1,1 +1,1 @@
-export { useFilters as useUserFilters, parseFiltersFromUserData } from './FiltersContext.jsx';
+export { useFilters as useUserFilters } from './FiltersContext.jsx';

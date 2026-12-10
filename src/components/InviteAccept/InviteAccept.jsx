@@ -35,7 +35,7 @@ export default function InviteAccept() {
         } else {
           setError('Ошибка при загрузке приглашения');
         }
-      } catch (err) {
+      } catch {
         setError('Ошибка подключения к серверу');
       } finally {
         setLoading(false);
@@ -80,7 +80,7 @@ export default function InviteAccept() {
       } else {
         setError('Ошибка при принятии приглашения');
       }
-    } catch (err) {
+    } catch {
       setError('Не удалось подключиться к серверу');
     } finally {
       setAccepting(false);

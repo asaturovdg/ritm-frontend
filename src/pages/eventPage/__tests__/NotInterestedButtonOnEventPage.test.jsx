@@ -64,11 +64,10 @@ describe('Event page — not interested button', () => {
     expect(button).toBeInTheDocument();
   });
 
-  it('does not render the button for a non-allowlisted user_id', async () => {
+  it('renders the button for any user_id (the feature is rolled out to everyone)', async () => {
     mockUserId = '42';
     renderEvent();
 
-    await screen.findByText('HolyJS 2026');
-    expect(screen.queryByRole('button', { name: 'Скрыть событие' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Скрыть событие' })).toBeInTheDocument();
   });
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 vi.mock('@telegram-apps/telegram-ui', () => ({
@@ -50,7 +51,10 @@ import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../../data/filt
 // Records current router location so tests can assert on navigation
 let lastLocation;
 function LocationRecorder() {
-  lastLocation = useLocation();
+  const location = useLocation();
+  useEffect(() => {
+    lastLocation = location;
+  }, [location]);
   return null;
 }
 
