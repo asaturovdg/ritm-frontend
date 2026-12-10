@@ -56,11 +56,11 @@ describe('Event page — not interested button', () => {
     });
   });
 
-  it('renders "Скрыть" for an allowlisted user_id (88)', async () => {
+  it('renders the icon-only "Скрыть событие" button for an allowlisted user_id (88)', async () => {
     mockUserId = '88';
     renderEvent();
 
-    const button = await screen.findByText('Скрыть');
+    const button = await screen.findByRole('button', { name: 'Скрыть событие' });
     expect(button).toBeInTheDocument();
   });
 
@@ -69,6 +69,6 @@ describe('Event page — not interested button', () => {
     renderEvent();
 
     await screen.findByText('HolyJS 2026');
-    expect(screen.queryByText('Скрыть')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Скрыть событие' })).not.toBeInTheDocument();
   });
 });
