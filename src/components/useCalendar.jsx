@@ -73,7 +73,9 @@ export function useCalendar() {
           try {
             const { provider: p } = JSON.parse(e.newValue);
             if (p === provider) finish(true);
-          } catch {}
+          } catch {
+            // Malformed value from another tab: ignore it.
+          }
         } else if (e.key === 'calendar_error') {
           finish(false);
         }
@@ -87,7 +89,9 @@ export function useCalendar() {
         try {
           const connected = await checkCalendarConnected(provider);
           if (connected) { finish(true); return; }
-        } catch {}
+        } catch {
+          // Network error: retry on the next poll.
+        }
         if (!resolved) timeoutId = setTimeout(poll, 2000);
       };
 

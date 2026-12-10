@@ -25,11 +25,6 @@ import { ProfileUserBadge } from "./ProfileUserBadge.jsx";
 import { ProfileSettingsModal } from "./ProfileSettingsModal.jsx";
 import { utcHourToLocal, localHourToUtc } from "../../utils/digestTime.js";
 
-import dateIcon from "../../assets/icons/DateRange.svg";
-import timeIcon from "../../assets/icons/time.svg";
-import priceIcon from "../../assets/icons/currency.svg";
-import placeIcon from "../../assets/icons/Place.svg";
-import partType from "../../assets/icons/partType.svg"
 import googleCalendarIcon from "../../assets/icons/Google.svg";
 import yandexCalendarIcon from "../../assets/icons/Yandex.svg";
 import { recordEventView } from "../../utils/eventView.js";
@@ -56,19 +51,19 @@ export function Profile() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [inviteLink, setInviteLink] = useState(null);
   const [isCreatingInvite, setIsCreatingInvite] = useState(false);
-  const [showFilterSuccessModal, setShowFilterSuccessModal] = useState(false);
+  const [showFilterSuccessModal] = useState(false);
   const [showPeriodSuccessModal, setShowPeriodSuccessModal] = useState(false);
 const [showCopySuccessModal, setShowCopySuccessModal] = useState(false);
 const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
   // Остальные состояния
-  const [showModal, setShowModal] = useState(false);
+  const [, setShowModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [activeTab, setActiveTab] = useState('myFilters');
   const [subtabDirection, setSubtabDirection] = useState(1);
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date());
   const [myEventsSubTab, setMyEventsSubTab] = useState('going');
   const [calendarPendingProvider, setCalendarPendingProvider] = useState(null);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
   const [digestPeriod, setDigestPeriod] = useState('weekly');
   const [digestDay, setDigestDay] = useState(null);
   const [digestHour, setDigestHour] = useState(utcHourToLocal(6));
@@ -92,10 +87,10 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
   }, [filters.cities]);
 
   const [assistants, setAssistants] = useState([]);
-  const [submissions, setSubmissions] = useState([]);
+  const [, setSubmissions] = useState([]);
   const [calendars, setCalendars] = useState([]);
-  const [calendarEvents, setCalendarEvents] = useState([]);
-  const [upcomingEvents, setUpcomingEvents] = useState([]); 
+  const [, setCalendarEvents] = useState([]);
+  const [, setUpcomingEvents] = useState([]);
   
   const availableCalendars = [
     { id: 'google', name: 'Google Календарь', icon: googleCalendarIcon },
@@ -131,14 +126,6 @@ const [showDeleteSuccessModal, setShowDeleteSuccessModal] = useState(false);
   const calendarRootUrl = {
     google: 'https://calendar.google.com/',
     yandex: 'https://calendar.yandex.ru/'
-  };
-
-  const getCalendarOpenUrl = (provider, date) => {
-    if (provider === 'google') {
-      const [y, m, d] = date.split('-');
-      return `https://calendar.google.com/calendar/r/day/${y}/${m}/${d}`;
-    }
-    return `https://calendar.yandex.ru/?date=${date}`;
   };
 
   // функция для подключения календарей

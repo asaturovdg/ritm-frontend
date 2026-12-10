@@ -131,19 +131,19 @@
    padding: 4px 8px;
    border-radius: 7px;
    font-size: 14px;
-   color: #000000;
+   color: var(--color-on-tag);
 }
 
 .event__tag:nth-child(3n+1){
-    background-color: #ADFFC6;
+    background-color: var(--color-tag-1);
 }
 
 .event__tag:nth-child(3n+2){
-    background-color: #bafffb;
+    background-color: var(--color-tag-2);
 }
 
 .event__tag:nth-child(3n+3){
-    background-color: #84a0f5;
+    background-color: var(--color-tag-3);
 }
 
 
@@ -157,90 +157,244 @@
     cursor: pointer;
     padding: 2px 0;
     font-size: 16px;
-
-}
-
-.event__cta{
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.event__cta > .event-register--btn,
-.event__cta > .bookmark-wrapper,
-.event__cta > .calendar-wrapper,
-.event__cta > .not-interested-btn,
-.event__cta > .collections-btn {
-    flex: 1 1 calc(50% - 6px);
-    max-width: calc(50% - 6px);
-    box-sizing: border-box;
-}
-
-.event__cta .save-calendar-btn,
-.event__cta .not-interested-btn,
-.event__cta .collections-btn {
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
-    border: 1.5px solid transparent;
-}
-
-.event__cta .save-calendar-btn:hover:not(:disabled),
-.event__cta .not-interested-btn:hover:not(:disabled),
-.event__cta .collections-btn:hover {
-    background-color: var(--color-accent-hover);
-    color: var(--color-on-accent);
-}
-
-.event__cta .save-calendar-btn--saved,
-.event__cta .not-interested-btn--marked {
-    background-color: #3355c9;
-    border-color: transparent;
-    color: #ffffff;
 }
 
 .tab-btn.active{
-    border-bottom: 3px #56FF71 solid;
+    border-bottom: 3px var(--color-success) solid;
     font-weight: 500;
 }
 
-.event-addToCalendar--btn{
-    border:1.5px var(--color-accent) solid;
-    color: var(--color-accent);
-    font-weight: 600;
-    font-size: 12px;
-    border-radius:7px;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap:8px;
-    position: relative;
-    width: 100%;
-    box-sizing: border-box;
+/*
+ * ─── CTA: кнопки действий в карточке мероприятия ───────────────────────────
+ *
+ * Иерархия:
+ *   1. Регистрация      — elevated (градиент + тень), отдельной строкой на всю ширину
+ *   2. + В календарь    — filled (заливка accent); без регистрации становится elevated
+ *   3. В подборку       — tonal, только иконка
+ *   4. Скрыть           — outlined, только иконка
+ *
+ * Все стили этих кнопок на странице события живут здесь. .save-calendar-btn,
+ * .collections-btn и .not-interested-btn — общие компоненты (их базовые стили
+ * в своих CSS), поэтому здесь они всегда под .event__cta и не задевают дайджест.
+ */
+.event__cta {
+    --cta-radius: 12px;
+    --cta-height: 44px;
+    --cta-elevation: 0 4px 12px rgba(16, 50, 161, 0.25), 0 1px 3px rgba(0, 0, 0, 0.12);
 
+    /* Цвета уровней. В тёмной теме переопределяются ниже */
+    --cta-elevated-bg: var(--color-accent-gradient);
+    --cta-filled-bg: var(--color-accent);
+    --cta-filled-bg-hover: var(--color-accent-hover);
+    --cta-tonal-bg: var(--color-accent-soft);
+    --cta-tonal-fg: var(--color-accent);
+
+    position: relative;
+    display: flex;
+    /* flex-start, а не stretch: обёртка календаря растёт вниз, когда открывается
+       «Добавить также во внешний?», и иконки рядом не должны тянуться за ней */
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-.event-register--btn{
-    padding: 6px 12px;
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
-    font-weight: 600;
-    font-size: 12px;
-    border-radius:7px;
-    border: 1.5px solid transparent;
-    cursor: pointer;
+/*
+ * Тёмная тема. Общий accent (#5288ff) слишком светлый под белый текст (контраст 3.3:1),
+ * а синяя тень на тёмном фоне выглядит мутным свечением. Берём цвета глубже,
+ * тень — нейтральную, tonal — светлее, чтобы кнопка не сливалась со страницей.
+ *   белый на #2d55c4 — 6.6:1, на #3b6fe6 — 4.6:1; иконка #a9c1ff на #263f69 — 5.9:1
+ */
+[data-theme="dark"] .event__cta {
+    --cta-elevation: 0 4px 14px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
+    --cta-elevated-bg: linear-gradient(135deg, #2d55c4, #3b6fe6);
+    --cta-filled-bg: #3b6fe6;
+    --cta-filled-bg-hover: #2d55c4;
+    --cta-tonal-bg: #263f69;
+    --cta-tonal-fg: #a9c1ff;
+}
+
+/* Раскладка: регистрация — первая строка, ниже календарь растягивается, иконки фиксированные */
+.event__cta > .event-register--btn {
+    flex: 1 1 100%;
+}
+
+.event__cta > .bookmark-wrapper,
+.event__cta > .calendar-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.event__cta > .collections-btn,
+.event__cta > .not-interested-btn {
+    flex: 0 0 var(--cta-height);
+    width: var(--cta-height);
+    height: var(--cta-height);
+    padding: 0;
+}
+
+/* Общая основа всех CTA-кнопок */
+.event-register--btn,
+.event-addToCalendar--btn,
+.event__cta .save-calendar-btn,
+.event__cta .collections-btn,
+.event__cta .not-interested-btn {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    width: 100%;
-    box-sizing: border-box;
+    border: 1.5px solid transparent;
+    border-radius: var(--cta-radius);
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, filter 0.15s;
 }
 
-.event-register--btn svg {
+/* Глобально у button стоит outline: none — возвращаем видимый фокус для клавиатуры */
+.event__cta :is(a, button):focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Текстовые кнопки */
+.event-register--btn,
+.event-addToCalendar--btn,
+.event__cta .save-calendar-btn {
+    width: 100%;
+    min-height: var(--cta-height);
+    padding: 10px 16px;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.event-register--btn svg,
+.event-addToCalendar--btn svg {
     flex-shrink: 0;
+}
+
+/* 2. Filled: календарь рядом с регистрацией.
+   Идёт раньше elevated: без регистрации elevated должен его перебить */
+.event-addToCalendar--btn,
+.event__cta .save-calendar-btn {
+    background: var(--cta-filled-bg);
+    color: var(--color-on-accent);
+}
+
+.event-addToCalendar--btn:hover:not(:disabled),
+.event__cta .save-calendar-btn:hover:not(:disabled) {
+    background: var(--cta-filled-bg-hover);
+    color: var(--color-on-accent);
+}
+
+/* Календарь уже сохранён — действие выполнено, понижаем до tonal */
+.event__cta .save-calendar-btn--saved,
+.event__cta .save-calendar-btn--saved:hover:not(:disabled) {
+    background: var(--cta-tonal-bg);
+    color: var(--cta-tonal-fg);
+}
+
+/* 1. Elevated: регистрация, а без неё — календарь.
+   Селекторы с .event__cta--no-register специфичнее filled, поэтому побеждают его
+   и в обычном состоянии, и при наведении */
+.event-register--btn,
+.event__cta--no-register .event-addToCalendar--btn,
+.event__cta--no-register .save-calendar-btn:not(.save-calendar-btn--saved) {
+    background: var(--cta-elevated-bg);
+    color: var(--color-on-accent);
+    box-shadow: var(--cta-elevation);
+}
+
+.event-register--btn:hover,
+.event__cta--no-register .event-addToCalendar--btn:hover:not(:disabled),
+.event__cta--no-register .save-calendar-btn:not(.save-calendar-btn--saved):hover:not(:disabled) {
+    background: var(--cta-elevated-bg);
+    color: var(--color-on-accent);
+    filter: brightness(1.08);
+}
+
+/* 3. Tonal: в подборку. Ховер спокойный — только рамка, чтобы не спорить с календарём */
+.event__cta .collections-btn {
+    background: var(--cta-tonal-bg);
+    color: var(--cta-tonal-fg);
+}
+
+.event__cta .collections-btn:hover {
+    background: var(--cta-tonal-bg);
+    color: var(--cta-tonal-fg);
+    border-color: var(--cta-tonal-fg);
+}
+
+.event__cta .collections-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 4. Outlined: скрыть */
+.event__cta .not-interested-btn {
+    background: transparent;
+    color: var(--color-text-muted);
+    border-color: var(--color-border);
+}
+
+.event__cta .not-interested-btn:hover:not(:disabled) {
+    background: var(--color-bg-muted);
+    color: var(--color-text-secondary);
+    border-color: var(--color-text-muted);
+}
+
+.event__cta .not-interested-btn--marked {
+    background: var(--color-bg-muted);
+    border-color: var(--color-text-muted);
+    color: var(--color-text-secondary);
+}
+
+/* Запасная кнопка календаря (без нового календаря) и её выпадашка Google/Яндекс */
+.calendar-wrapper {
+    position: relative;
+}
+
+.calendar--btn{
+    display: flex;
+    align-items: center;
+    gap:8px;
+}
+
+.calendar--btn img{
+    width: 24px;
+}
+
+.calendar-dropdown{
+    position: absolute;
+    top: calc(var(--cta-height) + 8px);
+    left: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 240px;
+    padding: 10px;
+    margin-bottom: 20px;
+    background: var(--color-bg-elevated);
+    border-radius: 18px;
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.08),
+        0 2px 8px rgba(0,0,0,0.04);
+    animation: dropdownShow .22s ease;
+}
+
+.calendar-dropdown button{
+    margin-block: 3px;
+}
+
+@keyframes dropdownShow {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .calendar-dropdown { animation: none; }
 }
 
 
@@ -249,10 +403,6 @@
     align-items: flex-start; 
     gap: 8px;
     
-}
-
-.location-text {
-    display: inline;  
 }
 
 .event__city, 
@@ -320,41 +470,6 @@ a.organizer-chip:active {
     background-color: var(--color-accent-soft);
 }
 
-.calendar--btn img{
-    width: 24px;
-}
-
-.calendar--btn{
-    display: flex;
-    align-items: center;
-    gap:8px;
-}
-
-
-.calendar-dropdown{
-    position: absolute;
-    right:-3px;
-    background: var(--color-bg-elevated);
-    border-radius: 18px;
-    padding: 10px;
-    top:58px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 240px;
-    box-shadow:
-        0 10px 30px rgba(0,0,0,0.08),
-        0 2px 8px rgba(0,0,0,0.04);
-
-    z-index: 100;
-    animation: dropdownShow .22s ease;
-    margin-bottom: 20px;
-}
-
-.calendar-dropdown button{
-    margin-block: 3px;
-}
-
 /* Баннер статуса для предпросмотра заявок */
 .event-status-banner {
   padding: 12px 16px;
@@ -399,6 +514,10 @@ a.organizer-chip:active {
 }
 
 .event-back-btn {
+  /* это <button>: глобальный сброс убирает только фон, рамку и отступы браузера убираем здесь */
+  border: none;
+  padding: 0;
+  font-family: inherit;
   display: inline-flex;
   align-items: center;
   min-height: 44px;

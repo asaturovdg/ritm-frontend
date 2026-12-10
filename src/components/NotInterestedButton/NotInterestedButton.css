@@ -28,6 +28,77 @@
   color: var(--color-text-muted);
 }
 
+.not-interested-btn--compact {
+  padding: 6px 10px;
+  line-height: 0;
+}
+
+/* Подтверждение скрытия. Позиционируется от ближайшего родителя с position: relative */
+.not-interested-confirm {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  width: min(280px, 100%);
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--color-bg-elevated);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  animation: notInterestedConfirmShow 0.18s ease;
+}
+
+.not-interested-confirm__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.not-interested-confirm__text {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
+
+.not-interested-confirm__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.not-interested-confirm__cancel,
+.not-interested-confirm__ok {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.not-interested-confirm__cancel {
+  background: transparent;
+  border: 1.5px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.not-interested-confirm__ok {
+  background: var(--color-accent);
+  border: 1.5px solid transparent;
+  color: var(--color-on-accent);
+}
+
+@keyframes notInterestedConfirmShow {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-interested-confirm { animation: none; }
+}
+
 .not-interested-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;

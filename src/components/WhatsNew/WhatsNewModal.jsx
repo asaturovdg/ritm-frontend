@@ -2,16 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useWhatsNew } from './WhatsNewContext.jsx';
 import './WhatsNewModal.css';
 import { useOnboardingBeta } from '../../onboarding/context.js';
-
-const MONTHS = [
-  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
-];
-
-export function formatReleaseDate(version) {
-  const [, month, day] = version.split('-').map(Number);
-  return `${day} ${MONTHS[month - 1]}`;
-}
+import { formatReleaseDate } from './formatReleaseDate.js';
 
 export default function WhatsNewModal() {
   const { visible, dismiss, releases } = useWhatsNew();

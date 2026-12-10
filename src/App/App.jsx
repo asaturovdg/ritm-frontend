@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
@@ -37,31 +37,34 @@ export default function App() {
   const { enabled: winterEnabled } = useWinterTheme();
   const onboardingOfferedRef = useRef(false);
 
-  const prevPathRef = useRef(location.pathname);
-  const transitionConfigRef = useRef({ direction: 0, type: 'tab' });
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  const [transitionConfig, setTransitionConfig] = useState({ direction: 0, type: 'tab' });
   const lastStartParamRef = useRef(null);
   const initialLocationRef = useRef(location);
   const initialNavigationDoneRef = useRef(false);
   const tokenRef = useRef(token);
-  tokenRef.current = token;
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
 
   const curr = location.pathname;
-  const prev = prevPathRef.current;
-  if (prev !== curr) {
+  // Adjusting state during render when the path changes (React's
+  // "storing information from previous renders" pattern).
+  if (prevPath !== curr) {
+    const prev = prevPath;
     const isTab = (p) => TAB_PATHS.includes(p);
     const isEvent = (p) => p.startsWith('/events/');
     if (isTab(prev) && isTab(curr)) {
       const pi = TAB_PATHS.indexOf(prev);
       const ci = TAB_PATHS.indexOf(curr);
-      transitionConfigRef.current = { direction: ci > pi ? 1 : -1, type: 'tab', key: location.key };
+      setTransitionConfig({ direction: ci > pi ? 1 : -1, type: 'tab', key: location.key });
     } else if (isTab(prev) && isEvent(curr)) {
-      transitionConfigRef.current = { direction: 0, type: 'event-enter' };
+      setTransitionConfig({ direction: 0, type: 'event-enter' });
     } else if (isEvent(prev) && isTab(curr)) {
-      transitionConfigRef.current = { direction: 0, type: 'event-exit' };
+      setTransitionConfig({ direction: 0, type: 'event-exit' });
     }
-    prevPathRef.current = curr;
+    setPrevPath(curr);
   }
-  const transitionConfig = transitionConfigRef.current;
 
   useEffect(() => {
     if (!onboardingEnabled || onboardingCompleted || onboardingOfferedRef.current) return;

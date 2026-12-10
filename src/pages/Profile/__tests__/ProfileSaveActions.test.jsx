@@ -1,16 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 
 // Stable references — prevent useEffect dependency churn that causes OOM
-const userData = { id: '1', digest_period: 'daily', digest_day_of_week: null };
 const saveFiltersFn = vi.fn().mockResolvedValue(undefined);
 const setFiltersFn = vi.fn();
 const flushPendingSaveFn = vi.fn();
 const openLinkFn = vi.fn();
 const connectCalendarFn = vi.fn();
 const waitForCalendarConnectionFn = vi.fn();
-const refreshUserDataFn = vi.fn();
 const filledFilters = { cities: ['Москва'], categories: ['IT'], eventTypes: ['Конф'], participationTypes: ['Онлайн'] };
 
 vi.mock('../../../components/AuthContext.jsx', () => {
@@ -57,7 +56,10 @@ import { Profile } from '../Profile.jsx';
 
 let lastLocation;
 function LocationRecorder() {
-  lastLocation = useLocation();
+  const location = useLocation();
+  useEffect(() => {
+    lastLocation = location;
+  }, [location]);
   return null;
 }
 
