@@ -33,7 +33,7 @@ export default function App() {
   const prefersReduced = useReducedMotion();
   const { isAuthReady, isCheckingAuth, showInputCode, token, userId } = useAuth();
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
-  const { enabled: onboardingEnabled, seen: onboardingSeen } = useOnboardingBeta();
+  const { enabled: onboardingEnabled, shouldOffer: shouldOfferOnboardingToAccount } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
   const onboardingOfferedFor = useRef(null);
 
@@ -67,7 +67,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!onboardingEnabled || onboardingSeen || onboardingOfferedFor.current === userId) return;
+    if (!shouldOfferOnboardingToAccount || onboardingOfferedFor.current === userId) return;
     let cancelled = false;
     waitForPlatformSdk().then(() => {
       const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
@@ -78,7 +78,7 @@ export default function App() {
       navigate('/onboarding', { replace: true, state: { from: location.pathname } });
     });
     return () => { cancelled = true; };
-  }, [onboardingEnabled, onboardingSeen, userId, location.pathname, navigate]);
+  }, [shouldOfferOnboardingToAccount, userId, location.pathname, navigate]);
 
   // Telegram/Max deep-links (invite + event + calendar).
   // Re-checked on every foreground (not just mount): iOS often keeps the mini app's

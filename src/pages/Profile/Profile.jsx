@@ -588,7 +588,7 @@ const copyInviteLink = () => {
           onClose={() => setShowSettingsModal(false)}
           onRestartOnboarding={isUITester(auth) ? () => {
             setShowSettingsModal(false);
-            navigate('/onboarding', { state: { from: '/profile' } });
+            navigate('/onboarding', { state: { from: '/profile', replayOnboarding: true } });
           } : undefined}
           digestPeriod={digestPeriod}
           digestDay={digestDay}
