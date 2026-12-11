@@ -148,13 +148,12 @@ describe('shared beta profile filters', () => {
     expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('restarts the onboarding from profile settings', () => {
+  it.each([true, false])('omits onboarding from settings for UI tester status %s', (tester) => {
+    uiTester = tester;
     localStorage.setItem(completionKey(88), 'done');
     renderProfile();
-    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Пройти онбординг заново' }));
-    expect(screen.getByRole('heading', { name: 'Онбординг' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
   });
 
   it('enables winter by default and respects a saved opt-out in the dark theme', () => {
@@ -178,16 +177,13 @@ describe('shared beta profile filters', () => {
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
-  it('retains the existing profile filter UI outside the beta', async () => {
+  it('shows modern filters and winter settings to regular accounts', async () => {
     uiTester = false;
-    localStorage.setItem('ritm_winter_theme:88', 'on');
     renderProfile();
-    expect(await screen.findByText('Категории')).toBeVisible();
-    await waitFor(() => expect(screen.queryByRole('group', { name: 'Направления интересов' })).not.toBeInTheDocument());
-    expect(screen.queryByRole('searchbox', { name: 'Поиск города' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'Направления интересов' })).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: 'Поиск города' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
-    expect(screen.queryByRole('switch', { name: 'Зимняя тема' })).not.toBeInTheDocument();
-    expect(document.documentElement).not.toHaveAttribute('data-winter-theme');
-    expect(screen.queryByRole('button', { name: /Пройти онбординг/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Зимняя тема' })).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement).toHaveAttribute('data-winter-theme');
   });
 });

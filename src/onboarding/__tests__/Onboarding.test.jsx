@@ -34,7 +34,7 @@ async function fillSteps(finalAction = 'Показать мероприятия'
   await waitFor(() => expect(screen.getByRole('button', { name: finalAction })).toBeEnabled());
 }
 
-describe('beta onboarding', () => {
+describe('onboarding', () => {
   beforeEach(() => {
     localStorage.clear(); sessionStorage.clear();
     mockUserData = { id: 42, city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
@@ -61,14 +61,8 @@ describe('beta onboarding', () => {
     expect(query.get('limit')).toBe('1');
   });
 
-  it('does not expose the beta by navigating directly to its URL', async () => {
+  it('loads a real preview and saves filters for an account outside the tester list', async () => {
     renderOnboarding();
-    expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeInTheDocument();
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  it('loads a real preview and only saves the expanded filters on completion', async () => {
-    mockUserData.is_ui_tester = true; renderOnboarding();
     expect(await screen.findByText('Настоящее мероприятие с сервера')).toBeInTheDocument();
     await fillSteps();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);

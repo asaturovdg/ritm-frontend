@@ -26,8 +26,21 @@ describe('onboarding account isolation', () => {
     expect(result.current.filtersReady).toBe(true);
     expect(result.current.filters.categories).toEqual(['Дизайн']);
     expect(result.current.filters.cities).toEqual(['Сочи']);
+    expect(result.current.beta.completed).toBe(true);
+    expect(result.current.beta.enabled).toBe(true);
+    auth = login({ id: 44, city: 'string' }); rerender();
     expect(result.current.beta.completed).toBe(false);
-    expect(result.current.beta.enabled).toBe(false);
+    expect(result.current.beta.enabled).toBe(true);
+  });
+
+  it('skips the automatic offer for a saved online filter or a local completion', () => {
+    auth = login({ id: 43, city: 'Онлайн' });
+    const { result, rerender } = renderHook(() => useOnboardingBeta(), { wrapper });
+    expect(result.current.completed).toBe(true);
+    auth = login({ id: 44, city: '' });
+    localStorage.setItem('ritm_onboarding_v1:44', 'done');
+    rerender();
+    expect(result.current.completed).toBe(true);
   });
 
   it('does not publish an in-flight previous account save into the new account', async () => {

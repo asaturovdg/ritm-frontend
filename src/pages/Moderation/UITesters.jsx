@@ -66,7 +66,7 @@ export default function UITesters() {
 
   return <section className="ui-testers" aria-labelledby="ui-testers-title">
     <h2 id="ui-testers-title">Тестировщики UI</h2>
-    <p>Пользователи из списка получают доступ к тестовому интерфейсу и онбордингу</p>
+    <p>Список пользователей для тестирования изменений интерфейса</p>
     {loadError ? <>
       <p role="alert">Не удалось загрузить список тестировщиков</p>
       <button type="button" className="ui-testers__secondary" onClick={() => {
