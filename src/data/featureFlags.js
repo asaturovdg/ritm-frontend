@@ -10,6 +10,11 @@ export const NOT_INTERESTED_ALLOWLIST = ALL_USERS;
 export const hasFeature = (allowlist, userId) =>
   allowlist === ALL_USERS || allowlist.has(Number(userId));
 
+export function hasAuthenticatedProfile(auth) {
+  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
+    && auth.userId != null && auth.userData?.id != null && String(auth.userData.id) === String(auth.userId));
+}
+
 export function isUITester(auth) {
   return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
     && auth.userId != null && String(auth.userData?.id) === String(auth.userId)

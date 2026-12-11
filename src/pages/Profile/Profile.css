@@ -1428,22 +1428,6 @@
   border-bottom: none;
 }
 
-.profile-settings-onboarding {
-  align-self: flex-start;
-  min-height: 44px;
-  margin-block: 8px;
-  color: var(--color-accent);
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.profile-settings-onboarding:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
 .ux-feedback-modal__textarea {
   width: 100%;
   box-sizing: border-box;

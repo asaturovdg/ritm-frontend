@@ -32,7 +32,7 @@ import { recordEventView } from "../../utils/eventView.js";
 const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'));
 
 export function Profile() {
-  const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
+  const { enabled: onboardingEnabled } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
   const { token, userData, isCheckingAuth, userId } = useAuth();
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
@@ -585,11 +585,6 @@ const copyInviteLink = () => {
       {showSettingsModal && (
         <ProfileSettingsModal
           onClose={() => setShowSettingsModal(false)}
-          onStartOnboarding={onboardingEnabled ? () => {
-            setShowSettingsModal(false);
-            navigate('/onboarding', { state: { from: '/profile' } });
-          } : undefined}
-          onboardingCompleted={onboardingCompleted}
           digestPeriod={digestPeriod}
           digestDay={digestDay}
           digestHour={digestHour}
