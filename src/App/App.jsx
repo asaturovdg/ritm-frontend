@@ -18,6 +18,7 @@ import { useWinterTheme } from '../components/winterTheme.js';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useAppTabs } from '../hooks/useAppTabs';
+import { isBlueProfileTester } from '../data/featureFlags.js';
 import { waitForPlatformSdk } from '../platform/waitForSdk.js';
 import { claimStoredReferral, parseEventStartParam, parseRefStartParam, storeReferralCode } from '../utils/referral.js';
 import './App.css';
@@ -31,7 +32,8 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefersReduced = useReducedMotion();
-  const { isAuthReady, isCheckingAuth, showInputCode, token, userId } = useAuth();
+  const auth = useAuth();
+  const { isAuthReady, isCheckingAuth, showInputCode, token, userId } = auth;
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
   const { enabled: onboardingEnabled, shouldOffer: shouldOfferOnboardingToAccount } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
@@ -226,7 +228,8 @@ export default function App() {
   const activeTab = getActiveTab();
   const isEventPage = location.pathname.startsWith('/events/');
   const isOnboardingPage = location.pathname === '/onboarding';
-  const useFullWidth = onboardingEnabled && (isOnboardingPage || location.pathname === '/profile');
+  const blueProfile = curr === '/profile' && isBlueProfileTester(auth);
+  const useFullWidth = blueProfile || (onboardingEnabled && (isOnboardingPage || curr === '/profile'));
   const isTabRoute = TAB_PATHS.includes(curr);
   const showFloatingMenu = isAuthReady && isTabRoute;
   const tabSlideDirection = isTabRoute && transitionConfig.type === 'tab' && transitionConfig.key === location.key
@@ -264,7 +267,7 @@ export default function App() {
 
   return (
     <TransitionContext.Provider value={transitionConfig}>
-          <div className={`app-container${useFullWidth ? ' app-container--full-width' : ''}`}>
+          <div className={`app-container${useFullWidth ? ' app-container--full-width' : ''}${blueProfile ? ' app-container--blue-profile' : ''}`}>
 
             <div className="app-content" {...bindSwipe()}>
               <AnimatePresence initial={false} custom={transitionConfig}>

@@ -14,7 +14,8 @@ import ProgressiveList from "../../components/ProgressiveList.jsx";
 import WinterCardMark from "../../components/WinterCardMark.jsx";
 import { useWinterTheme } from "../../components/winterTheme.js";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
-import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature, isUITester } from "../../data/featureFlags.js";
+import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature, isBlueProfileTester, isUITester } from "../../data/featureFlags.js";
+import './BlueProfile.css';
 import { Calendar, Clock, RussianRuble, MapPin, Users, Settings, Snowflake } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
@@ -36,6 +37,7 @@ export function Profile() {
   const { enabled: winterEnabled } = useWinterTheme();
   const auth = useAuth();
   const { token, userData, isCheckingAuth, userId } = auth;
+  const blueProfile = isBlueProfileTester(auth);
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
   const { filters, filtersReady, setFilters, saveFilters, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
@@ -564,7 +566,7 @@ const copyInviteLink = () => {
   );
 
   return (
-    <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}`} {...bindSubtabSwipe()}>
+    <div className={`profile-container${onboardingEnabled ? ' profile-container--beta' : ''}${blueProfile ? ' profile-container--blue' : ''}`} {...bindSubtabSwipe()}>
       <div className="profile-header">
         <h1 className="profile-header__title">
           Профиль

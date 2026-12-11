@@ -16,7 +16,13 @@ export function hasAuthenticatedProfile(auth) {
 }
 
 export function isUITester(auth) {
-  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
-    && auth.userId != null && String(auth.userData?.id) === String(auth.userId)
-    && auth.userData?.is_ui_tester === true);
+  return hasTesterFlag(auth, 'is_ui_tester');
+}
+
+export function isBlueProfileTester(auth) {
+  return hasTesterFlag(auth, 'is_blue_profile_tester');
+}
+
+function hasTesterFlag(auth, flag) {
+  return hasAuthenticatedProfile(auth) && auth.userData[flag] === true;
 }
