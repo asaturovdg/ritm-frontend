@@ -7,6 +7,7 @@ import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
 import WinterCardMark from '../components/WinterCardMark.jsx';
 import { useWinterTheme } from '../components/winterTheme.js';
+import { isUITester } from '../data/featureFlags.js';
 import { useOnboardingBeta } from './context.js';
 import { createDraft, hasCompleteFilters } from './model.js';
 import CityPicker from './CityPicker.jsx';
@@ -64,16 +65,38 @@ function EventPreview({ event, selected, onSelect }) {
 
 export default function OnboardingRoute() {
   const auth = useAuth();
-  const { enabled } = useOnboardingBeta();
+  const location = useLocation();
+  const { enabled, legacySeen } = useOnboardingBeta();
   const { filtersReady } = useUserFilters();
   if (!auth.isAuthReady || auth.isCheckingAuth || !filtersReady) return <div className="onboarding-wait" role="status">Загрузка</div>;
   if (!enabled) return <Navigate to="/profile" replace />;
-  return <Onboarding key={auth.userId} />;
+  const replay = location.state?.replayOnboarding === true && isUITester(auth);
+  const returnTo = ['/', '/featured', '/profile'].includes(location.state?.from) ? location.state.from : '/featured';
+  if (replay && (auth.userData.onboarding_seen !== false || legacySeen)) return <Onboarding key={auth.userId} returnTo={returnTo} />;
+  if (!replay && (auth.userData.onboarding_seen !== false || legacySeen)) return <Navigate to={returnTo} replace />;
+  return <OnboardingAdmission key={auth.userId} replay={replay} returnTo={returnTo} />;
 }
 
-function Onboarding() {
+function OnboardingAdmission({ replay, returnTo }) {
+  const { recordView } = useOnboardingBeta();
+  const [canEnter, setCanEnter] = useState(null);
+
+  useEffect(() => {
+    if (canEnter !== null) return;
+    let active = true;
+    recordView()
+      .then(firstView => { if (active) setCanEnter(replay || firstView); })
+      .catch(() => { if (active) setCanEnter(replay); });
+    return () => { active = false; };
+  }, [canEnter, recordView, replay]);
+
+  if (canEnter === null) return <div className="onboarding-wait" role="status">Загрузка</div>;
+  if (!canEnter) return <Navigate to={returnTo} replace />;
+  return <Onboarding returnTo={returnTo} />;
+}
+
+function Onboarding({ returnTo }) {
   const navigate = useNavigate();
-  const location = useLocation();
   const { token } = useAuth();
   const { filters, saveFiltersConfirmed } = useUserFilters();
   const { markComplete } = useOnboardingBeta();
@@ -92,7 +115,6 @@ function Onboarding() {
   const bodyRef = useRef(null);
   const headingRef = useRef(null);
   const mountedRef = useRef(true);
-  const returnTo = ['/', '/featured', '/profile'].includes(location.state?.from) ? location.state.from : '/featured';
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const close = useCallback(() => { if (!savingRef.current) navigate(returnTo, { replace: true }); }, [navigate, returnTo]);

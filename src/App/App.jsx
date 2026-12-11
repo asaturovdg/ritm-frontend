@@ -31,11 +31,11 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefersReduced = useReducedMotion();
-  const { isAuthReady, isCheckingAuth, showInputCode, token } = useAuth();
+  const { isAuthReady, isCheckingAuth, showInputCode, token, userId } = useAuth();
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
-  const { enabled: onboardingEnabled, completed: onboardingCompleted } = useOnboardingBeta();
+  const { enabled: onboardingEnabled, shouldOffer: shouldOfferOnboardingToAccount } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
-  const onboardingOfferedRef = useRef(false);
+  const onboardingOfferedFor = useRef(null);
 
   const [prevPath, setPrevPath] = useState(location.pathname);
   const [transitionConfig, setTransitionConfig] = useState({ direction: 0, type: 'tab' });
@@ -67,18 +67,18 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!onboardingEnabled || onboardingCompleted || onboardingOfferedRef.current) return;
+    if (!shouldOfferOnboardingToAccount || onboardingOfferedFor.current === userId) return;
     let cancelled = false;
     waitForPlatformSdk().then(() => {
       const startParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param
         || window.WebApp?.initDataUnsafe?.start_param
         || new URLSearchParams(window.location.search).get('WebAppStartParam');
       if (cancelled || !shouldOfferOnboarding(initialLocationRef.current, location.pathname, startParam)) return;
-      onboardingOfferedRef.current = true;
+      onboardingOfferedFor.current = userId;
       navigate('/onboarding', { replace: true, state: { from: location.pathname } });
     });
     return () => { cancelled = true; };
-  }, [onboardingEnabled, onboardingCompleted, location.pathname, navigate]);
+  }, [shouldOfferOnboardingToAccount, userId, location.pathname, navigate]);
 
   // Telegram/Max deep-links (invite + event + calendar).
   // Re-checked on every foreground (not just mount): iOS often keeps the mini app's

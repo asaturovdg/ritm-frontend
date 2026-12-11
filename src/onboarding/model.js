@@ -54,7 +54,10 @@ export function shouldOfferOnboarding(initialLocation, currentPath, startParam) 
     && !/^(event_|cal_|calerr_|invite_)/.test(startParam || '');
 }
 
-export function hasCompletedOnboarding(userId) {
-  try { return localStorage.getItem(completionKey(userId)) === 'done'; }
+export function hasSeenOnboarding(userId) {
+  try {
+    const status = localStorage.getItem(completionKey(userId));
+    return status === 'seen' || status === 'done';
+  }
   catch { return false; }
 }

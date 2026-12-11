@@ -14,8 +14,8 @@ vi.mock('../../components/AuthContext.jsx', () => ({ useAuth: () => ({
   refreshUserData: vi.fn(),
 }) }));
 
-function renderOnboarding() {
-  return render(<MemoryRouter initialEntries={['/onboarding']}><WhatsNewProvider><FiltersProvider><OnboardingProvider>
+function renderOnboarding(state) {
+  return render(<MemoryRouter initialEntries={[{ pathname: '/onboarding', state }]}><WhatsNewProvider><FiltersProvider><OnboardingProvider>
     <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<h1>Профиль</h1>} /><Route path="/featured" element={<h1>Подборки</h1>} /><Route path="/events/8" element={<h1>Карточка выбранного события</h1>} /></Routes>
   </OnboardingProvider></FiltersProvider></WhatsNewProvider></MemoryRouter>);
 }
@@ -37,10 +37,12 @@ async function fillSteps(finalAction = 'Показать мероприятия'
 describe('onboarding', () => {
   beforeEach(() => {
     localStorage.clear(); sessionStorage.clear();
-    mockUserData = { id: 42, city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
-    global.fetch = vi.fn().mockImplementation((_url, init) => Promise.resolve(init?.method === 'PATCH'
-      ? { ok: true }
-      : { ok: true, json: async () => ({ items: [{ id: 8, title: 'Настоящее мероприятие с сервера', event_type: ['Лекция'], city: ['Онлайн'] }] }) }));
+    mockUserData = { id: 42, onboarding_seen: false, city: '', track: '', preferred_event_types: '', preferred_participation_types: '' };
+    global.fetch = vi.fn().mockImplementation(async (url, init) => {
+      if (url.endsWith('/onboarding-view')) return { ok: true, json: async () => ({ first_view: true }) };
+      if (init?.method === 'PATCH') return { ok: true };
+      return { ok: true, json: async () => ({ items: [{ id: 8, title: 'Настоящее мероприятие с сервера', event_type: ['Лекция'], city: ['Онлайн'] }] }) };
+    });
   });
   afterEach(() => { delete window.Telegram; vi.useRealTimers(); vi.restoreAllMocks(); });
 
@@ -74,7 +76,26 @@ describe('onboarding', () => {
     expect(payload.track).toBe('');
     expect(payload.preferred_event_types).toBe('');
     expect(payload.preferred_participation_types).toBe('');
-    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('done');
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('/onboarding-view'))).toHaveLength(1);
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+  });
+
+  it('does not open a second copy if another device recorded the view first', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ first_view: false }) });
+    renderOnboarding();
+    expect(await screen.findByRole('heading', { name: 'Подборки' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Настроить фильтры' })).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])('honors explicit replay only for UI tester status %s', async tester => {
+    mockUserData = { ...mockUserData, is_ui_tester: tester, onboarding_seen: true };
+    renderOnboarding({ from: '/profile', replayOnboarding: true });
+    if (tester) {
+      expect(await screen.findByRole('button', { name: 'Настроить фильтры' })).toBeVisible();
+    } else {
+      expect(await screen.findByRole('heading', { name: 'Профиль' })).toBeVisible();
+    }
+    expect(fetch.mock.calls.some(([url]) => url.endsWith('/onboarding-view'))).toBe(false);
   });
 
   it('opens the tapped welcome event after saving the filters', async () => {
@@ -101,7 +122,7 @@ describe('onboarding', () => {
     fetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => '' });
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
-    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('/onboarding-view'))).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^Слушатель/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
@@ -138,11 +159,11 @@ describe('onboarding', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть онбординг' }));
     expect(await screen.findByRole('heading', { name: 'Подборки' })).toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
-    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('/onboarding-view'))).toHaveLength(1);
   });
 
   it('initializes a direct entry from the existing server preferences before creating its draft', async () => {
-    mockUserData = { id: 42, city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
+    mockUserData = { id: 42, onboarding_seen: false, city: 'Москва', track: 'Frontend', preferred_event_types: 'Хакатон', preferred_participation_types: 'Спикер' };
     mockUserData.is_ui_tester = true; renderOnboarding();
     fireEvent.click(await screen.findByRole('button', { name: 'Настроить фильтры' }));
     await screen.findByRole('button', { name: /Технологии и разработка/ });

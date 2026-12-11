@@ -14,7 +14,7 @@ import ProgressiveList from "../../components/ProgressiveList.jsx";
 import WinterCardMark from "../../components/WinterCardMark.jsx";
 import { useWinterTheme } from "../../components/winterTheme.js";
 import { CITIES, CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from "../../data/filters.js";
-import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature } from "../../data/featureFlags.js";
+import { CALENDAR_ALLOWLIST, NOT_INTERESTED_ALLOWLIST, hasFeature, isUITester } from "../../data/featureFlags.js";
 import { Calendar, Clock, RussianRuble, MapPin, Users, Settings, Snowflake } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useSwipeNavigation } from "../../hooks/useSwipeNavigation.js";
@@ -34,7 +34,8 @@ const ProfileFilters = lazy(() => import('../../onboarding/ProfileFilters.jsx'))
 export function Profile() {
   const { enabled: onboardingEnabled } = useOnboardingBeta();
   const { enabled: winterEnabled } = useWinterTheme();
-  const { token, userData, isCheckingAuth, userId } = useAuth();
+  const auth = useAuth();
+  const { token, userData, isCheckingAuth, userId } = auth;
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
   const { openLink } = usePlatform();
   const { filters, filtersReady, setFilters, saveFilters, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
@@ -585,6 +586,10 @@ const copyInviteLink = () => {
       {showSettingsModal && (
         <ProfileSettingsModal
           onClose={() => setShowSettingsModal(false)}
+          onRestartOnboarding={isUITester(auth) ? () => {
+            setShowSettingsModal(false);
+            navigate('/onboarding', { state: { from: '/profile', replayOnboarding: true } });
+          } : undefined}
           digestPeriod={digestPeriod}
           digestDay={digestDay}
           digestHour={digestHour}
