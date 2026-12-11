@@ -76,7 +76,7 @@ function Onboarding() {
   const location = useLocation();
   const { token } = useAuth();
   const { filters, saveFiltersConfirmed } = useUserFilters();
-  const { markComplete } = useOnboardingBeta();
+  const { markSeen, markComplete } = useOnboardingBeta();
   const reduced = useReducedMotion();
   const welcomeEvent = useWelcomeEvent(token);
   const [selectedEventId, setSelectedEventId] = useState(null);
@@ -94,6 +94,7 @@ function Onboarding() {
   const mountedRef = useRef(true);
   const returnTo = ['/', '/featured', '/profile'].includes(location.state?.from) ? location.state.from : '/featured';
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
+  useEffect(() => { markSeen(); }, [markSeen]);
 
   const close = useCallback(() => { if (!savingRef.current) navigate(returnTo, { replace: true }); }, [navigate, returnTo]);
   const back = useCallback(() => {

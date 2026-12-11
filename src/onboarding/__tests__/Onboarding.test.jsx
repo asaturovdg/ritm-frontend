@@ -101,7 +101,7 @@ describe('onboarding', () => {
     fetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => '' });
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
-    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('seen');
     expect(screen.getByRole('button', { name: /^Слушатель/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe('onboarding', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть онбординг' }));
     expect(await screen.findByRole('heading', { name: 'Подборки' })).toBeInTheDocument();
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(0);
-    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBeNull();
+    expect(localStorage.getItem('ritm_onboarding_v1:42')).toBe('seen');
   });
 
   it('initializes a direct entry from the existing server preferences before creating its draft', async () => {

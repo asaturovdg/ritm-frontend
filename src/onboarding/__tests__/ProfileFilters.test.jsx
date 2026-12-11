@@ -148,8 +148,16 @@ describe('shared beta profile filters', () => {
     expect(screen.getByRole('button', { name: 'Казань' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it.each([true, false])('omits onboarding from settings for UI tester status %s', (tester) => {
-    uiTester = tester;
+  it('lets a UI tester replay onboarding after completing it', () => {
+    localStorage.setItem(completionKey(88), 'done');
+    renderProfile();
+    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Пройти онбординг заново' }));
+    expect(screen.getByRole('heading', { name: 'Онбординг' })).toBeVisible();
+  });
+
+  it('hides replay in settings for a regular account', () => {
+    uiTester = false;
     localStorage.setItem(completionKey(88), 'done');
     renderProfile();
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));

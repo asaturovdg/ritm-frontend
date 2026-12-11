@@ -3,8 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useWhatsNew } from '../components/WhatsNew/WhatsNewContext.jsx';
 import { hasAuthenticatedProfile } from '../data/featureFlags.js';
-import { parseFiltersFromUserData } from '../components/filtersSerialization.js';
-import { completionKey, hasCompletedOnboarding, hasCompleteFilters } from './model.js';
+import { completionKey, hasSeenOnboarding } from './model.js';
 import './fonts.css';
 import './Onboarding.css';
 import { OnboardingContext } from './context.js';
@@ -13,11 +12,10 @@ export function OnboardingProvider({ children }) {
   const auth = useAuth();
   const location = useLocation();
   const whatsNew = useWhatsNew();
-  const [completedAccounts, setCompletedAccounts] = useState(() => new Set());
+  const [seenAccounts, setSeenAccounts] = useState(() => new Set());
   const enabled = hasAuthenticatedProfile(auth);
-  const completed = enabled && (completedAccounts.has(String(auth.userId))
-    || hasCompletedOnboarding(auth.userId)
-    || hasCompleteFilters(parseFiltersFromUserData(auth.userData)));
+  const accountId = String(auth.userId);
+  const seen = enabled && (seenAccounts.has(accountId) || hasSeenOnboarding(accountId));
   const active = enabled && location.pathname === '/onboarding';
 
   useEffect(() => {
@@ -25,17 +23,23 @@ export function OnboardingProvider({ children }) {
     return () => document.documentElement.classList.remove('onboarding-beta');
   }, [enabled]);
 
+  const markSeen = useCallback(() => {
+    if (!active) return;
+    if (!hasSeenOnboarding(accountId)) {
+      try { localStorage.setItem(completionKey(accountId), 'seen'); } catch { /* The current session tracks the view. */ }
+    }
+    setSeenAccounts(previous => previous.has(accountId) ? previous : new Set([...previous, accountId]));
+  }, [active, accountId]);
+
   const markComplete = useCallback(() => {
-    const id = String(auth.userId);
-    try { localStorage.setItem(completionKey(id), 'done'); } catch { /* Completion still survives this session. */ }
-    setCompletedAccounts(previous => new Set([...previous, id]));
+    try { localStorage.setItem(completionKey(accountId), 'done'); } catch { /* The view is tracked for this session. */ }
     whatsNew?.dismiss();
-  }, [auth.userId, whatsNew]);
+  }, [accountId, whatsNew]);
 
   const value = useMemo(() => ({
-    enabled, completed, active, markComplete,
-    suppressWhatsNew: !auth.isAuthReady || auth.isCheckingAuth || auth.showInputCode || (enabled && (!completed || active)),
-  }), [enabled, completed, active, markComplete, auth.isAuthReady, auth.isCheckingAuth, auth.showInputCode]);
+    enabled, seen, active, markSeen, markComplete,
+    suppressWhatsNew: !auth.isAuthReady || auth.isCheckingAuth || auth.showInputCode || (enabled && (!seen || active)),
+  }), [enabled, seen, active, markSeen, markComplete, auth.isAuthReady, auth.isCheckingAuth, auth.showInputCode]);
 
   return <OnboardingContext.Provider value={value}>{children}</OnboardingContext.Provider>;
 }

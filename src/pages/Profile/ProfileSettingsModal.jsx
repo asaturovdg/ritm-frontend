@@ -23,6 +23,7 @@ const HOUR_OPTIONS = Array.from({ length: 24 }, (_, hour) => hour);
 
 export function ProfileSettingsModal({
   onClose,
+  onRestartOnboarding,
   digestPeriod,
   digestDay,
   digestHour,
@@ -151,6 +152,11 @@ export function ProfileSettingsModal({
           </label>
         </div>
 
+        {onRestartOnboarding && (
+          <button type="button" className="profile-settings-onboarding" onClick={onRestartOnboarding}>
+            Пройти онбординг заново
+          </button>
+        )}
         <div className="modal-actions">
           <button className="modal-confirm-btn" onClick={onClose}>Готово</button>
         </div>

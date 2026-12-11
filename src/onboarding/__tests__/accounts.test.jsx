@@ -16,31 +16,30 @@ describe('onboarding account isolation', () => {
   beforeEach(() => { localStorage.clear(); sessionStorage.clear(); auth = login(first); });
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('initializes filters and completion independently after switching accounts', () => {
+  it('initializes filters and seen status independently after switching accounts', () => {
     localStorage.setItem('ritm_onboarding_v1:42', 'done');
     const { result, rerender } = renderHook(() => ({ ...useFilters(), beta: useOnboardingBeta() }), { wrapper });
     expect(result.current.filters.categories).toEqual(['Бизнес']);
-    expect(result.current.beta.completed).toBe(true);
+    expect(result.current.beta.seen).toBe(true);
     expect(result.current.beta.enabled).toBe(true);
     auth = login(second); rerender();
     expect(result.current.filtersReady).toBe(true);
     expect(result.current.filters.categories).toEqual(['Дизайн']);
     expect(result.current.filters.cities).toEqual(['Сочи']);
-    expect(result.current.beta.completed).toBe(true);
-    expect(result.current.beta.enabled).toBe(true);
-    auth = login({ id: 44, city: 'string' }); rerender();
-    expect(result.current.beta.completed).toBe(false);
+    expect(result.current.beta.seen).toBe(false);
     expect(result.current.beta.enabled).toBe(true);
   });
 
-  it('skips the automatic offer for a saved online filter or a local completion', () => {
+  it('skips the automatic offer only after a recorded view or completion', () => {
     auth = login({ id: 43, city: 'Онлайн' });
     const { result, rerender } = renderHook(() => useOnboardingBeta(), { wrapper });
-    expect(result.current.completed).toBe(true);
-    auth = login({ id: 44, city: '' });
-    localStorage.setItem('ritm_onboarding_v1:44', 'done');
+    expect(result.current.seen).toBe(false);
+    localStorage.setItem('ritm_onboarding_v1:43', 'seen');
     rerender();
-    expect(result.current.completed).toBe(true);
+    expect(result.current.seen).toBe(true);
+    localStorage.setItem('ritm_onboarding_v1:43', 'done');
+    rerender();
+    expect(result.current.seen).toBe(true);
   });
 
   it('does not publish an in-flight previous account save into the new account', async () => {
