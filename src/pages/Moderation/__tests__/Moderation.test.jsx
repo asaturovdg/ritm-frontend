@@ -138,7 +138,7 @@ describe('Moderation page', () => {
   });
 
   it('removes the card from the queue and advances after a successful reject', async () => {
-    global.fetch.mockImplementation((url, opts) => {
+    global.fetch.mockImplementation((url) => {
       if (String(url).includes('moderation-queue')) {
         return Promise.resolve({
           ok: true,

@@ -3,7 +3,7 @@ import { useAuth } from '../../components/AuthContext.jsx';
 import '../../components/SectionTabs.css';
 
 const TESTER_LISTS = [
-  { label: 'Общий UI', title: 'Тестировщики UI', path: 'ui-testers', flag: 'is_ui_tester', description: 'Пользователи из списка получают доступ к тестовому интерфейсу и онбордингу' },
+  { label: 'Общий UI', title: 'Тестировщики UI', path: 'ui-testers', flag: 'is_ui_tester', description: 'Пользователи из списка могут повторно пройти онбординг из настроек профиля' },
   { label: 'Синий профиль', title: 'Тестировщики синего профиля', path: 'blue-profile-testers', flag: 'is_blue_profile_tester', description: 'Пользователи из списка получают доступ к синему оформлению профиля' },
 ];
 

@@ -30,6 +30,9 @@ export default function PulseCheckBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    // registerDigestOpen updates a localStorage counter: a side effect that must
+    // run once per mount after commit, not during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setVisible(registerDigestOpen());
   }, []);
   const [step, setStep] = useState('question'); // 'question' | 'thanks'

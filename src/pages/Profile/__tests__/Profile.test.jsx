@@ -121,12 +121,12 @@ describe('Profile — hidden events subtab', () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => [] });
   });
 
-  it('does not show the Пойду/Скрытые toggle for non-allowlisted users', () => {
+  it('shows the Пойду/Скрытые toggle for any user (the feature is rolled out to everyone)', () => {
     renderProfile();
 
     fireEvent.click(screen.getByRole('button', { name: 'Мероприятия' }));
 
-    expect(screen.queryByText('Скрытые')).not.toBeInTheDocument();
+    expect(screen.getByText('Скрытые')).toBeInTheDocument();
   });
 
   it('shows the toggle and an empty hint for allowlisted users with no hidden events', () => {

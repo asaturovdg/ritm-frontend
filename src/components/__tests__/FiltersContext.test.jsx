@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { FiltersProvider, useFilters, parseFiltersFromUserData, serializeSection } from '../FiltersContext.jsx';
+import { FiltersProvider, useFilters } from '../FiltersContext.jsx';
+import { parseFiltersFromUserData, serializeSection } from '../filtersSerialization.js';
 import { CATEGORIES, EVENT_TYPES, PARTICIPATION_TYPES } from '../../data/filters.js';
 
 const DEFAULT_USER_DATA = {

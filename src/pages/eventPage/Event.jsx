@@ -1,7 +1,6 @@
 import { useParams, useLocation, useNavigate, Link, useSearchParams } from "react-router-dom";
-import { CornerUpRight, Calendar, ChevronLeft, Clock, ExternalLink, RussianRuble, MapPin, Users, Globe } from "lucide-react";
+import { CornerUpRight, Calendar, ChevronLeft, Clock, ExternalLink, RussianRuble, MapPin, Users, Globe} from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import blueCalendar from "../../assets/icons/calendarBlue.svg";
 import yandex from "../../assets/icons/Yandex.svg"
 import google from "../../assets/icons/Google.svg"
 
@@ -361,10 +360,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
         </div>
 
         {(event.registration_url || (!isPreview && !fromProfileEvents && event.start_date)) && (
-          <div className="event__cta" style={{ position: 'relative' }}>
-            {!isPreview && !fromProfileEvents && hasCalendar && (
-              <BookmarkButton event={event} />
-            )}
+          <div className={`event__cta ${event.registration_url ? '' : 'event__cta--no-register'}`}>
             {event.registration_url && (
               <a
                 href={event.registration_url}
@@ -379,17 +375,13 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                 }}
                 className="event-register--btn"
               >
-                Регистрация
                 <ExternalLink size={14} aria-hidden="true" />
+                Регистрация
               </a>
             )}
-            {!isPreview && !fromProfileEvents && (
-              <CollectionsButton event={event} source="list" />
+            {!isPreview && !fromProfileEvents && hasCalendar && (
+              <BookmarkButton event={event} />
             )}
-            {!isPreview && !fromProfileEvents && hasNotInterested && (
-              <NotInterestedButton event={event} source="list" />
-            )}
-
             {!isPreview && !fromProfileEvents && event.start_date && !hasCalendar && (
               <div className="calendar-wrapper" style={{ paddingBottom: addToCalendar ? '110px' : '0' }}>
                 <button
@@ -397,7 +389,7 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                   className="event-addToCalendar--btn"
                   disabled={isProcessing}
                 >
-                  <img src={blueCalendar} alt='blue calendar icon' className="icon" />
+                  <Calendar size={14} strokeWidth={2} aria-hidden="true" />
                   {isProcessing ? 'Обработка...' : 'В календарь'}
                 </button>
 
@@ -414,6 +406,12 @@ export default function Event({ embeddedId, isPreview = false, status, previewDa
                   </div>
                 )}
               </div>
+            )}
+            {!isPreview && !fromProfileEvents && (
+              <CollectionsButton event={event} source="list" compact />
+            )}
+            {!isPreview && !fromProfileEvents && hasNotInterested && (
+              <NotInterestedButton event={event} source="list" compact confirm />
             )}
           </div>
         )}

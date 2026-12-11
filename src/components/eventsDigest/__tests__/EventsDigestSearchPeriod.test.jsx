@@ -10,7 +10,7 @@ vi.mock('../../TelegramLoginWidget/TelegramLoginWidget.jsx', () => ({
 }));
 
 vi.mock('@telegram-apps/telegram-ui', () => ({
-  Button: ({ children, onClick, mode, size, className }) => (
+  Button: ({ children, onClick, className }) => (
     <button onClick={onClick} className={className}>{children}</button>
   ),
   Placeholder: ({ header, description, action }) => (

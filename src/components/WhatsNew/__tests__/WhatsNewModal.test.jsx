@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import WhatsNewModal, { formatReleaseDate } from '../WhatsNewModal.jsx';
+import WhatsNewModal from '../WhatsNewModal.jsx';
+import { formatReleaseDate } from '../formatReleaseDate.js';
 import { WhatsNewProvider } from '../WhatsNewContext.jsx';
 import changelog from '../../../data/changelog.json';
 

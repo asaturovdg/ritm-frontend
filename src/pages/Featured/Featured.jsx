@@ -108,6 +108,18 @@ function FeaturedCard({ event, onClick, variant = 'default', accentColor }) {
   );
 }
 
+function reportImpressions(items, block, token) {
+  if (!items?.length) return;
+  fetch('https://ritmevents.ru/api/v1/events/impressions', {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ event_ids: items.map(e => e.id), source: 'featured', block }),
+  });
+}
+
 function FeaturedCarousel({ title, items, onCardClick, variant = 'default', showHint = false, headerExtra = null, accentColor = null }) {
   const carouselRef = useRef(null);
   const rafRef = useRef(null);
@@ -126,6 +138,9 @@ function FeaturedCarousel({ title, items, onCardClick, variant = 'default', show
     if (!shouldShowHint()) return;
 
     hintVisibleRef.current = true;
+    // The decision depends on matchMedia and localStorage, and showing the hint
+    // is recorded in localStorage, so it has to happen after commit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHintVisible(true);
     recordHintShown();
   }, [showHint]);
@@ -256,29 +271,28 @@ function CollectionMenu({ open, onToggle, onClose, onRename, onChangeColor, onDe
 
 function MyCollectionSection({ collection, token, onCardClick, isMenuOpen, onToggleMenu, onCloseMenu, onRename, onChangeColor, onDelete }) {
   const { colors } = useCollections();
-  const [events, setEvents] = useState(null);
-  const [loadingEvents, setLoadingEvents] = useState(false);
+  const requestKey = `${collection.id}:${collection.event_count}:${token}`;
+  const [result, setResult] = useState({ key: null, events: null });
+  const loadingEvents = result.key !== requestKey;
+  const events = result.events;
   const accentColor = collection.color ?? colors[0];
 
   useEffect(() => {
-    if (!collection.event_count) {
-      setEvents([]);
-      return;
-    }
+    if (!collection.event_count) return;
     let cancelled = false;
-    setLoadingEvents(true);
     fetch(`https://ritmevents.ru/api/v1/collections/${collection.id}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(async (res) => {
         if (!res.ok) return;
         const data = await res.json();
-        if (!cancelled) setEvents(Array.isArray(data?.events) ? data.events : []);
+        if (!cancelled) {
+          setResult({ key: requestKey, events: Array.isArray(data?.events) ? data.events : [] });
+        }
       })
-      .catch(() => {})
-      .finally(() => { if (!cancelled) setLoadingEvents(false); });
+      .catch(() => {});
     return () => { cancelled = true; };
-  }, [collection.id, collection.event_count, token]);
+  }, [collection.id, collection.event_count, token, requestKey]);
 
   const menu = (
     <CollectionMenu
@@ -533,15 +547,15 @@ export default function Featured() {
   const { token, isAuthReady, isCheckingAuth, setShowInputCode } = useAuth();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  // Result of the last finished request and the token it was made with.
+  // Loading is derived: there is no result for the current token yet.
+  const [settled, setSettled] = useState({ token: undefined, error: false });
+  const loading = settled.token === undefined || settled.token !== token;
+  const error = !loading && settled.error;
   const [activeSubTab, setActiveSubTab] = useState('recommendations');
 
   useEffect(() => {
     if (!isAuthReady || !token) return;
-
-    setLoading(true);
-    setError(false);
 
     fetch('https://ritmevents.ru/api/v1/featured', {
       headers: { Authorization: `Bearer ${token}` },
@@ -557,37 +571,23 @@ export default function Featured() {
         if (!res.ok) throw new Error('network');
         const json = await res.json();
         setData(json);
-        reportImpressions(json?.for_you?.items, 'for_you');
-        reportImpressions(json?.top_month?.items, 'top_month');
-        reportImpressions(json?.sber?.items, 'sber');
+        reportImpressions(json?.for_you?.items, 'for_you', token);
+        reportImpressions(json?.top_month?.items, 'top_month', token);
+        reportImpressions(json?.sber?.items, 'sber', token);
       })
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
+      .then(
+        () => setSettled({ token, error: false }),
+        () => setSettled({ token, error: true }),
+      );
   }, [isAuthReady, token, setShowInputCode]);
-
-  const reportImpressions = (items, block) => {
-    if (!items?.length) return;
-    fetch('https://ritmevents.ru/api/v1/events/impressions', {
-      method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ event_ids: items.map(e => e.id), source: 'featured', block }),
-    });
-  };
 
   const handleCardClick = (id, block) => {
     recordEventView(id, token, { source: 'featured', block });
     navigate(`/events/${id}`, { state: { from: 'featured' } });
   };
 
-  let hintAssigned = false;
-  const claimHint = (items) => {
-    if (hintAssigned || !items || items.length === 0) return false;
-    hintAssigned = true;
-    return true;
-  };
+  // The swipe hint goes to the first non-empty carousel.
+  const hintBlock = ['for_you', 'top_month', 'sber'].find((block) => data?.[block]?.items?.length > 0);
 
   const subTabSwitcher = (
     <div className="section-tabs featured-subtabs" role="group" aria-label="Разделы подборок">
@@ -665,21 +665,21 @@ export default function Featured() {
           items={data?.for_you?.items}
           onCardClick={(id) => handleCardClick(id, 'for_you')}
           variant="foryou"
-          showHint={claimHint(data?.for_you?.items)}
+          showHint={hintBlock === 'for_you'}
         />
       )}
       <FeaturedCarousel
         title="Главное за месяц"
         items={data?.top_month?.items}
         onCardClick={(id) => handleCardClick(id, 'top_month')}
-        showHint={claimHint(data?.top_month?.items)}
+        showHint={hintBlock === 'top_month'}
       />
       <FeaturedCarousel
         title="Открывая Сбер"
         items={data?.sber?.items}
         onCardClick={(id) => handleCardClick(id, 'sber')}
         variant="sber"
-        showHint={claimHint(data?.sber?.items)}
+        showHint={hintBlock === 'sber'}
       />
     </div>
   );

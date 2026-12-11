@@ -10,6 +10,11 @@ export const NOT_INTERESTED_ALLOWLIST = ALL_USERS;
 export const hasFeature = (allowlist, userId) =>
   allowlist === ALL_USERS || allowlist.has(Number(userId));
 
+export function hasAuthenticatedProfile(auth) {
+  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
+    && auth.userId != null && auth.userData?.id != null && String(auth.userData.id) === String(auth.userId));
+}
+
 export function isUITester(auth) {
   return hasTesterFlag(auth, 'is_ui_tester');
 }
@@ -19,7 +24,5 @@ export function isBlueProfileTester(auth) {
 }
 
 function hasTesterFlag(auth, flag) {
-  return Boolean(auth.isAuthReady && !auth.isCheckingAuth && !auth.showInputCode
-    && auth.userId != null && String(auth.userData?.id) === String(auth.userId)
-    && auth.userData?.[flag] === true);
+  return hasAuthenticatedProfile(auth) && auth.userData[flag] === true;
 }

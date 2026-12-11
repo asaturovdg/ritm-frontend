@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isUITester } from '../data/featureFlags.js';
+import { hasAuthenticatedProfile } from '../data/featureFlags.js';
 import { useAuth } from './AuthContext.jsx';
 import { WinterThemeContext } from './winterTheme.js';
 import './WinterTheme.css';
@@ -14,7 +14,7 @@ function readPreference(key) {
 
 export function WinterThemeProvider({ children }) {
   const auth = useAuth();
-  const available = isUITester(auth);
+  const available = hasAuthenticatedProfile(auth);
   const storageKey = `ritm_winter_theme:${auth.userId}`;
   const [preferences, setPreferences] = useState({});
   const enabled = available && (preferences[storageKey] ?? readPreference(storageKey));

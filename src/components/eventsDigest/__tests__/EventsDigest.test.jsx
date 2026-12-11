@@ -10,7 +10,7 @@ vi.mock('../../TelegramLoginWidget/TelegramLoginWidget.jsx', () => ({
 }));
 
 vi.mock('@telegram-apps/telegram-ui', () => ({
-  Button: ({ children, onClick, mode, size, className }) => (
+  Button: ({ children, onClick, className }) => (
     <button onClick={onClick} className={className}>{children}</button>
   ),
   Placeholder: ({ header, description }) => (
@@ -285,10 +285,10 @@ describe('EventsDigest — not interested', () => {
     });
   });
 
-  it('does not render the button for users outside the allowlist', async () => {
+  it('renders the button for any user (the feature is rolled out to everyone)', async () => {
     renderDigest();
     await screen.findByText('Event One');
-    expect(screen.queryByText('Скрыть')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Скрыть')).toHaveLength(2);
   });
 
   it('renders the button and hides the card on click for an allowlisted user', async () => {

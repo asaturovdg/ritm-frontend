@@ -434,6 +434,17 @@ html[data-winter-theme]:has(.app-container > nav.bottom-nav) {
   vertical-align: -2px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .profile-winter-mark {
+    transform-origin: center;
+    animation: profile-snowflake-spin 12s linear infinite;
+  }
+}
+
+@keyframes profile-snowflake-spin {
+  to { transform: rotate(1turn); }
+}
+
 .profile-winter-toggle {
   display: flex;
   align-items: center;
