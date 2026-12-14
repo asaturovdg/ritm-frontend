@@ -52,6 +52,8 @@ export const EVENT_TYPES = [
     "День открытых дверей",
     "Фестиваль",
     "Выставка",
+    "Кейс-чемпионат",
+    "Ярмарка вакансий",
 ].sort((a, b) => a.localeCompare(b, "ru"));
 
 export const PARTICIPATION_TYPES = [
