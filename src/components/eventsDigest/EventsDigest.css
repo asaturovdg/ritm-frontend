@@ -352,17 +352,6 @@
   padding: 0 10px 0 9px;
 }
 
-.events-chip-group__info::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  border-left: 1px solid currentColor;
-  opacity: 0.5;
-}
-
-
 .week-navigation {
   display: flex;
   align-items: center;
