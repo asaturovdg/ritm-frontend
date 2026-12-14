@@ -252,6 +252,30 @@ describe('EventsDigest — sort by importance toggle', () => {
     expect(localStorage.getItem('events_unseen_only')).toBe('true');
   });
 
+  const infoButton = () => screen.queryByRole('button', { name: 'Как выбираются важные события' });
+
+  it('shows the info icon only while "Важные" is on', async () => {
+    renderDigest();
+    await screen.findByRole('button', { name: /Важные/ });
+    expect(infoButton()).toBeNull();
+
+    fireEvent.click(importantChip());
+    expect(infoButton()).not.toBeNull();
+  });
+
+  it('opens the tooltip on info tap without changing the sort', async () => {
+    renderDigest();
+    await screen.findByRole('button', { name: /Важные/ });
+    fireEvent.click(importantChip());
+    await vi.waitFor(() => expect(lastFetchedUrl().searchParams.get('sort')).toBe('importance'));
+    const fetchCount = global.fetch.mock.calls.length;
+
+    fireEvent.click(infoButton());
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Сначала крупные события/);
+    expect(importantChip()).toHaveAttribute('aria-pressed', 'true');
+    expect(global.fetch.mock.calls.length).toBe(fetchCount);
+  });
+
   it('combines both chips', async () => {
     renderDigest();
     await screen.findByRole('button', { name: /Новые/ });

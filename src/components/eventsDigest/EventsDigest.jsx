@@ -8,6 +8,7 @@ import { usePlatform } from "../../platform/usePlatform.js"
 import BookmarkButton from '../BookmarkButton/BookmarkButton.jsx';
 import NotInterestedButton from '../NotInterestedButton/NotInterestedButton.jsx';
 import CollectionsButton from '../CollectionsButton/CollectionsButton.jsx';
+import InfoButton from '../InfoButton/InfoButton.jsx';
 import PulseCheckBanner from '../PulseCheck/PulseCheckBanner.jsx';
 import ProgressiveList from '../ProgressiveList.jsx';
 import WinterCardMark from '../WinterCardMark.jsx';
@@ -443,14 +444,24 @@ export default function EventsDigest() {
 
       {hasFilters && !isSearchMode && (
         <div className="events-chips" role="group" aria-label="Фильтры ленты">
-          <button
-            className={`events-chip${sortByImportance ? ' events-chip--active' : ''}`}
-            aria-pressed={sortByImportance}
-            onClick={toggleSortByImportance}
-          >
-            <Star size={13} />
-            Важные
-          </button>
+          <div className={`events-chip-group${sortByImportance ? ' events-chip-group--active' : ''}`}>
+            <button
+              className={`events-chip${sortByImportance ? ' events-chip--active' : ''}`}
+              aria-pressed={sortByImportance}
+              onClick={toggleSortByImportance}
+            >
+              <Star size={13} />
+              Важные
+            </button>
+            {sortByImportance && (
+              <InfoButton
+                className="events-chip-group__info"
+                label="Как выбираются важные события"
+              >
+                Сначала крупные события: известные, многолюдные, с участием бигтеха
+              </InfoButton>
+            )}
+          </div>
           <button
             className={`events-chip${unseenOnly ? ' events-chip--active' : ''}`}
             aria-pressed={unseenOnly}

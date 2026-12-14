@@ -329,6 +329,40 @@
   color: var(--color-on-accent);
 }
 
+/* «Важные» + ⓘ: одна пилюля, две зоны нажатия */
+.events-chip-group {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 16px;
+}
+
+.events-chip-group--active {
+  background: var(--color-accent-gradient);
+  color: var(--color-on-accent);
+}
+
+.events-chip-group--active .events-chip {
+  background: transparent;
+  padding-right: 10px;
+}
+
+.events-chip-group__info {
+  position: relative;
+  min-height: 0;
+  padding: 0 10px 0 9px;
+}
+
+.events-chip-group__info::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  border-left: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+
 .week-navigation {
   display: flex;
   align-items: center;
