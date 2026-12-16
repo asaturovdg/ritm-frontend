@@ -1424,7 +1424,8 @@
   flex-shrink: 0;
 }
 
-.profile-settings-modal {
+/* Двойной класс: иначе overflow: hidden из Submissions.css отключает прокрутку. */
+.modal-content.profile-settings-modal {
   max-height: 80vh;
   overflow-y: auto;
   display: flex;
