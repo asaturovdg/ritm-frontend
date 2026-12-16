@@ -816,6 +816,16 @@
   border-bottom: none;
 }
 
+.calendar-off-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
 .calendar-prompt-toggle {
   display: flex;
   align-items: center;

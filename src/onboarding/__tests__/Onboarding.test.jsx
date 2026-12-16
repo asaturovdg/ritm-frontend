@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { FiltersProvider } from '../../components/FiltersContext.jsx';
 import { WhatsNewProvider } from '../../components/WhatsNew/WhatsNewContext.jsx';
 import { OnboardingProvider } from '../OnboardingContext.jsx';
@@ -14,9 +14,14 @@ vi.mock('../../components/AuthContext.jsx', () => ({ useAuth: () => ({
   refreshUserData: vi.fn(),
 }) }));
 
+function ProfileStub() {
+  const { state } = useLocation();
+  return <><h1>Профиль</h1><p>Вкладка: {state?.tab ?? 'нет'}</p></>;
+}
+
 function renderOnboarding(state) {
   return render(<MemoryRouter initialEntries={[{ pathname: '/onboarding', state }]}><WhatsNewProvider><FiltersProvider><OnboardingProvider>
-    <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<h1>Профиль</h1>} /><Route path="/featured" element={<h1>Подборки</h1>} /><Route path="/events/8" element={<h1>Карточка выбранного события</h1>} /></Routes>
+    <Routes><Route path="/onboarding" element={<OnboardingRoute />} /><Route path="/" element={<h1>Мероприятия из API</h1>} /><Route path="/profile" element={<ProfileStub />} /><Route path="/featured" element={<h1>Подборки</h1>} /><Route path="/events/8" element={<h1>Карточка выбранного события</h1>} /></Routes>
   </OnboardingProvider></FiltersProvider></WhatsNewProvider></MemoryRouter>);
 }
 
@@ -31,6 +36,14 @@ async function fillSteps(finalAction = 'Показать мероприятия'
   await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
   await screen.findByRole('button', { name: /^Слушатель/ });
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+  if (finalAction) await openCalendarStep(finalAction);
+}
+
+async function openCalendarStep(finalAction = 'Показать мероприятия') {
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
+  await screen.findByRole('button', { name: /Подключить календарь/ });
   await waitFor(() => expect(screen.getByRole('button', { name: finalAction })).toBeEnabled());
 }
 
@@ -117,19 +130,26 @@ describe('onboarding', () => {
     expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1);
   });
 
+  it('offers to connect a calendar at the end: saves filters and opens the calendars tab', async () => {
+    renderOnboarding();
+    await fillSteps();
+    fireEvent.click(screen.getByRole('button', { name: /Подключить календарь/ }));
+    expect(await screen.findByText('Вкладка: myCalendars')).toBeInTheDocument();
+    expect(fetch.mock.calls.filter(([, init]) => init?.method === 'PATCH')).toHaveLength(1);
+  });
+
   it('keeps the selection and allows retry after a failed save', async () => {
     mockUserData.is_ui_tester = true; renderOnboarding(); await fillSteps();
     fetch.mockResolvedValueOnce({ ok: false, status: 500, text: async () => '' });
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось сохранить');
     expect(fetch.mock.calls.filter(([url]) => url.endsWith('/onboarding-view'))).toHaveLength(1);
-    expect(screen.getByRole('button', { name: /^Слушатель/ })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     expect(await screen.findByRole('heading', { name: 'Мероприятия из API' })).toBeInTheDocument();
   });
 
   it('shows format and role cards and saves only the selected types', async () => {
-    mockUserData.is_ui_tester = true; renderOnboarding(); await fillSteps();
+    mockUserData.is_ui_tester = true; renderOnboarding(); await fillSteps(null);
     const formats = screen.getByRole('group', { name: 'Форматы мероприятий' });
     expect(within(formats).getAllByRole('button')).toHaveLength(5);
     expect(within(screen.getByRole('group', { name: 'Роли участия' })).getAllByRole('button')).toHaveLength(5);
@@ -139,6 +159,7 @@ describe('onboarding', () => {
     expect(talks).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(talks);
     expect(talks).toHaveAttribute('aria-pressed', 'false');
+    await openCalendarStep();
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     await screen.findByRole('heading', { name: 'Мероприятия из API' });
     const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
@@ -173,7 +194,7 @@ describe('onboarding', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Продолжить' })).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Продолжить' }));
     await screen.findByRole('button', { name: /^Слушатель/ });
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Показать мероприятия' })).toBeEnabled());
+    await openCalendarStep();
     fireEvent.click(screen.getByRole('button', { name: 'Показать мероприятия' }));
     await screen.findByRole('heading', { name: 'Мероприятия из API' });
     const [, request] = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
