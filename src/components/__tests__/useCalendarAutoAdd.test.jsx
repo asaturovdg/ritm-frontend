@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import { useCalendarPromptPreference } from '../useCalendarPromptPreference.jsx';
+import { useCalendarAutoAdd } from '../useCalendarAutoAdd.jsx';
 
 const mockRefreshUserData = vi.fn();
 let mockUserData = {};
@@ -14,7 +14,7 @@ vi.mock('../AuthContext.jsx', () => ({
   }),
 }));
 
-describe('useCalendarPromptPreference', () => {
+describe('useCalendarAutoAdd', () => {
   beforeEach(() => {
     mockUserData = {};
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
@@ -25,34 +25,34 @@ describe('useCalendarPromptPreference', () => {
     vi.restoreAllMocks();
   });
 
-  it('defaults skipPrompt to false when userData has no field yet', () => {
-    const { result } = renderHook(() => useCalendarPromptPreference());
-    expect(result.current.skipPrompt).toBe(false);
+  it('defaults autoAdd to true when userData has no field yet', () => {
+    const { result } = renderHook(() => useCalendarAutoAdd());
+    expect(result.current.autoAdd).toBe(true);
   });
 
-  it('initializes skipPrompt from userData.skip_external_calendar_prompt', () => {
+  it('is off when userData.skip_external_calendar_prompt is true', () => {
     mockUserData = { skip_external_calendar_prompt: true };
-    const { result } = renderHook(() => useCalendarPromptPreference());
-    expect(result.current.skipPrompt).toBe(true);
+    const { result } = renderHook(() => useCalendarAutoAdd());
+    expect(result.current.autoAdd).toBe(false);
   });
 
-  it('setSkipPrompt updates state optimistically before the PATCH resolves', async () => {
-    const { result } = renderHook(() => useCalendarPromptPreference());
+  it('setAutoAdd updates state optimistically before the PATCH resolves', async () => {
+    const { result } = renderHook(() => useCalendarAutoAdd());
 
     let patchPromise;
     act(() => {
-      patchPromise = result.current.setSkipPrompt(true);
+      patchPromise = result.current.setAutoAdd(false);
     });
 
-    expect(result.current.skipPrompt).toBe(true);
+    expect(result.current.autoAdd).toBe(false);
     await act(async () => { await patchPromise; });
   });
 
-  it('setSkipPrompt PATCHes /users/{userId}/calendar-preferences with the value', async () => {
-    const { result } = renderHook(() => useCalendarPromptPreference());
+  it('setAutoAdd PATCHes /users/{userId}/calendar-preferences with the value', async () => {
+    const { result } = renderHook(() => useCalendarAutoAdd());
 
     await act(async () => {
-      await result.current.setSkipPrompt(true);
+      await result.current.setAutoAdd(false);
     });
 
     expect(fetch).toHaveBeenCalledWith(
@@ -65,10 +65,10 @@ describe('useCalendarPromptPreference', () => {
   });
 
   it('calls refreshUserData after a successful PATCH', async () => {
-    const { result } = renderHook(() => useCalendarPromptPreference());
+    const { result } = renderHook(() => useCalendarAutoAdd());
 
     await act(async () => {
-      await result.current.setSkipPrompt(true);
+      await result.current.setAutoAdd(false);
     });
 
     expect(mockRefreshUserData).toHaveBeenCalledOnce();
@@ -76,24 +76,24 @@ describe('useCalendarPromptPreference', () => {
 
   it('keeps the optimistic local state when the PATCH fails (endpoint not deployed yet)', async () => {
     global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404 });
-    const { result } = renderHook(() => useCalendarPromptPreference());
+    const { result } = renderHook(() => useCalendarAutoAdd());
 
     await act(async () => {
-      await result.current.setSkipPrompt(true);
+      await result.current.setAutoAdd(false);
     });
 
-    expect(result.current.skipPrompt).toBe(true);
+    expect(result.current.autoAdd).toBe(false);
     expect(mockRefreshUserData).not.toHaveBeenCalled();
   });
 
   it('keeps the optimistic local state when fetch throws', async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error('network error'));
-    const { result } = renderHook(() => useCalendarPromptPreference());
+    const { result } = renderHook(() => useCalendarAutoAdd());
 
     await act(async () => {
-      await result.current.setSkipPrompt(true);
+      await result.current.setAutoAdd(false);
     });
 
-    expect(result.current.skipPrompt).toBe(true);
+    expect(result.current.autoAdd).toBe(false);
   });
 });

@@ -3,16 +3,16 @@ import { useAuth } from './AuthContext.jsx';
 
 const API_URL = 'https://ritmevents.ru/api/v1';
 
-export function useCalendarPromptPreference() {
+// Добавлять ли сохранённые события во внешние календари. На сервере флаг обратный
+// и назван по старой плашке: skip_external_calendar_prompt = true — не добавлять.
+export function useCalendarAutoAdd() {
   const { token, userId, userData, refreshUserData } = useAuth();
   const [override, setOverride] = useState(null);
   const [isPending, setIsPending] = useState(false);
 
-  const skipPrompt = override !== null
-    ? override
-    : Boolean(userData?.skip_external_calendar_prompt);
+  const autoAdd = override ?? !userData?.skip_external_calendar_prompt;
 
-  const setSkipPrompt = useCallback(async (value) => {
+  const setAutoAdd = useCallback(async (value) => {
     if (isPending) return;
     setIsPending(true);
     setOverride(value);
@@ -21,7 +21,7 @@ export function useCalendarPromptPreference() {
       const res = await fetch(`${API_URL}/users/${userId}/calendar-preferences`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ skip_external_calendar_prompt: value }),
+        body: JSON.stringify({ skip_external_calendar_prompt: !value }),
       });
       if (res.ok) {
         await refreshUserData();
@@ -36,5 +36,5 @@ export function useCalendarPromptPreference() {
     }
   }, [token, userId, refreshUserData, isPending]);
 
-  return { skipPrompt, setSkipPrompt, isPending };
+  return { autoAdd, setAutoAdd, isPending };
 }

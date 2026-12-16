@@ -6,6 +6,7 @@ import './Profile.css';
 import '../../components/SectionTabs.css';
 import { useAuth } from "../../components/AuthContext.jsx";
 import { useCalendar } from "../../components/useCalendar.jsx";
+import { useCalendarAutoAdd } from "../../components/useCalendarAutoAdd.jsx";
 import { usePlatform } from "../../platform/usePlatform.js";
 import { useUserFilters } from "../../components/useUserFilters.jsx";
 import { useSavedEvents } from "../../components/SavedEventsContext.jsx";
@@ -39,6 +40,7 @@ export function Profile() {
   const { token, userData, isCheckingAuth, userId } = auth;
   const blueProfile = isBlueProfileTester(auth);
   const { connectCalendar, waitForCalendarConnection } = useCalendar();
+  const { autoAdd, setAutoAdd, isPending: isAutoAddPending } = useCalendarAutoAdd();
   const { openLink } = usePlatform();
   const { filters, filtersReady, setFilters, saveFilters, showEmptySectionsAsAll, flushPendingSave, autoSaveFailed, retryAutoSave, isSaving } = useUserFilters();
   const { savedEvents, loading: savedLoading, unsaveEvent } = useSavedEvents();
@@ -829,6 +831,18 @@ const copyInviteLink = () => {
                       </div>
                     );
                   })}
+                  {!autoAdd && calendars.length > 0 && (
+                    <div className="calendar-off-note">
+                      <span>События не добавляются автоматически</span>
+                      <button
+                        className="calendar-connect-btn"
+                        onClick={() => setAutoAdd(true)}
+                        disabled={isAutoAddPending}
+                      >
+                        Включить
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

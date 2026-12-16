@@ -16,7 +16,7 @@ import EventTypePicker from './EventTypePicker.jsx';
 import ParticipationPicker from './ParticipationPicker.jsx';
 import { subscribeBackButton } from '../platform/backButton.js';
 
-const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?'];
+const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?', 'Всё в твоём календаре'];
 
 function useWelcomeEvent(token) {
   const [event, setEvent] = useState(null);
@@ -140,15 +140,19 @@ function Onboarding({ returnTo }) {
   };
 
   const valid = step === 0 || (step === 1 ? draft.categories.length > 0 : step === 2 ? draft.cities.length > 0 : hasCompleteFilters(draft));
-  const next = async () => {
+  const next = () => {
     if (!valid || savingRef.current || transitioningRef.current) return;
-    if (step < 3) { transitioningRef.current = true; setTransitioning(true); setDirection(1); setStep(value => value + 1); return; }
+    if (step < 4) { transitioningRef.current = true; setTransitioning(true); setDirection(1); setStep(value => value + 1); return; }
+    finish(openPreview ? `/events/${selectedEventId}` : '/');
+  };
+  const finish = async (path, state) => {
+    if (savingRef.current || transitioningRef.current) return;
     savingRef.current = true; setSaving(true); setError('');
     try {
       await saveFiltersConfirmed(draft);
       if (!mountedRef.current) return;
       markComplete();
-      navigate(openPreview ? `/events/${selectedEventId}` : '/', { replace: true });
+      navigate(path, { replace: true, state });
     } catch (failure) {
       if (mountedRef.current) setError(failure.message || 'Не удалось сохранить выбор — попробуй ещё раз');
     } finally {
@@ -169,7 +173,7 @@ function Onboarding({ returnTo }) {
       <span className="rp-brand">рИТм</span>
       <button type="button" className="onboarding-close" aria-label="Закрыть онбординг" onClick={close} disabled={saving}>Закрыть</button>
     </header>
-    {step > 0 && <div className="rp-progress" aria-label={`Шаг ${step} из 3`}>{[1, 2, 3].map(value => <span key={value} className={value <= step ? 'rp-complete' : ''} />)}</div>}
+    {step > 0 && <div className="rp-progress" aria-label={`Шаг ${step} из 4`}>{[1, 2, 3, 4].map(value => <span key={value} className={value <= step ? 'rp-complete' : ''} />)}</div>}
     <div className="onboarding-body" ref={bodyRef}>
       <AnimatePresence mode="wait" initial={false} custom={direction}>
         <Motion.section key={step} id={`rp-screen-${step}`} className="rp-screen" custom={direction} variants={variants} initial="initial" animate="enter" exit="exit" transition={{ duration: reduced ? 0 : 0.22, ease: [0.25, 0.46, 0.45, 0.94] }} onAnimationComplete={state => { if (state === 'enter') { transitioningRef.current = false; setTransitioning(false); bodyRef.current?.scrollTo?.(0, 0); headingRef.current?.focus({ preventScroll: true }); } }}>
@@ -183,9 +187,9 @@ function Onboarding({ returnTo }) {
             <EventPreview event={welcomeEvent} selected={openPreview && selectedEventId === welcomeEvent?.id}
               onSelect={() => setSelectedEventId(welcomeEvent.id)} />
           </> : <>
-            {step !== 2 && <span className="rp-kicker">{step === 1 ? 'Интересы' : 'Последний штрих'}</span>}
+            {step !== 2 && <span className="rp-kicker">{['', 'Интересы', '', 'Форматы', 'Последний штрих'][step]}</span>}
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>
-            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или «Онлайн»', 'Нажимай на карточки, чтобы добавить или убрать форматы и роли'][step]}</p>
+            <p className="rp-description">{['', 'Выбери одно или несколько направлений', 'Выбери города или «Онлайн»', 'Нажимай на карточки, чтобы добавить или убрать форматы и роли', 'Подключи Google или Яндекс Календарь — сохранённые события будут появляться там сами'][step]}</p>
             {step === 1 && <InterestPicker selected={draft.categories} onChange={values => setDraft(previous => ({ ...previous, categories: values }))} disabled={saving} />}
             {step === 2 && <CityPicker selected={draft.cities} onToggle={value => toggle('cities', value)} disabled={saving} quickCityLimit={6} />}
             {step === 3 && <>
@@ -194,6 +198,11 @@ function Onboarding({ returnTo }) {
               <h2 className="rp-section-label">Как хочешь участвовать?</h2>
               <ParticipationPicker selected={draft.participationTypes} onChange={values => setDraft(previous => ({ ...previous, participationTypes: values }))} disabled={saving} />
             </>}
+            {step === 4 && <button type="button" className="rp-online" onClick={() => finish('/profile', { tab: 'myCalendars' })} disabled={saving || transitioning}>
+              <span className="rp-online-icon"><CalendarDays aria-hidden="true" /></span>
+              <span><strong>Подключить календарь</strong><small>Это можно сделать и позже в профиле</small></span>
+              <ArrowRight aria-hidden="true" />
+            </button>}
           </>}
         </Motion.section>
       </AnimatePresence>
@@ -201,7 +210,7 @@ function Onboarding({ returnTo }) {
     <footer id="rp-footer">
       {error && <p className="onboarding-error" role="alert">{error}</p>}
       {!valid && <p id="rp-validation" className="rp-small">{step === 1 ? 'Выбери хотя бы одно направление' : step === 2 ? 'Выбери город или «Онлайн»' : 'Выбери хотя бы один тип мероприятия и роль'}</p>}
-      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Настроить фильтры', 'Продолжить', 'Продолжить', openPreview ? 'Открыть событие' : 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
+      <button type="button" className="rp-cta" onClick={next} disabled={!valid || saving || transitioning}><span>{saving ? 'Сохраняю выбор' : ['Настроить фильтры', 'Продолжить', 'Продолжить', 'Продолжить', openPreview ? 'Открыть событие' : 'Показать мероприятия'][step]}</span><ArrowRight aria-hidden="true" /></button>
       {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
     </footer>
   </div>;

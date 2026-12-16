@@ -145,7 +145,6 @@ html{
 .calendar--btn img,
 .back-btn img,
 .filter__icon,
-.icon,
-.external-prompt__icon {
+.icon {
     filter: var(--icon-filter);
 }

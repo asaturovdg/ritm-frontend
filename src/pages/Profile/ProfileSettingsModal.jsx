@@ -1,7 +1,7 @@
 import { Snowflake } from "lucide-react";
 import { useTheme } from "../../components/ThemeContext.jsx";
 import { useWinterTheme } from "../../components/winterTheme.js";
-import { useCalendarPromptPreference } from "../../components/useCalendarPromptPreference.jsx";
+import { useCalendarAutoAdd } from "../../components/useCalendarAutoAdd.jsx";
 
 const THEME_OPTIONS = [
   { value: 'light', label: 'Светлая' },
@@ -36,7 +36,7 @@ export function ProfileSettingsModal({
 }) {
   const { mode: themeMode, setMode: setThemeMode } = useTheme();
   const { available: winterAvailable, enabled: winterEnabled, setEnabled: setWinterEnabled } = useWinterTheme();
-  const { skipPrompt, setSkipPrompt, isPending: isCalendarPromptPending } = useCalendarPromptPreference();
+  const { autoAdd, setAutoAdd, isPending: isAutoAddPending } = useCalendarAutoAdd();
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -144,11 +144,11 @@ export function ProfileSettingsModal({
           <label className="calendar-prompt-toggle">
             <input
               type="checkbox"
-              checked={!skipPrompt}
-              onChange={(e) => setSkipPrompt(!e.target.checked)}
-              disabled={isCalendarPromptPending}
+              checked={autoAdd}
+              onChange={(e) => setAutoAdd(e.target.checked)}
+              disabled={isAutoAddPending}
             />
-            Предлагать добавить во внешний календарь при сохранении события
+            Добавлять сохранённые события в подключённые календари
           </label>
         </div>
 
