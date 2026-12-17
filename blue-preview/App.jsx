@@ -36,6 +36,7 @@ import { EVENT_TYPES } from '../src/data/filters.js';
 import '../src/onboarding/fonts.css';
 import '../src/onboarding/Onboarding.css';
 import '../src/pages/Profile/BlueProfile.css';
+import Artwork from './Artwork.jsx';
 import './style.css';
 
 const pages = [
@@ -114,6 +115,7 @@ const collections = [
   ['Для вдохновения', [0, 1, 2]],
   ['Новые знакомства', [3, 4]],
 ];
+const weekdays = ['Пт', 'Сб', 'Вс', 'Пн', 'Вт', 'Ср'];
 const initialFilters = {
   categories: [...INTEREST_GROUPS[0].topics, ...INTEREST_GROUPS[4].topics],
   cities: ['Санкт-Петербург', 'Онлайн'],
@@ -151,6 +153,7 @@ export function App() {
   const [tab, setTab] = useState(0);
   const [filters, setFilters] = useState(initialFilters);
   const [saved, setSaved] = useState([1, 3]);
+  const [date, setDate] = useState(null);
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState(false);
   const [collection, setCollection] = useState(null);
@@ -187,6 +190,7 @@ export function App() {
     setDetail(null);
     setCollection(null);
     setDialog('');
+    setDate(null);
     setQuery('');
     setOnline(false);
     setStep(0);
@@ -209,10 +213,12 @@ export function App() {
                   <small>{type}</small>
                   <strong>{title}</strong>
                   <span className="meta">
-                    <Clock />
-                    {time}
-                    <MapPin />
-                    {city}
+                    <span>
+                      <Clock /> {time}
+                    </span>
+                    <span>
+                      <MapPin /> {city}
+                    </span>
                   </span>
                 </span>
                 <span className="tag">{topic}</span>
@@ -229,6 +235,33 @@ export function App() {
           );
         })}
         {!ids.length && <p>Пока нет мероприятий</p>}
+      </div>
+    );
+  }
+  function agenda(ids) {
+    return (
+      <div className="agenda">
+        <div className="week">
+          <div className="between">
+            <strong>Декабрь</strong>
+            <button aria-pressed={date === null} onClick={() => setDate(null)}>
+              Все даты
+            </button>
+          </div>
+          <div className="days">
+            {events.map(([, , day], i) => (
+              <button
+                key={day}
+                aria-pressed={date === day}
+                onClick={() => setDate(date === day ? null : day)}
+              >
+                {weekdays[i]}
+                <strong>{day}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
+        {list(ids.filter((id) => date === null || events[id][2] === date))}
       </div>
     );
   }
@@ -249,15 +282,21 @@ export function App() {
       );
     return (
       <>
-        <h1>Подборки</h1>
+        <div className="between">
+          <h1>Подборки</h1>
+          <button className="link find" aria-label="Найти мероприятие" onClick={() => go(1)}>
+            <Search />
+            <span>Найти мероприятие</span>
+          </button>
+        </div>
         <Tabs items={['Для тебя', 'Мои подборки']} value={tab} select={setTab} />
         <div className="covers">
           {(tab ? myCollections : [0, 1, 2]).map((id) => (
             <button key={id} className={'cover shade' + (id % 3)} onClick={() => setCollection(id)}>
-              <Pattern variant={id % 3} />
+              <Artwork id={id} />
               <ArrowUpRight />
               <b>{collections[id][0]}</b>
-              <span>{collections[id][1].length} мероприятия</span>
+              <span aria-label={collections[id][1].length + ' мероприятия'}>{collections[id][1].length}</span>
             </button>
           ))}
         </div>
@@ -270,7 +309,7 @@ export function App() {
             Все <ChevronRight />
           </button>
         </div>
-        {list(tab ? saved : [0, 1, 2, 3])}
+        {tab ? list(saved) : agenda(events.map((_, i) => i))}
       </>
     );
   }
@@ -483,9 +522,13 @@ export function App() {
         <div className="shell app-container--blue-profile">
           {device === 2 && (
             <div className="mini">
-              <X />
+              <button aria-label="К подборкам" onClick={() => go(0)}>
+                <ArrowLeft />
+              </button>
               рИТм <small>мини-приложение</small>
-              <span>•••</span>
+              <button aria-label="Настройки" onClick={() => setDialog('Настройки')}>
+                <Settings />
+              </button>
             </div>
           )}
           {page !== 5 && (
@@ -506,6 +549,16 @@ export function App() {
           )}
           <main className="profile-subtab-panel profile-container--blue" ref={scroll}>
             <div className="content" key={page}>
+              {device === 1 && page !== 5 && (
+                <div className="webbar between">
+                  <button className="brand" onClick={() => go(0)}>
+                    рИТм
+                  </button>
+                  <button className="person" aria-label="Профиль" onClick={() => go(2)}>
+                    <span>А</span>
+                  </button>
+                </div>
+              )}
               {page === 0 && picks()}
               {page === 1 && (
                 <>
@@ -519,6 +572,8 @@ export function App() {
                   <div className="search">
                     <Search />
                     <input
+                      type="search"
+                      aria-label="Поиск мероприятий"
                       placeholder="Поиск мероприятий"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
@@ -527,7 +582,7 @@ export function App() {
                       <Globe /> Онлайн
                     </button>
                   </div>
-                  {list(
+                  {agenda(
                     events.flatMap((item, i) =>
                       item.join(' ').toLowerCase().includes(query.toLowerCase()) &&
                       (!online || item[4] === 'Онлайн')
@@ -597,7 +652,12 @@ export function App() {
                 </button>
                 {event ? (
                   <>
-                    <small>{event[1]}</small>
+                    <div className={'detail-art shade' + (detail % 3)}>
+                      <Artwork id={detail} />
+                    </div>
+                    <small>
+                      {event[1]} / {event[5]}
+                    </small>
                     <h2>{event[0]}</h2>
                     <p>
                       <CalendarDays /> {event[2]} декабря, {event[3]}
