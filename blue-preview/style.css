@@ -1206,26 +1206,40 @@ main {
   --p-soft: var(--deep);
   --p-mint: var(--panel);
 }
-.shell .profile-filter-picker :is(.rp-group, .rp-online) {
+.shell .profile-filter-picker .rp-online {
   --p-text: white;
   --p-secondary: var(--pale);
   --p-navy: var(--mint);
-  --rp-tile: var(--panel);
   background: var(--panel);
   border: 1px solid var(--line);
 }
-.shell .profile-filter-picker :is(.rp-group, .rp-online):is([aria-pressed='true'], [aria-pressed='mixed']) {
+.shell .profile-filter-picker .rp-group {
+  --p-text: var(--deep);
+  --p-secondary: #364d70;
+  --p-navy: var(--brand);
+  color-scheme: light;
+}
+.shell .profile-filter-picker .rp-group:is([aria-pressed='true'], [aria-pressed='mixed']) {
+  border-color: var(--deep);
+  box-shadow: 0 0 0 2px var(--brand), 0 0 0 4px var(--mint);
+}
+.shell .profile-filter-picker .rp-group-icon {
+  background: #ffffffb3;
+  color: var(--brand);
+}
+.shell .profile-filter-picker .rp-group:is([aria-pressed='true'], [aria-pressed='mixed']) .rp-group-icon {
+  background: var(--deep);
+  color: var(--mint);
+}
+.shell .profile-filter-picker .rp-online[aria-pressed='true'] {
   border-color: var(--mint);
   box-shadow: inset 0 0 0 1px var(--mint);
 }
-.shell .profile-filter-picker :is(.rp-group-icon, .rp-online-icon) {
+.shell .profile-filter-picker .rp-online-icon {
   background: var(--deep);
   color: var(--pale);
 }
-.shell
-  .profile-filter-picker
-  :is([aria-pressed='true'], [aria-pressed='mixed'])
-  :is(.rp-group-icon, .rp-online-icon) {
+.shell .profile-filter-picker .rp-online[aria-pressed='true'] .rp-online-icon {
   background: var(--mint);
   color: var(--deep);
 }
