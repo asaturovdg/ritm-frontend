@@ -16,7 +16,6 @@ import {
   Search,
   Settings,
   X,
-  Clock,
   ChevronRight,
   CalendarPlus,
   SlidersHorizontal,
@@ -37,6 +36,7 @@ import '../src/onboarding/fonts.css';
 import '../src/onboarding/Onboarding.css';
 import '../src/pages/Profile/BlueProfile.css';
 import Artwork from './Artwork.jsx';
+import { events, formatEventDate, formatLocation } from './events.js';
 import './style.css';
 
 const pages = [
@@ -52,70 +52,14 @@ const modes = [
   ['Мобильный', Smartphone],
   ['Мини-апп', Send],
 ];
-const events = [
-  [
-    'Город как выставка',
-    'Лекция',
-    '18',
-    '18:30',
-    'Санкт-Петербург',
-    'Дизайн',
-    'Архитекторы и кураторы расскажут, как увидеть в привычном городском маршруте выставку под открытым небом.',
-  ],
-  [
-    'Дизайн без границ',
-    'Конференция',
-    '19',
-    '11:00',
-    'Москва',
-    'Дизайн',
-    'Практики из студий и продуктовых команд покажут, как меняется дизайн на стыке технологий, культуры и бизнеса.',
-  ],
-  [
-    'Нейросети и творчество',
-    'Мастер-класс',
-    '20',
-    '14:00',
-    'Онлайн',
-    'ИИ',
-    'Соберём визуальную концепцию проекта и научимся направлять генерацию от первой идеи до серии иллюстраций.',
-  ],
-  [
-    'Как рождаются сообщества',
-    'Митап',
-    '21',
-    '19:00',
-    'Санкт-Петербург',
-    'Сообщество',
-    'Организаторы городских клубов поделятся опытом первых встреч и привлечения участников.',
-  ],
-  [
-    'Открытый микрофон для стартапов',
-    'Питч-сессия',
-    '22',
-    '18:00',
-    'Москва',
-    'Бизнес',
-    'Пять команд представят проекты, а эксперты разберут идеи и ответят на вопросы зала.',
-  ],
-  [
-    'Зимняя школа аналитики',
-    'Воркшоп',
-    '23',
-    '13:00',
-    'Онлайн',
-    'Аналитика',
-    'От исходных данных до наглядного отчёта. Разберём на практике задачи городских сервисов.',
-  ],
-];
 const collections = [
-  ['Выбор редакции', [0, 1, 3, 5]],
-  ['На выходных', [1, 2]],
-  ['Можно онлайн', [2, 5]],
-  ['Для вдохновения', [0, 1, 2]],
-  ['Новые знакомства', [3, 4]],
+  ['В Санкт-Петербурге', [0, 1, 2]],
+  ['Дизайн и редактура', [3, 4]],
+  ['Можно онлайн', [3, 4]],
 ];
-const weekdays = ['Пт', 'Сб', 'Вс', 'Пн', 'Вт', 'Ср'];
+const calendarDates = [...new Set(events.map((event) => event.startDate))];
+const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', timeZone: 'UTC' });
+const welcomeEvent = events[2];
 const initialFilters = {
   categories: [...INTEREST_GROUPS[0].topics, ...INTEREST_GROUPS[4].topics],
   cities: ['Санкт-Петербург', 'Онлайн'],
@@ -163,7 +107,7 @@ export function App() {
   const [calendars, setCalendars] = useState(['Google']);
   const [requests, setRequests] = useState(['Лаборатория городской среды']);
   const [review, setReview] = useState(['Зимний фестиваль науки', 'Школа молодых кураторов']);
-  const [myCollections, setMyCollections] = useState([3, 4]);
+  const [myCollections, setMyCollections] = useState([1]);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(filters);
   const [previewSelected, setPreviewSelected] = useState(false);
@@ -201,23 +145,22 @@ export function App() {
     return (
       <div className="eventlist">
         {ids.map((id) => {
-          const [title, type, day, time, city, topic] = events[id];
+          const event = events[id];
+          const { title, type, startDate, topic } = event;
           return (
             <article className="event" key={id}>
               <button className="row" onClick={() => setDetail(id)}>
                 <span className={'date shade' + (id % 3)}>
-                  {day}
-                  <small>дек</small>
+                  {Number(startDate.slice(-2))}
+                  <small>фев</small>
                 </span>
                 <span className="eventcopy">
                   <small>{type}</small>
                   <strong>{title}</strong>
                   <span className="meta">
+                    <span>{formatEventDate(event)}</span>
                     <span>
-                      <Clock /> {time}
-                    </span>
-                    <span>
-                      <MapPin /> {city}
+                      <MapPin /> {formatLocation(event)}
                     </span>
                   </span>
                 </span>
@@ -243,25 +186,25 @@ export function App() {
       <div className="agenda">
         <div className="week">
           <div className="between">
-            <strong>Декабрь</strong>
+            <strong>Февраль</strong>
             <button aria-pressed={date === null} onClick={() => setDate(null)}>
               Все даты
             </button>
           </div>
           <div className="days">
-            {events.map(([, , day], i) => (
+            {calendarDates.map((day) => (
               <button
                 key={day}
                 aria-pressed={date === day}
                 onClick={() => setDate(date === day ? null : day)}
               >
-                {weekdays[i]}
-                <strong>{day}</strong>
+                {weekday.format(new Date(day))}
+                <strong>{Number(day.slice(-2))}</strong>
               </button>
             ))}
           </div>
         </div>
-        {list(ids.filter((id) => date === null || events[id][2] === date))}
+        {list(ids.filter((id) => date === null || events[id].startDate === date))}
       </div>
     );
   }
@@ -423,10 +366,11 @@ export function App() {
               Подберу мероприятия по твоим интересам
             </p>
             <button className="paper example" onClick={() => setPreviewSelected(true)}>
-              <small>{events[0][1]}</small>
-              <h2>{events[0][0]}</h2>18 декабря, 18:30
+              <small>{welcomeEvent.type}</small>
+              <h2>{welcomeEvent.title}</h2>
+              {formatEventDate(welcomeEvent)}
               <br />
-              Санкт-Петербург
+              {formatLocation(welcomeEvent)}
             </button>
             {previewSelected && <p>Открою это событие после настройки фильтров</p>}
           </>
@@ -457,7 +401,7 @@ export function App() {
             else {
               setFilters(draft);
               go(1);
-              if (previewSelected) setDetail(0);
+              if (previewSelected) setDetail(events.indexOf(welcomeEvent));
             }
           }}
         >
@@ -584,8 +528,12 @@ export function App() {
                   </div>
                   {agenda(
                     events.flatMap((item, i) =>
-                      item.join(' ').toLowerCase().includes(query.toLowerCase()) &&
-                      (!online || item[4] === 'Онлайн')
+                      Object.values(item)
+                        .filter((value) => typeof value === 'string')
+                        .join(' ')
+                        .toLowerCase()
+                        .includes(query.trim().toLowerCase()) &&
+                      (!online || item.online)
                         ? [i]
                         : [],
                     ),
@@ -656,29 +604,23 @@ export function App() {
                       <Artwork id={detail} />
                     </div>
                     <small>
-                      {event[1]} / {event[5]}
+                      {event.type} / {event.topic}
                     </small>
-                    <h2>{event[0]}</h2>
+                    <h2>{event.title}</h2>
                     <p>
-                      <CalendarDays /> {event[2]} декабря, {event[3]}
+                      <CalendarDays /> {formatEventDate(event)}
                     </p>
                     <p>
-                      <MapPin /> {event[4]}
+                      <MapPin /> {formatLocation(event)}
                     </p>
-                    <p>{event[6]}</p>
+                    <p>{event.description}</p>
                     <button className="action" onClick={() => toggle(setSaved, detail)}>
                       <Bookmark />
                       {saved.includes(detail) ? 'Убрать из сохранённых' : 'Сохранить'}
                     </button>
-                    <button
-                      className="link"
-                      onClick={() => {
-                        setDetail(null);
-                        setDialog('Регистрация');
-                      }}
-                    >
-                      Регистрация <ArrowUpRight />
-                    </button>
+                    <a className="link" href={event.url} target="_blank" rel="noopener noreferrer">
+                      Сайт мероприятия <ArrowUpRight />
+                    </a>
                   </>
                 ) : (
                   <>

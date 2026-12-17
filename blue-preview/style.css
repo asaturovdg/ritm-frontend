@@ -917,7 +917,7 @@ main {
 }
 .days {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 3px;
 }
 .days button {
@@ -1297,4 +1297,14 @@ main {
   .stage:not(.mode0) .meta {
     font-size: 11px;
   }
+}
+
+.modal a.link {
+  display: inline-flex;
+  margin-block: 0 8px;
+  text-decoration: none;
+}
+
+.meta span {
+  white-space: normal;
 }
