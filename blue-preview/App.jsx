@@ -83,8 +83,7 @@ export function App({ catalog, accountAction, userData }) {
   const events = catalog?.events ?? sampleEvents;
   const collections = catalog?.collections ?? sampleCollections;
   const eventIds = catalog?.eventIds ?? sampleEvents.map((_, i) => i);
-  const welcomeId = catalog ? catalog.welcomeId : 2;
-  const welcomeEvent = events[welcomeId];
+  const welcomeIds = catalog?.welcomeIds ?? [2, 0, 1];
   const recommendedIds = catalog?.recommendedIds ?? [0, 1, 2];
   const calendarDates = [...new Set(eventIds.map((id) => events[id].startDate).filter(Boolean))].slice(0, 5);
   const params = new URLSearchParams(location.search);
@@ -107,7 +106,8 @@ export function App({ catalog, accountAction, userData }) {
   const [myCollections, setMyCollections] = useState(catalog?.personalIds ?? [1]);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(filters);
-  const [previewSelected, setPreviewSelected] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState(null);
+  const previewSelected = selectedEventId !== null;
   const [narrow, setNarrow] = useState(innerWidth < 850);
   const scroll = useRef(null);
   const device = mode === -1 ? Number(narrow) : mode;
@@ -136,7 +136,7 @@ export function App({ catalog, accountAction, userData }) {
     setOnline(false);
     setStep(0);
     setDraft(filters);
-    setPreviewSelected(false);
+    setSelectedEventId(null);
   }
   function list(ids) {
     return (
@@ -381,20 +381,21 @@ export function App({ catalog, accountAction, userData }) {
           <section className="rp-screen" id={`rp-screen-${step}`} key={step}>
             {step === 0 ? (
               <WelcomeContent
-                event={
-                  welcomeEvent && {
-                    id: welcomeId,
-                    title: welcomeEvent.title,
-                    event_type: welcomeEvent.type ? [welcomeEvent.type] : [],
-                    start_date: welcomeEvent.startDate,
-                    start_time: welcomeEvent.time,
-                    city: [formatLocation(welcomeEvent)].filter(Boolean),
-                    participation_type: welcomeEvent.participation,
-                    track: welcomeEvent.topic ? welcomeEvent.topic.split(', ') : [],
-                  }
-                }
-                selected={previewSelected}
-                onSelect={() => setPreviewSelected(true)}
+                events={welcomeIds.map((id) => {
+                  const event = events[id];
+                  return {
+                    id,
+                    title: event.title,
+                    event_type: event.type ? [event.type] : [],
+                    start_date: event.startDate,
+                    start_time: event.time,
+                    city: [formatLocation(event)].filter(Boolean),
+                    participation_type: event.participation,
+                    track: event.topic ? event.topic.split(', ') : [],
+                  };
+                })}
+                selectedEventId={selectedEventId}
+                onSelect={setSelectedEventId}
                 winterEnabled
               />
             ) : (
@@ -477,7 +478,7 @@ export function App({ catalog, accountAction, userData }) {
               else {
                 setFilters(draft);
                 go(1);
-                if (previewSelected) setDetail(welcomeId);
+                if (previewSelected) setDetail(selectedEventId);
               }
             }}
           >

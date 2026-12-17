@@ -18,22 +18,22 @@ import { subscribeBackButton } from '../platform/backButton.js';
 
 const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?', 'Всё в твоём календаре'];
 
-function useWelcomeEvent(token) {
-  const [event, setEvent] = useState(null);
+function useWelcomeEvents(token) {
+  const [events, setEvents] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
     const now = new Date();
     const today = format(now, 'yyyy-MM-dd');
     const periodEnd = format(addMonths(now, 3), 'yyyy-MM-dd');
-    const query = new URLSearchParams({ city: 'Санкт-Петербург', date_from: today, date_to: periodEnd, limit: '1', sort: 'importance' });
+    const query = new URLSearchParams({ city: 'Санкт-Петербург', date_from: today, date_to: periodEnd, limit: '3', sort: 'importance' });
     fetch(`https://ritmevents.ru/api/v1/events?${query}`, {
       headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
     }).then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted) setEvent(data?.items?.[0] ?? null); })
+      .then(data => { if (!controller.signal.aborted) setEvents(data?.items?.slice(0, 3) ?? []); })
       .catch(() => { /* Welcome still works when the preview cannot load. */ });
     return () => controller.abort();
   }, [token]);
-  return event;
+  return events;
 }
 
 export default function OnboardingRoute() {
@@ -74,7 +74,7 @@ function Onboarding({ returnTo }) {
   const { filters, saveFiltersConfirmed } = useUserFilters();
   const { markComplete } = useOnboardingBeta();
   const reduced = useReducedMotion();
-  const welcomeEvent = useWelcomeEvent(token);
+  const welcomeEvents = useWelcomeEvents(token);
   const { enabled: winterEnabled } = useWinterTheme();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const openPreview = selectedEventId != null;
@@ -152,8 +152,8 @@ function Onboarding({ returnTo }) {
       <AnimatePresence mode="wait" initial={false} custom={direction}>
         <Motion.section key={step} id={`rp-screen-${step}`} className="rp-screen" custom={direction} variants={variants} initial="initial" animate="enter" exit="exit" transition={{ duration: reduced ? 0 : 0.22, ease: [0.25, 0.46, 0.45, 0.94] }} onAnimationComplete={state => { if (state === 'enter') { transitioningRef.current = false; setTransitioning(false); bodyRef.current?.scrollTo?.(0, 0); headingRef.current?.focus({ preventScroll: true }); } }}>
           {step === 0 ? <>
-            <WelcomeContent event={welcomeEvent} selected={openPreview && selectedEventId === welcomeEvent?.id}
-              headingRef={headingRef} winterEnabled={winterEnabled} onSelect={() => setSelectedEventId(welcomeEvent.id)} />
+            <WelcomeContent events={welcomeEvents} selectedEventId={selectedEventId}
+              headingRef={headingRef} winterEnabled={winterEnabled} onSelect={setSelectedEventId} />
           </> : <>
             {step !== 2 && <span className="rp-kicker">{['', 'Интересы', '', 'Форматы', 'Последний штрих'][step]}</span>}
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>

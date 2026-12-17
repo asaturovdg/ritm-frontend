@@ -1,91 +1,9 @@
-import { useId } from 'react';
-import { ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
-import WinterCardMark from '../components/WinterCardMark.jsx';
+import { useState } from 'react';
+import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Users } from 'lucide-react';
+import SnowOrnament from './SnowOrnament.jsx';
 
-const flakes = [
-  [10, 23, 0.42, 12],
-  [32, 63, 0.57, 34],
-  [46, 10, 0.31, 16],
-  [58, 89, 0.41, 5],
-  [73, 43, 0.48, 28],
-  [94, 72, 0.29, 22],
-  [113, 15, 0.55, 16],
-  [121, 55, 0.32, 45],
-  [137, 87, 0.59, 9],
-  [157, 36, 0.44, 40],
-  [177, 69, 0.34, 28],
-  [190, 10, 0.35, 18],
-  [204, 48, 0.6, 21],
-  [219, 92, 0.37, 42],
-  [232, 24, 0.45, 37],
-  [250, 69, 0.5, 17],
-  [270, 44, 0.31, 4],
-  [277, 95, 0.33, 54],
-  [293, 13, 0.52, 12],
-  [306, 68, 0.64, 32],
-  [325, 29, 0.39, 49],
-  [340, 92, 0.45, 30],
-  [355, 54, 0.49, 7],
-  [370, 14, 0.32, 48],
-  [382, 77, 0.44, 21],
-];
-const spark = 'M0 -6Q.8 -.8 6 0Q.8 .8 0 6Q-.8 .8 -6 0Q-.8 -.8 0 -6Z';
-
-function SnowOrnament() {
-  const id = useId();
-  const flakeId = id + '-flake';
-  const tileId = id + '-tile';
-  const upperId = id + '-upper';
-  const lowerId = id + '-lower';
-
-  return (
-    <div className="rp-welcome-snow" aria-hidden="true">
-      <svg className="rp-welcome-snow-track" focusable="false">
-        <defs>
-          <g id={flakeId} fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">
-            {[0, 60, 120, 180, 240, 300].map((angle) => (
-              <path
-                key={angle}
-                transform={`rotate(${angle})`}
-                d="M0 0V-21M0-12l-5-5m5 5 5-5M0-6l-3.5-3.5M0-6l3.5-3.5"
-              />
-            ))}
-          </g>
-          <g id={tileId}>
-            {flakes.map(([x, y, size, angle]) => (
-              <use
-                key={x}
-                href={`#${flakeId}`}
-                transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}
-              />
-            ))}
-            <g fill="currentColor" opacity=".58">
-              <path d={spark} transform="translate(118 86) scale(.5)" />
-              <path d={spark} transform="translate(260 38) scale(.5)" />
-              <path d={spark} transform="translate(332 64) scale(.4)" />
-            </g>
-          </g>
-          <pattern
-            id={upperId}
-            width="390"
-            height="112"
-            patternUnits="userSpaceOnUse"
-            patternTransform="translate(-128 0)"
-          >
-            <use href={`#${tileId}`} />
-          </pattern>
-          <pattern id={lowerId} y="112" width="390" height="112" patternUnits="userSpaceOnUse">
-            <use href={`#${tileId}`} />
-          </pattern>
-        </defs>
-        <rect width="100%" height="112" fill={`url(#${upperId})`} />
-        <rect y="112" width="100%" height="112" fill={`url(#${lowerId})`} />
-      </svg>
-    </div>
-  );
-}
-
-function EventPreview({ event, selected, onSelect, winterEnabled }) {
+function EventPreview({ event, selected, onSelect }) {
   if (!event)
     return (
       <div className="onboarding-intro-benefits">
@@ -106,10 +24,7 @@ function EventPreview({ event, selected, onSelect, winterEnabled }) {
     <>
       <div className="rp-welcome-events">
         <article className="rp-event" aria-label="Пример реального мероприятия">
-          <p className="rp-event-kind">
-            {event.event_type?.join(', ')}
-            {winterEnabled && <WinterCardMark />}
-          </p>
+          <p className="rp-event-kind">{event.event_type?.join(', ')}</p>
           <h2>{event.title}</h2>
           <div className="rp-event-meta">
             {event.start_date && (
@@ -170,23 +85,89 @@ function EventPreview({ event, selected, onSelect, winterEnabled }) {
   );
 }
 
-export default function WelcomeContent({ event, selected, onSelect, headingRef, winterEnabled }) {
+const cardVariants = {
+  enter: (direction) => ({ opacity: 0, x: direction * 24, scale: 0.98 }),
+  active: { opacity: 1, x: 0, scale: 1 },
+  exit: (direction) => ({ opacity: 0, x: direction * -16, scale: 0.98 }),
+};
+
+function WelcomeEvents({ events, selectedEventId, onSelect }) {
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const reduced = useReducedMotion();
+  const activeIndex = index < events.length ? index : 0;
+  const event = events[activeIndex];
+
+  function move(delta) {
+    setDirection(delta);
+    setIndex((activeIndex + delta + events.length) % events.length);
+  }
+
+  return (
+    <div className="rp-welcome-carousel">
+      {events.length > 1 && (
+        <div className="rp-welcome-controls" role="group" aria-label="Переключить мероприятие">
+          <button
+            type="button"
+            className="rp-icon"
+            aria-label="Предыдущее мероприятие"
+            onClick={() => move(-1)}
+          >
+            <ChevronLeft />
+          </button>
+          <span aria-live="polite">
+            {activeIndex + 1} из {events.length}
+          </span>
+          <button
+            type="button"
+            className="rp-icon"
+            aria-label="Следующее мероприятие"
+            onClick={() => move(1)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      )}
+      <AnimatePresence mode="wait" initial={false} custom={reduced ? 0 : direction}>
+        <Motion.div
+          key={event?.id ?? 'empty'}
+          custom={reduced ? 0 : direction}
+          variants={cardVariants}
+          initial="enter"
+          animate="active"
+          exit="exit"
+          transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <EventPreview
+            event={event}
+            selected={event != null && selectedEventId === event.id}
+            onSelect={() => onSelect(event.id)}
+          />
+        </Motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export default function WelcomeContent({ events, selectedEventId, onSelect, headingRef, winterEnabled }) {
   return (
     <>
       {winterEnabled && <SnowOrnament />}
       <div className="rp-welcome-content">
-        <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
-        <h1 ref={headingRef} tabIndex={-1}>
-          А куда
-          <br />
-          <span className="rp-highlight">пойдём?</span>
-        </h1>
-        <p className="rp-intro">
-          За новыми идеями? За полезными знакомствами?
-          <br />
-          Подберу мероприятия по твоим интересам
-        </p>
-        <EventPreview event={event} selected={selected} onSelect={onSelect} winterEnabled={winterEnabled} />
+        <div className="rp-welcome-copy">
+          <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
+          <h1 ref={headingRef} tabIndex={-1}>
+            А куда
+            <br />
+            <span className="rp-highlight">пойдём?</span>
+          </h1>
+          <p className="rp-intro">
+            За новыми идеями? За полезными знакомствами?
+            <br />
+            Подберу мероприятия по твоим интересам
+          </p>
+        </div>
+        <WelcomeEvents events={events} selectedEventId={selectedEventId} onSelect={onSelect} />
       </div>
     </>
   );

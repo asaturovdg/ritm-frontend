@@ -27,7 +27,7 @@ export async function loadCatalog(token, userId, signal) {
   const welcomeQuery = new URLSearchParams({
     ...period,
     city: 'Санкт-Петербург',
-    limit: '1',
+    limit: '3',
     sort: 'importance',
   });
   const [catalog, featured, personal, welcome] = await Promise.all([
@@ -64,7 +64,7 @@ export async function loadCatalog(token, userId, signal) {
   }
 
   const eventIds = indexEvents(catalog.items);
-  const [welcomeId] = indexEvents(welcome.items);
+  const welcomeIds = indexEvents(welcome.items).slice(0, 3);
   const recommendations = [
     ['Что-то для тебя', featured.for_you],
     ['Главное за месяц', featured.top_month],
@@ -79,7 +79,7 @@ export async function loadCatalog(token, userId, signal) {
   return {
     events,
     eventIds,
-    welcomeId,
+    welcomeIds,
     collections: [...recommendations, ...personalCollections],
     recommendedIds: recommendations.map((_, i) => i),
     personalIds: personalCollections.map((_, i) => recommendations.length + i),
