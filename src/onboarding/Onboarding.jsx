@@ -5,7 +5,7 @@ import { addMonths, format } from 'date-fns';
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
-import WinterCardMark from '../components/WinterCardMark.jsx';
+import SnowOrnament from './SnowOrnament.jsx';
 import { useWinterTheme } from '../components/winterTheme.js';
 import { isUITester } from '../data/featureFlags.js';
 import { useOnboardingBeta } from './context.js';
@@ -37,10 +37,9 @@ function useWelcomeEvent(token) {
 }
 
 function EventPreview({ event, selected, onSelect }) {
-  const { enabled: winterEnabled } = useWinterTheme();
   if (!event) return <div className="onboarding-intro-benefits"><span><CalendarDays />Лекции, встречи, мастер-классы</span><span><MapPin />В твоём городе и онлайн</span><span><Users />По твоим интересам</span></div>;
   return <><div className="rp-welcome-events"><article className="rp-event" aria-label="Пример реального мероприятия">
-    <p className="rp-event-kind">{event.event_type?.join(', ')}{winterEnabled && <WinterCardMark />}</p><h2>{event.title}</h2>
+    <p className="rp-event-kind">{event.event_type?.join(', ')}</p><h2>{event.title}</h2>
     <div className="rp-event-meta">
       {event.start_date && <span><CalendarDays aria-hidden="true" />{event.start_date.split('-').reverse().join('.')}{event.start_time && `, ${event.start_time.slice(0, 5)}`}</span>}
       {event.city?.length > 0 && <span><MapPin aria-hidden="true" />{event.city.join(', ')}</span>}
@@ -102,6 +101,7 @@ function Onboarding({ returnTo }) {
   const { markComplete } = useOnboardingBeta();
   const reduced = useReducedMotion();
   const welcomeEvent = useWelcomeEvent(token);
+  const { enabled: winterEnabled } = useWinterTheme();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const openPreview = selectedEventId != null;
   const [draft, setDraft] = useState(() => createDraft(filters));
@@ -168,6 +168,7 @@ function Onboarding({ returnTo }) {
   };
 
   return <div className={`onboarding${step === 0 ? ' rp-welcome' : step === 2 ? ' onboarding--cities' : ''}`} aria-busy={saving}>
+    {step === 0 && winterEnabled && <SnowOrnament />}
     <header className="rp-header">
       {step > 0 && <button type="button" className="rp-icon" aria-label="Предыдущий шаг" onClick={back} disabled={saving || transitioning}><ArrowLeft /></button>}
       <span className="rp-brand">рИТм</span>
