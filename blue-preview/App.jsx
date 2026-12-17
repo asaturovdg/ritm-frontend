@@ -36,7 +36,7 @@ import '../src/onboarding/fonts.css';
 import '../src/onboarding/Onboarding.css';
 import '../src/pages/Profile/BlueProfile.css';
 import Artwork from './Artwork.jsx';
-import { events, formatEventDate, formatLocation } from './events.js';
+import { events as sampleEvents, formatEventDate, formatLocation } from './events.js';
 import './style.css';
 
 const pages = [
@@ -52,14 +52,12 @@ const modes = [
   ['Мобильный', Smartphone],
   ['Мини-апп', Send],
 ];
-const collections = [
+const sampleCollections = [
   ['В Санкт-Петербурге', [0, 1, 2]],
   ['Дизайн и редактура', [3, 4]],
   ['Можно онлайн', [3, 4]],
 ];
-const calendarDates = [...new Set(events.map((event) => event.startDate))];
 const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', timeZone: 'UTC' });
-const welcomeEvent = events[2];
 const initialFilters = {
   categories: [...INTEREST_GROUPS[0].topics, ...INTEREST_GROUPS[4].topics],
   cities: ['Санкт-Петербург', 'Онлайн'],
@@ -89,14 +87,21 @@ function Tabs({ items, value, select }) {
   );
 }
 
-export function App() {
+export function App({ catalog, accountAction }) {
+  const events = catalog?.events ?? sampleEvents;
+  const collections = catalog?.collections ?? sampleCollections;
+  const eventIds = catalog?.eventIds ?? sampleEvents.map((_, i) => i);
+  const welcomeId = catalog ? catalog.welcomeId : 2;
+  const welcomeEvent = events[welcomeId];
+  const recommendedIds = catalog?.recommendedIds ?? [0, 1, 2];
+  const calendarDates = [...new Set(eventIds.map((id) => events[id].startDate).filter(Boolean))].slice(0, 5);
   const params = new URLSearchParams(location.search);
   const [mode, setMode] = useState(['desktop', 'mobile', 'mini'].indexOf(params.get('mode')));
   const requestedPage = Number(params.get('page'));
   const [page, setPage] = useState(pages[requestedPage] ? requestedPage : 0);
   const [tab, setTab] = useState(0);
   const [filters, setFilters] = useState(initialFilters);
-  const [saved, setSaved] = useState([1, 3]);
+  const [saved, setSaved] = useState(catalog ? [] : [1, 3]);
   const [date, setDate] = useState(null);
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState(false);
@@ -107,7 +112,7 @@ export function App() {
   const [calendars, setCalendars] = useState(['Google']);
   const [requests, setRequests] = useState(['Лаборатория городской среды']);
   const [review, setReview] = useState(['Зимний фестиваль науки', 'Школа молодых кураторов']);
-  const [myCollections, setMyCollections] = useState([1]);
+  const [myCollections, setMyCollections] = useState(catalog?.personalIds ?? [1]);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(filters);
   const [previewSelected, setPreviewSelected] = useState(false);
@@ -151,14 +156,23 @@ export function App() {
             <article className="event" key={id}>
               <button className="row" onClick={() => setDetail(id)}>
                 <span className={'date shade' + (id % 3)}>
-                  {Number(startDate.slice(-2))}
-                  <small>фев</small>
+                  {startDate ? Number(startDate.slice(-2)) : '—'}
+                  {startDate && (
+                    <small>
+                      {new Intl.DateTimeFormat('ru-RU', { month: 'short', timeZone: 'UTC' })
+                        .format(new Date(startDate))
+                        .replace('.', '')}
+                    </small>
+                  )}
                 </span>
                 <span className="eventcopy">
                   <small>{type}</small>
                   <strong>{title}</strong>
                   <span className="meta">
-                    <span>{formatEventDate(event)}</span>
+                    <span>
+                      {formatEventDate(event)}
+                      {event.time && `, ${event.time}`}
+                    </span>
                     <span>
                       <MapPin /> {formatLocation(event)}
                     </span>
@@ -186,7 +200,7 @@ export function App() {
       <div className="agenda">
         <div className="week">
           <div className="between">
-            <strong>Февраль</strong>
+            <strong>Даты</strong>
             <button aria-pressed={date === null} onClick={() => setDate(null)}>
               Все даты
             </button>
@@ -199,7 +213,13 @@ export function App() {
                 onClick={() => setDate(date === day ? null : day)}
               >
                 {weekday.format(new Date(day))}
-                <strong>{Number(day.slice(-2))}</strong>
+                <strong>
+                  {new Intl.DateTimeFormat('ru-RU', {
+                    day: 'numeric',
+                    month: 'numeric',
+                    timeZone: 'UTC',
+                  }).format(new Date(day))}
+                </strong>
               </button>
             ))}
           </div>
@@ -218,9 +238,11 @@ export function App() {
           </button>
           <h1>{collections[collection][0]}</h1>
           {list(collections[collection][1])}
-          <button className="action" onClick={() => toggle(setMyCollections, collection)}>
-            {myCollections.includes(collection) ? 'Убрать из моих' : 'Добавить в мои'}
-          </button>
+          {!catalog && (
+            <button className="action" onClick={() => toggle(setMyCollections, collection)}>
+              {myCollections.includes(collection) ? 'Убрать из моих' : 'Добавить в мои'}
+            </button>
+          )}
         </>
       );
     return (
@@ -234,7 +256,7 @@ export function App() {
         </div>
         <Tabs items={['Для тебя', 'Мои подборки']} value={tab} select={setTab} />
         <div className="covers">
-          {(tab ? myCollections : [0, 1, 2]).map((id) => (
+          {(tab ? myCollections : recommendedIds).map((id) => (
             <button key={id} className={'cover shade' + (id % 3)} onClick={() => setCollection(id)}>
               <Artwork id={id} />
               <ArrowUpRight />
@@ -243,16 +265,15 @@ export function App() {
             </button>
           ))}
         </div>
-        {tab === 1 && !myCollections.length && (
-          <p>Открой подборку во вкладке «Для тебя» и добавь её в свои</p>
-        )}
+        {tab === 1 && !myCollections.length && <p>Пока нет своих подборок</p>}
+        {!tab && !recommendedIds.length && <p>Пока нет рекомендаций</p>}
         <div className="between">
           <h2>{tab ? 'Сохранённые мероприятия' : 'Ближайшие мероприятия'}</h2>
           <button className="link" onClick={() => go(1)}>
             Все <ChevronRight />
           </button>
         </div>
-        {tab ? list(saved) : agenda(events.map((_, i) => i))}
+        {tab ? list(saved) : agenda(eventIds)}
       </>
     );
   }
@@ -365,13 +386,15 @@ export function App() {
               <br />
               Подберу мероприятия по твоим интересам
             </p>
-            <button className="paper example" onClick={() => setPreviewSelected(true)}>
-              <small>{welcomeEvent.type}</small>
-              <h2>{welcomeEvent.title}</h2>
-              {formatEventDate(welcomeEvent)}
-              <br />
-              {formatLocation(welcomeEvent)}
-            </button>
+            {welcomeEvent && (
+              <button className="paper example" onClick={() => setPreviewSelected(true)}>
+                <small>{welcomeEvent.type}</small>
+                <h2>{welcomeEvent.title}</h2>
+                {formatEventDate(welcomeEvent)}
+                <br />
+                {formatLocation(welcomeEvent)}
+              </button>
+            )}
             {previewSelected && <p>Открою это событие после настройки фильтров</p>}
           </>
         ) : (
@@ -401,7 +424,7 @@ export function App() {
             else {
               setFilters(draft);
               go(1);
-              if (previewSelected) setDetail(events.indexOf(welcomeEvent));
+              if (previewSelected) setDetail(welcomeId);
             }
           }}
         >
@@ -454,6 +477,9 @@ export function App() {
             </button>
           ))}
         </div>
+        <button className="catalog-account" onClick={accountAction}>
+          {catalog ? 'Выйти' : 'Войти в рИТм'}
+        </button>
         <select aria-label="Экран" value={page} onChange={(e) => go(+e.target.value)}>
           {pages.map(([label], i) => (
             <option key={label} value={i}>
@@ -527,16 +553,16 @@ export function App() {
                     </button>
                   </div>
                   {agenda(
-                    events.flatMap((item, i) =>
+                    eventIds.filter((id) => {
+                      const item = events[id];
+                      return;
                       Object.values(item)
                         .filter((value) => typeof value === 'string')
                         .join(' ')
                         .toLowerCase()
                         .includes(query.trim().toLowerCase()) &&
-                      (!online || item.online)
-                        ? [i]
-                        : [],
-                    ),
+                        (!online || item.online);
+                    }),
                   )}
                 </>
               )}
@@ -609,6 +635,7 @@ export function App() {
                     <h2>{event.title}</h2>
                     <p>
                       <CalendarDays /> {formatEventDate(event)}
+                      {event.time && `, ${event.time}`}
                     </p>
                     <p>
                       <MapPin /> {formatLocation(event)}
@@ -618,9 +645,11 @@ export function App() {
                       <Bookmark />
                       {saved.includes(detail) ? 'Убрать из сохранённых' : 'Сохранить'}
                     </button>
-                    <a className="link" href={event.url} target="_blank" rel="noopener noreferrer">
-                      Сайт мероприятия <ArrowUpRight />
-                    </a>
+                    {event.url && (
+                      <a className="link" href={event.url} target="_blank" rel="noopener noreferrer">
+                        Сайт мероприятия <ArrowUpRight />
+                      </a>
+                    )}
                   </>
                 ) : (
                   <>

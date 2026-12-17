@@ -1308,3 +1308,50 @@ main {
 .meta span {
   white-space: normal;
 }
+
+.preview-login {
+  padding: 32px 20px;
+  min-height: 100dvh;
+  background: var(--brand);
+  color: white;
+}
+.preview-login form {
+  max-width: 440px;
+  margin: 0 auto;
+}
+.preview-login p {
+  margin-block: 12px;
+}
+.preview-login a {
+  color: var(--mint);
+}
+.preview-login input {
+  color: var(--deep);
+}
+.preview-login .action {
+  margin-inline-end: 8px;
+}
+.tools .catalog-account {
+  white-space: nowrap;
+  color: var(--brand);
+}
+@media (max-width: 500px) {
+  .tools .catalog-account {
+    padding-inline: 5px;
+  }
+  .tools select {
+    max-width: 36vw;
+  }
+}
+
+@media (max-width: 500px) {
+  .tools > div {
+    margin-inline: 0;
+  }
+  .tools > div > button {
+    padding-inline: 9px;
+  }
+  .tools select {
+    min-width: 0;
+  }
+}

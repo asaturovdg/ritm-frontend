@@ -64,6 +64,7 @@ const fullDate = new Intl.DateTimeFormat('ru-RU', {
 });
 
 export function formatEventDate({ startDate, endDate }) {
+  if (!startDate) return 'Дата уточняется';
   const start = new Date(startDate);
   const end = endDate ? new Date(endDate) : start;
   return fullDate.formatRange(start, end);
