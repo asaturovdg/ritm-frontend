@@ -233,36 +233,27 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   isolation: isolate;
   overflow: hidden;
 }
+.onboarding.rp-welcome:has(.rp-welcome-snow) #rp-screen-0 h1 {
+  text-shadow: 0 0 3px #1032a1, 0 0 8px #1032a1;
+}
 .rp-welcome-snow {
   position: absolute;
   inset: 0 0 auto;
-  height: 355px;
-  max-height: 65%;
+  height: 224px;
   overflow: hidden;
   pointer-events: none;
   z-index: -1;
   color: #fff;
-  mask-image: linear-gradient(black, #0009 48%, transparent);
 }
-.rp-welcome-snow-track {
-  display: flex;
-  width: 200%;
-  height: 100%;
-  animation: rp-welcome-drift 32s linear infinite;
-}
-.rp-welcome-snow-tile {
-  position: relative;
-  width: 50%;
-  height: 100%;
-  flex: none;
-}
-.rp-welcome-snow-tile svg {
-  position: absolute;
+.onboarding .rp-welcome-snow-track {
+  display: block;
+  width: calc(100% + 390px);
+  height: 224px;
+  animation: rp-welcome-drift 32s linear infinite reverse;
 }
 @keyframes rp-welcome-drift {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+  to { transform: translateX(-390px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rp-welcome-snow-track { animation: none; }
+  .onboarding .rp-welcome-snow-track { animation: none; }
 }
