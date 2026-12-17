@@ -4,7 +4,7 @@ import { App } from './App.jsx';
 import { api, loadCatalog } from './catalog.js';
 
 export function Preview() {
-  const { token, userId, isCheckingAuth } = useAuth();
+  const { token, userId, userData, isCheckingAuth } = useAuth();
   const [login, setLogin] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -106,5 +106,7 @@ export function Preview() {
       </main>
     );
   }
-  return <App catalog={catalog} accountAction={catalog ? signOut : () => setLogin(true)} />;
+  return (
+    <App userData={userData} catalog={catalog} accountAction={catalog ? signOut : () => setLogin(true)} />
+  );
 }

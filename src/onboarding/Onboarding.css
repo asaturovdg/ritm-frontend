@@ -227,3 +227,42 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 :is(.onboarding, .profile-filter-picker) .rp-groups--compact .rp-group-icon { width: 30px; height: 30px; border-radius: 9px; }
 :is(.onboarding, .profile-filter-picker) .rp-groups--compact .rp-group-icon svg { width: 20px; height: 20px; }
 :is(.onboarding, .profile-filter-picker) .rp-groups--compact .rp-group:last-child { grid-column: 1 / -1; }
+
+.onboarding.rp-welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.rp-welcome-snow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 355px;
+  max-height: 65%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  color: #fff;
+  mask-image: linear-gradient(black, #0009 48%, transparent);
+}
+.rp-welcome-snow-track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  animation: rp-welcome-drift 32s linear infinite;
+}
+.rp-welcome-snow-tile {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  flex: none;
+}
+.rp-welcome-snow-tile svg {
+  position: absolute;
+}
+@keyframes rp-welcome-drift {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-welcome-snow-track { animation: none; }
+}

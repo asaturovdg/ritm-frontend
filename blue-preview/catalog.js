@@ -53,6 +53,7 @@ export async function loadCatalog(token, userId, signal) {
           time: item.start_time?.slice(0, 5),
           city: cities.filter((city) => city !== 'Онлайн').join(', '),
           online: cities.includes('Онлайн'),
+          participation: item.participation_type,
           topic: item.track?.join(', '),
           description: item.description,
           url: externalUrl(item.event_url) || externalUrl(item.registration_url),

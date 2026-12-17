@@ -206,7 +206,7 @@ aside button[aria-current] {
 .person {
   margin-top: auto;
 }
-.person span {
+.person .profile-user-badge__avatar {
   background: #c6daff;
   color: var(--deep);
   border-radius: 50%;
@@ -327,26 +327,6 @@ h2 {
 }
 .cover span {
   font-size: 14px;
-}
-.art {
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  top: -15%;
-  left: 10%;
-  width: 65%;
-  height: 75%;
-  transform: rotate(-25deg);
-}
-.art i {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  border: 1.8px solid var(--ink);
-  height: 98%;
-  width: 42%;
-  border-radius: 100%;
-  transform: rotate(calc(var(--i) * 6.43deg));
 }
 .link,
 .back,
@@ -627,43 +607,6 @@ input[type='checkbox'] {
 .mode0 .profile-filter-title {
   font-size: 23px;
 }
-.welcome {
-  max-width: 760px;
-  margin: auto;
-}
-.welcome .action {
-  width: 100%;
-}
-.welcome p {
-  line-height: 1.6;
-}
-.intro {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: 38px 0 24px;
-}
-.intro h1 {
-  font-size: clamp(50px, 6vw, 84px);
-}
-.intro em {
-  font-style: normal;
-  color: var(--mint);
-}
-.intro .art {
-  --ink: var(--mint);
-  left: 54%;
-  top: 5%;
-  height: 90%;
-  width: 40%;
-}
-.example {
-  width: 100%;
-  margin: 28px 0 16px;
-  text-align: left;
-  transform: rotate(-1deg);
-  box-shadow: 5px 6px var(--mint);
-}
 .stage:not(.mode0) .shell {
   width: min(100%, 414px);
   flex-direction: column;
@@ -702,14 +645,11 @@ input[type='checkbox'] {
 .stage:not(.mode0) .content {
   padding: 22px 15px 30px;
 }
-.stage:not(.mode0) h1 {
+.stage:not(.mode0) .content:not(.onboarding-content) h1 {
   font-size: 30px;
 }
-.stage:not(.mode0) h2 {
+.stage:not(.mode0) .content:not(.onboarding-content) h2 {
   font-size: 20px;
-}
-.stage:not(.mode0) .intro h1 {
-  font-size: 45px;
 }
 .stage:not(.mode0) .tabs {
   gap: 16px;
@@ -772,9 +712,6 @@ input[type='checkbox'] {
 }
 .stage:not(.mode0) .paper {
   padding: 18px;
-}
-.stage:not(.mode0) .welcome p {
-  font-size: 13px;
 }
 .stage:not(.mode0) .search {
   font-size: 13px;
@@ -1354,4 +1291,45 @@ main {
   .tools select {
     min-width: 0;
   }
+}
+
+.person .profile-user-badge {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.person .profile-user-badge__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.person .profile-user-badge__avatar {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.person .profile-user-badge__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.webbar .profile-user-badge__name {
+  display: none;
+}
+.stage .content.onboarding-content {
+  height: 100%;
+  padding: 0;
+}
+.mode0 .preview-onboarding {
+  max-width: 460px;
+  margin-inline: auto;
+}
+.preview-onboarding .rp-preview-select {
+  background: transparent;
+}
+.preview-onboarding .rp-cta {
+  display: flex;
 }

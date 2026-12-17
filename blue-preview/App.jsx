@@ -36,6 +36,8 @@ import '../src/onboarding/fonts.css';
 import '../src/onboarding/Onboarding.css';
 import '../src/pages/Profile/BlueProfile.css';
 import Artwork from './Artwork.jsx';
+import WelcomeContent from '../src/onboarding/WelcomeContent.jsx';
+import { ProfileUserBadge } from '../src/pages/Profile/ProfileUserBadge.jsx';
 import { events as sampleEvents, formatEventDate, formatLocation } from './events.js';
 import './style.css';
 
@@ -65,16 +67,6 @@ const initialFilters = {
   participationTypes: ['Слушатель'],
 };
 
-function Pattern({ variant }) {
-  return (
-    <div aria-hidden className={'art art' + variant}>
-      {Array.from({ length: 28 }, (_, i) => (
-        <i key={i} style={{ '--i': i }} />
-      ))}
-    </div>
-  );
-}
-
 function Tabs({ items, value, select }) {
   return (
     <div className="tabs">
@@ -87,7 +79,7 @@ function Tabs({ items, value, select }) {
   );
 }
 
-export function App({ catalog, accountAction }) {
+export function App({ catalog, accountAction, userData }) {
   const events = catalog?.events ?? sampleEvents;
   const collections = catalog?.collections ?? sampleCollections;
   const eventIds = catalog?.eventIds ?? sampleEvents.map((_, i) => i);
@@ -364,85 +356,144 @@ export function App({ catalog, accountAction }) {
       draft.eventTypes.length && draft.participationTypes.length,
     ][step];
     return (
-      <div className="welcome">
-        <div className="between">
-          <b className="brand">рИТм</b>
-          <button className="link" onClick={() => go(0)}>
-            Закрыть <X />
+      <div
+        className={`onboarding preview-onboarding ${step === 0 ? 'rp-welcome' : step === 2 ? 'onboarding--cities' : ''}`}
+      >
+        <header className="rp-header">
+          {step > 0 && (
+            <button className="rp-icon" aria-label="Предыдущий шаг" onClick={() => setStep(step - 1)}>
+              <ArrowLeft />
+            </button>
+          )}
+          <span className="rp-brand">рИТм</span>
+          <button className="onboarding-close" onClick={() => go(0)}>
+            Закрыть
           </button>
-        </div>
-        {!step ? (
-          <>
-            <div className="intro">
-              <h1>
-                А куда
-                <br />
-                <em>пойдём?</em>
-              </h1>
-              <Pattern variant={0} />
-            </div>
-            <p>
-              За новыми идеями? За полезными знакомствами?
-              <br />
-              Подберу мероприятия по твоим интересам
-            </p>
-            {welcomeEvent && (
-              <button className="paper example" onClick={() => setPreviewSelected(true)}>
-                <small>{welcomeEvent.type}</small>
-                <h2>{welcomeEvent.title}</h2>
-                {formatEventDate(welcomeEvent)}
-                <br />
-                {formatLocation(welcomeEvent)}
-              </button>
-            )}
-            {previewSelected && <p>Открою это событие после настройки фильтров</p>}
-          </>
-        ) : (
-          <div className="profile-filter-picker">
-            <h2>{['', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?'][step]}</h2>
-            {step === 1 && <InterestPicker selected={draft.categories} onChange={update('categories')} />}
-            {step === 2 && (
-              <CityPicker selected={draft.cities} onToggle={(value) => toggle(update('cities'), value)} />
-            )}
-            {step === 3 && (
-              <>
-                <EventTypePicker selected={draft.eventTypes} onChange={update('eventTypes')} />
-                <h2>Роль участия</h2>
-                <ParticipationPicker
-                  selected={draft.participationTypes}
-                  onChange={update('participationTypes')}
-                />
-              </>
-            )}
+        </header>
+        {step > 0 && (
+          <div className="rp-progress" aria-label={`Шаг ${step} из 4`}>
+            {[1, 2, 3, 4].map((value) => (
+              <span key={value} className={value <= step ? 'rp-complete' : ''} />
+            ))}
           </div>
         )}
-        <button
-          className="action"
-          disabled={!ready}
-          onClick={() => {
-            if (step < 3) setStep(step + 1);
-            else {
-              setFilters(draft);
-              go(1);
-              if (previewSelected) setDetail(welcomeId);
-            }
-          }}
-        >
-          {
-            [
-              'Настроить фильтры',
-              'Продолжить',
-              'Продолжить',
-              previewSelected ? 'Открыть событие' : 'Показать мероприятия',
-            ][step]
-          }{' '}
-          <ArrowRight />
-        </button>
-        {step > 0 && (
-          <button className="back" onClick={() => setStep(step - 1)}>
-            <ArrowLeft /> Назад
+        <div className="onboarding-body">
+          <section className="rp-screen" id={`rp-screen-${step}`} key={step}>
+            {step === 0 ? (
+              <WelcomeContent
+                event={
+                  welcomeEvent && {
+                    id: welcomeId,
+                    title: welcomeEvent.title,
+                    event_type: welcomeEvent.type ? [welcomeEvent.type] : [],
+                    start_date: welcomeEvent.startDate,
+                    start_time: welcomeEvent.time,
+                    city: [formatLocation(welcomeEvent)].filter(Boolean),
+                    participation_type: welcomeEvent.participation,
+                    track: welcomeEvent.topic ? welcomeEvent.topic.split(', ') : [],
+                  }
+                }
+                selected={previewSelected}
+                onSelect={() => setPreviewSelected(true)}
+                winterEnabled
+              />
+            ) : (
+              <>
+                {step !== 2 && (
+                  <span className="rp-kicker">
+                    {['', 'Интересы', '', 'Форматы', 'Последний штрих'][step]}
+                  </span>
+                )}
+                <h1>
+                  {
+                    [
+                      '',
+                      'Что тебе интересно?',
+                      'Где участвовать?',
+                      'Какой у тебя план?',
+                      'Всё в твоём календаре',
+                    ][step]
+                  }
+                </h1>
+                <p className="rp-description">
+                  {
+                    [
+                      '',
+                      'Выбери одно или несколько направлений',
+                      'Выбери города или «Онлайн»',
+                      'Нажимай на карточки, чтобы добавить или убрать форматы и роли',
+                      'Подключи Google или Яндекс Календарь — сохранённые события будут появляться там сами',
+                    ][step]
+                  }
+                </p>
+                {step === 1 && <InterestPicker selected={draft.categories} onChange={update('categories')} />}
+                {step === 2 && (
+                  <CityPicker
+                    selected={draft.cities}
+                    onToggle={(value) => toggle(update('cities'), value)}
+                    quickCityLimit={6}
+                  />
+                )}
+                {step === 3 && (
+                  <>
+                    <h2 className="rp-section-label">Форматы мероприятий</h2>
+                    <EventTypePicker selected={draft.eventTypes} onChange={update('eventTypes')} />
+                    <h2 className="rp-section-label">Как хочешь участвовать?</h2>
+                    <ParticipationPicker
+                      selected={draft.participationTypes}
+                      onChange={update('participationTypes')}
+                    />
+                  </>
+                )}
+                {step === 4 && (
+                  <button
+                    className="rp-online"
+                    onClick={() => {
+                      setFilters(draft);
+                      go(2);
+                      setTab(2);
+                    }}
+                  >
+                    <span className="rp-online-icon">
+                      <CalendarDays />
+                    </span>
+                    <span>
+                      <strong>Подключить календарь</strong>
+                      <small>Это можно сделать и позже в профиле</small>
+                    </span>
+                    <ArrowRight />
+                  </button>
+                )}
+              </>
+            )}
+          </section>
+        </div>
+        <footer id="rp-footer">
+          <button
+            className="rp-cta"
+            disabled={step < 4 && !ready}
+            onClick={() => {
+              if (step < 4) setStep(step + 1);
+              else {
+                setFilters(draft);
+                go(1);
+                if (previewSelected) setDetail(welcomeId);
+              }
+            }}
+          >
+            <span>
+              {step === 0
+                ? 'Настроить фильтры'
+                : step < 4
+                  ? 'Продолжить'
+                  : previewSelected
+                    ? 'Открыть событие'
+                    : 'Показать мероприятия'}
+            </span>
+            <ArrowRight aria-hidden="true" />
           </button>
-        )}
+          {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
+        </footer>
       </div>
     );
   }
@@ -512,20 +563,20 @@ export function App({ catalog, accountAction }) {
                   </button>
                 ))}
               </nav>
-              <button className="person" onClick={() => go(2)}>
-                <span>А</span>Анна
+              <button className="person" aria-label="Профиль" onClick={() => go(2)}>
+                <ProfileUserBadge userData={userData} />
               </button>
             </aside>
           )}
           <main className="profile-subtab-panel profile-container--blue" ref={scroll}>
-            <div className="content" key={page}>
+            <div className={page === 5 ? 'content onboarding-content' : 'content'} key={page}>
               {device === 1 && page !== 5 && (
                 <div className="webbar between">
                   <button className="brand" onClick={() => go(0)}>
                     рИТм
                   </button>
                   <button className="person" aria-label="Профиль" onClick={() => go(2)}>
-                    <span>А</span>
+                    <ProfileUserBadge userData={userData} />
                   </button>
                 </div>
               )}
