@@ -1,0 +1,29 @@
+.onboarding.rp-welcome {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.onboarding.rp-welcome:has(.rp-welcome-snow) #rp-screen-0 h1 {
+  text-shadow: 0 0 3px #1032a1, 0 0 8px #1032a1;
+}
+.rp-welcome-snow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 336px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+  color: #fff;
+}
+.onboarding .rp-welcome-snow-track {
+  display: block;
+  width: calc(100% + 390px);
+  height: 336px;
+  animation: rp-welcome-drift 32s linear infinite reverse;
+}
+@keyframes rp-welcome-drift {
+  to { transform: translateX(-390px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onboarding .rp-welcome-snow-track { animation: none; }
+}
