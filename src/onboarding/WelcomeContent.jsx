@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MapPin, Users } from 'lucide-react';
+import { CalendarDays, MapPin, Users } from 'lucide-react';
 import SnowOrnament from './SnowOrnament.jsx';
 
-function EventPreview({ event, selected, onSelect }) {
+function EventPreview({ event }) {
   if (!event)
     return (
       <div className="onboarding-intro-benefits">
@@ -52,36 +52,29 @@ function EventPreview({ event, selected, onSelect }) {
               <span key={track}>{track}</span>
             ))}
           </div>
-          {event.id != null && (
-            <button
-              type="button"
-              className="rp-preview-select"
-              onClick={onSelect}
-              disabled={selected}
-              aria-label={`Открыть после настройки: ${event.title}`}
-              aria-pressed={selected}
-            >
-              <ArrowUpRight aria-hidden="true" />
-            </button>
-          )}
         </article>
       </div>
-      <div className="rp-preview-hint-region" aria-live="polite">
-        {selected && (
-          <div className="rp-preview-hint">
-            <svg viewBox="0 0 60 43" fill="none" aria-hidden="true">
-              <path
-                d="M58 37C45 42 21 41 17 30C13 20 24 16 31 21C39 28 27 37 16 30C8 24 9 13 16 3M5 8L16 3L17 14"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <p>Открою это событие после настройки фильтров</p>
-          </div>
-        )}
-      </div>
     </>
+  );
+}
+
+function SelectionHint({ selected }) {
+  return (
+    <div className="rp-preview-hint-region" aria-live="polite">
+      {selected && (
+        <div className="rp-preview-hint">
+          <svg viewBox="0 0 60 43" fill="none" aria-hidden="true">
+            <path
+              d="M58 37C45 42 21 41 17 30C13 20 24 16 31 21C39 28 27 37 16 30C8 24 9 13 16 3M5 8L16 3L17 14"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <p>Открою это событие после настройки фильтров</p>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -93,58 +86,62 @@ const cardVariants = {
 
 function WelcomeEvents({ events, selectedEventId, onSelect }) {
   const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1);
   const reduced = useReducedMotion();
   const activeIndex = index < events.length ? index : 0;
   const event = events[activeIndex];
-
-  function move(delta) {
-    setDirection(delta);
-    setIndex((activeIndex + delta + events.length) % events.length);
-  }
+  const canRotate = events.length > 1;
+  const selected = event != null && selectedEventId === event.id;
+  const selectEvent = () => onSelect(event.id);
 
   return (
     <div className="rp-welcome-carousel">
-      {events.length > 1 && (
-        <div className="rp-welcome-controls" role="group" aria-label="Переключить мероприятие">
+      <div className="rp-welcome-card">
+        <AnimatePresence mode="wait" initial={false} custom={reduced ? 0 : 1}>
+          <Motion.div
+            key={event?.id ?? 'empty'}
+            custom={reduced ? 0 : 1}
+            variants={cardVariants}
+            initial="enter"
+            animate="active"
+            exit="exit"
+            transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <EventPreview event={event} />
+          </Motion.div>
+        </AnimatePresence>
+        {event && (
           <button
             type="button"
-            className="rp-icon"
-            aria-label="Предыдущее мероприятие"
-            onClick={() => move(-1)}
+            className="rp-welcome-card-tap"
+            disabled={!canRotate && selected}
+            aria-label={
+              canRotate
+                ? `Следующее мероприятие. Сейчас: ${event.title}`
+                : `Открыть после настройки: ${event.title}`
+            }
+            aria-pressed={canRotate ? undefined : selected}
+            onClick={canRotate ? () => setIndex((current) => (current + 1) % events.length) : selectEvent}
+          />
+        )}
+      </div>
+      {canRotate && (
+        <div className="rp-welcome-card-actions">
+          <button
+            type="button"
+            className="rp-welcome-select-event"
+            aria-label={`Открыть после настройки: ${event.title}`}
+            aria-pressed={selected}
+            disabled={selected}
+            onClick={selectEvent}
           >
-            <ChevronLeft />
+            Открыть после настройки
           </button>
           <span aria-live="polite">
             {activeIndex + 1} из {events.length}
           </span>
-          <button
-            type="button"
-            className="rp-icon"
-            aria-label="Следующее мероприятие"
-            onClick={() => move(1)}
-          >
-            <ChevronRight />
-          </button>
         </div>
       )}
-      <AnimatePresence mode="wait" initial={false} custom={reduced ? 0 : direction}>
-        <Motion.div
-          key={event?.id ?? 'empty'}
-          custom={reduced ? 0 : direction}
-          variants={cardVariants}
-          initial="enter"
-          animate="active"
-          exit="exit"
-          transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <EventPreview
-            event={event}
-            selected={event != null && selectedEventId === event.id}
-            onSelect={() => onSelect(event.id)}
-          />
-        </Motion.div>
-      </AnimatePresence>
+      <SelectionHint selected={selected} />
     </div>
   );
 }

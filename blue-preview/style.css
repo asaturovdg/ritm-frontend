@@ -1327,9 +1327,6 @@ main {
   max-width: 960px;
   margin-inline: auto;
 }
-.preview-onboarding .rp-preview-select {
-  background: transparent;
-}
 .preview-onboarding .rp-cta {
   display: flex;
 }

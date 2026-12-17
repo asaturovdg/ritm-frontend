@@ -117,17 +117,6 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 :is(.onboarding, .profile-filter-picker) #rp-footer { flex-shrink: 0; margin-top: 16px; padding-bottom: env(safe-area-inset-bottom, 0); }
 :is(.onboarding, .profile-filter-picker) .onboarding-close { margin-left: auto; }
 .onboarding.rp-welcome .onboarding-close { background: #ffffff1a; color: #fff; }
-.onboarding .rp-preview-select {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: flex-end;
-  padding: 10px;
-  border-radius: 12px;
-  color: var(--p-navy);
-}
-.onboarding .rp-preview-select[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--p-navy); }
-.onboarding .rp-event:has(.rp-preview-select) h2 { padding-inline-end: 20px; }
 .onboarding .rp-preview-hint {
   display: grid;
   grid-template-columns: 52px minmax(0, 1fr);
@@ -231,23 +220,38 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
 .onboarding {
   container: onboarding / inline-size;
 }
-.rp-welcome-controls {
+.rp-welcome-card {
+  position: relative;
+  display: flow-root;
+}
+.onboarding .rp-welcome-card-tap {
+  position: absolute;
+  inset: 28px 4px 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+.onboarding .rp-welcome-card-tap[aria-pressed="true"] {
+  outline: 2px solid #bff5e3;
+  outline-offset: 3px;
+}
+.rp-welcome-card-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 8px;
-  margin-top: 12px;
+  margin: 0 4px 12px;
   color: #e0e8ff;
   font-size: 13px;
 }
-.onboarding .rp-welcome-controls .rp-icon {
-  min-width: 40px;
-  min-height: 40px;
-  color: #fff;
-  background: #ffffff22;
-}
-.rp-welcome-carousel:has(.rp-welcome-controls) .rp-welcome-events {
-  margin-top: 12px;
+.onboarding .rp-welcome-select-event {
+  min-height: 36px;
+  padding: 4px 0;
+  color: #bff5e3;
+  background: transparent;
+  border: 0;
+  text-align: left;
 }
 @container onboarding (max-width: 360px) {
   .onboarding.rp-welcome h1 { font-size: clamp(36px, 12cqi, 46px); }
