@@ -1325,7 +1325,7 @@ main {
     display: block;
     padding-block: 0;
   }
-  .mode0 .preview-onboarding:not(.rp-welcome) :is(.rp-header, .rp-progress, .rp-screen, #rp-footer) {
+  .mode0 .preview-onboarding:not(.rp-welcome) :is(.rp-header, .rp-progress, .rp-screen) {
     max-width: 760px;
     margin-inline: auto;
   }
@@ -1333,7 +1333,7 @@ main {
 .preview-onboarding .rp-cta {
   display: flex;
 }
-.preview-onboarding .rp-welcome-cta {
+.preview-onboarding .rp-step-actions {
   margin-block: 16px max(4px, env(safe-area-inset-bottom, 0px));
 }
 
