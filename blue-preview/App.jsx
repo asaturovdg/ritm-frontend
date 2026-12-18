@@ -607,13 +607,11 @@ export function App({ catalog, accountAction, userData }) {
                   {agenda(
                     eventIds.filter((id) => {
                       const item = events[id];
-                      return;
-                      Object.values(item)
+                      const searchableText = Object.values(item)
                         .filter((value) => typeof value === 'string')
                         .join(' ')
-                        .toLowerCase()
-                        .includes(query.trim().toLowerCase()) &&
-                        (!online || item.online);
+                        .toLowerCase();
+                      return searchableText.includes(query.trim().toLowerCase()) && (!online || item.online);
                     }),
                   )}
                 </>
@@ -661,7 +659,7 @@ export function App({ catalog, accountAction, userData }) {
               }}
             >
               <section
-                className="paper modal"
+                className={event ? 'paper modal event-detail' : 'paper modal'}
                 role="dialog"
                 aria-modal="true"
                 onClick={(e) => e.stopPropagation()}
@@ -678,12 +676,7 @@ export function App({ catalog, accountAction, userData }) {
                 </button>
                 {event ? (
                   <>
-                    <div className={'detail-art shade' + (detail % 3)}>
-                      <Artwork id={detail} />
-                    </div>
-                    <small>
-                      {event.type} / {event.topic}
-                    </small>
+                    <small>{[event.type, event.topic].filter(Boolean).join(' / ')}</small>
                     <h2>{event.title}</h2>
                     <p>
                       <CalendarDays /> {formatEventDate(event)}
@@ -692,7 +685,7 @@ export function App({ catalog, accountAction, userData }) {
                     <p>
                       <MapPin /> {formatLocation(event)}
                     </p>
-                    <p>{event.description}</p>
+                    {event.description && <p className="event-description">{event.description}</p>}
                     <button className="action" onClick={() => toggle(setSaved, detail)}>
                       <Bookmark />
                       {saved.includes(detail) ? 'Убрать из сохранённых' : 'Сохранить'}

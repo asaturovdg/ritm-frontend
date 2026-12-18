@@ -286,8 +286,7 @@ h2 {
 .shade2 {
   --poster: #dddfff;
 }
-.cover,
-.detail-art {
+.cover {
   background: var(--poster);
   color: var(--deep);
 }
@@ -900,15 +899,6 @@ main {
 .eventcopy strong {
   font-size: clamp(17px, 1.39vw, 21px);
 }
-.detail-art {
-  display: grid;
-  place-items: center;
-  margin: -24px -24px 20px;
-}
-.detail-art svg {
-  width: 100%;
-  height: 170px;
-}
 .modal .close {
   background: white;
   border-radius: 50%;
@@ -1016,9 +1006,6 @@ main {
 }
 .stage:not(.mode0) .search input {
   width: 0;
-}
-.stage:not(.mode0) .detail-art {
-  margin: -18px -18px 18px;
 }
 .stage:not(.mode0) .modal {
   padding-bottom: max(18px, env(safe-area-inset-bottom));
@@ -1323,10 +1310,52 @@ main {
   height: 100%;
   padding: 0;
 }
+.mode0 .content.onboarding-content {
+  max-width: none;
+}
 .mode0 .preview-onboarding {
-  max-width: 960px;
-  margin-inline: auto;
+  padding: clamp(24px, 3.2vw, 64px);
+}
+@container onboarding (min-width: 620px) {
+  .mode0 .preview-onboarding :is(.rp-header, .rp-progress, .rp-screen, #rp-footer) {
+    max-width: none;
+  }
+  .mode0 .preview-onboarding .rp-welcome-content {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .mode0 .preview-onboarding .rp-welcome-content .rp-intro {
+    max-width: 42ch;
+  }
+  .mode0 .preview-onboarding #rp-footer > * {
+    max-width: 480px;
+    margin-inline-start: auto;
+  }
 }
 .preview-onboarding .rp-cta {
   display: flex;
+}
+
+.mode0 .content:has(.eventlist) {
+  max-width: none;
+  padding-inline: clamp(24px, 3vw, 64px);
+}
+@media (min-width: 1091px) {
+  .mode0 .agenda {
+    grid-template-columns: minmax(0, 1fr) clamp(218px, 17vw, 288px);
+  }
+}
+.event-detail {
+  overflow-wrap: anywhere;
+}
+.event-detail > small {
+  display: block;
+  padding-right: 36px;
+}
+.event-description {
+  max-width: 72ch;
+  white-space: pre-line;
+}
+.mode0 .event-detail {
+  max-width: clamp(570px, 64vw, 1120px);
+  padding: clamp(24px, 3vw, 46px);
 }
