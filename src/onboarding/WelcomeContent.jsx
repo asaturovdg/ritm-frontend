@@ -79,9 +79,17 @@ function SelectionHint({ selected }) {
 }
 
 const cardVariants = {
-  enter: (direction) => ({ opacity: 0, x: direction * 24, scale: 0.98 }),
-  active: { opacity: 1, x: 0, scale: 1 },
-  exit: (direction) => ({ opacity: 0, x: direction * -16, scale: 0.98 }),
+  stacked: { x: 4, y: 10, rotate: 3, scale: 0.96, zIndex: 1 },
+  top: { x: 0, y: 0, rotate: 0, scale: 1, zIndex: 1 },
+  dealt: {
+    x: 78,
+    y: -16,
+    rotate: 14,
+    scale: 0.98,
+    opacity: 0,
+    zIndex: 2,
+    transition: { opacity: { delay: 0.12, duration: 0.18 } },
+  },
 };
 
 function WelcomeEvents({ events, selectedEventId, onSelect }) {
@@ -91,55 +99,56 @@ function WelcomeEvents({ events, selectedEventId, onSelect }) {
   const event = events[activeIndex];
   const canRotate = events.length > 1;
   const selected = event != null && selectedEventId === event.id;
-  const selectEvent = () => onSelect(event.id);
+
+  function handleCardTap() {
+    if (!selected) {
+      onSelect(event.id);
+      return;
+    }
+    const nextIndex = (activeIndex + 1) % events.length;
+    setIndex(nextIndex);
+    onSelect(events[nextIndex].id);
+  }
 
   return (
     <div className="rp-welcome-carousel">
-      <div className="rp-welcome-card">
-        <AnimatePresence mode="wait" initial={false} custom={reduced ? 0 : 1}>
-          <Motion.div
-            key={event?.id ?? 'empty'}
-            custom={reduced ? 0 : 1}
-            variants={cardVariants}
-            initial="enter"
-            animate="active"
-            exit="exit"
-            transition={{ duration: reduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <EventPreview event={event} />
-          </Motion.div>
-        </AnimatePresence>
+      <div className={canRotate ? 'rp-welcome-card rp-welcome-card--stack' : 'rp-welcome-card'}>
+        {reduced ? (
+          <EventPreview event={event} />
+        ) : (
+          <AnimatePresence mode="popLayout" initial={false}>
+            <Motion.div
+              key={event?.id ?? 'empty'}
+              className="rp-welcome-card-layer"
+              variants={cardVariants}
+              initial={event ? 'stacked' : false}
+              animate="top"
+              exit={event ? 'dealt' : undefined}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <EventPreview event={event} />
+            </Motion.div>
+          </AnimatePresence>
+        )}
         {event && (
           <button
             type="button"
             className="rp-welcome-card-tap"
             disabled={!canRotate && selected}
             aria-label={
-              canRotate
+              selected && canRotate
                 ? `Следующее мероприятие. Сейчас: ${event.title}`
                 : `Открыть после настройки: ${event.title}`
             }
             aria-pressed={canRotate ? undefined : selected}
-            onClick={canRotate ? () => setIndex((current) => (current + 1) % events.length) : selectEvent}
+            onClick={handleCardTap}
           />
         )}
       </div>
       {canRotate && (
-        <div className="rp-welcome-card-actions">
-          <button
-            type="button"
-            className="rp-welcome-select-event"
-            aria-label={`Открыть после настройки: ${event.title}`}
-            aria-pressed={selected}
-            disabled={selected}
-            onClick={selectEvent}
-          >
-            Открыть после настройки
-          </button>
-          <span aria-live="polite">
-            {activeIndex + 1} из {events.length}
-          </span>
-        </div>
+        <p className="rp-welcome-position" aria-live="polite">
+          {activeIndex + 1} из {events.length}
+        </p>
       )}
       <SelectionHint selected={selected} />
     </div>

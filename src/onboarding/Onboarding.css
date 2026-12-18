@@ -236,22 +236,39 @@ html.onboarding-beta { font-family: 'Onest', sans-serif; }
   outline: 2px solid #bff5e3;
   outline-offset: 3px;
 }
-.rp-welcome-card-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 4px 12px;
+.rp-welcome-card-layer {
+  position: relative;
+  display: flow-root;
+}
+.rp-welcome-card--stack .rp-welcome-events::before {
+  content: none;
+}
+.rp-welcome-card--stack::before,
+.rp-welcome-card--stack::after {
+  content: '';
+  position: absolute;
+  inset: 30px 6px 15px;
+  border-radius: 12px;
+  background: #aeeaca;
+  transform: translate(2px, 3px) rotate(2deg);
+  pointer-events: none;
+}
+.rp-welcome-card--stack::after {
+  background: #c9dbff;
+  transform: translate(-2px, 1px) rotate(-2.5deg);
+}
+.rp-welcome-card--stack > .rp-welcome-events {
+  position: relative;
+  z-index: 1;
+}
+.onboarding .rp-welcome-card-tap {
+  z-index: 3;
+}
+.rp-welcome-position {
+  margin: 0 4px 10px;
   color: #e0e8ff;
   font-size: 13px;
-}
-.onboarding .rp-welcome-select-event {
-  min-height: 36px;
-  padding: 4px 0;
-  color: #bff5e3;
-  background: transparent;
-  border: 0;
-  text-align: left;
+  text-align: right;
 }
 @container onboarding (max-width: 360px) {
   .onboarding.rp-welcome h1 { font-size: clamp(36px, 12cqi, 46px); }

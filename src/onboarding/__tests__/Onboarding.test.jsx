@@ -88,15 +88,17 @@ describe('onboarding', () => {
     });
 
     renderOnboarding();
-    await screen.findByText('Первое событие');
+    fireEvent.click(await screen.findByRole('button', { name: 'Открыть после настройки: Первое событие' }));
+    expect(screen.getByText('Открою это событие после настройки фильтров')).toBeVisible();
+    expect(screen.getByText('1 из 3')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Первое событие/ }));
     await screen.findByText('Второе событие');
     fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Второе событие/ }));
     await screen.findByText('Третье событие');
     fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Третье событие/ }));
-    await screen.findByText('Первое событие');
+    await screen.findByText('1 из 3');
     fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Первое событие/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Открыть после настройки: Второе событие' }));
+    await screen.findByText('2 из 3');
     await fillSteps('Открыть событие');
     fireEvent.click(screen.getByRole('button', { name: 'Открыть событие' }));
     expect(await screen.findByRole('heading', { name: 'Карточка выбранного события' })).toBeVisible();
