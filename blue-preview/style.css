@@ -1317,7 +1317,7 @@ main {
   padding: clamp(24px, 3.2vw, 64px);
 }
 @container onboarding (min-width: 620px) {
-  .mode0 .preview-onboarding.rp-welcome :is(.rp-header, .rp-screen, #rp-footer) {
+  .mode0 .preview-onboarding.rp-welcome :is(.rp-header, .rp-screen) {
     max-width: clamp(480px, 42cqi, 640px);
     margin-inline: 0 auto;
   }
@@ -1332,6 +1332,9 @@ main {
 }
 .preview-onboarding .rp-cta {
   display: flex;
+}
+.preview-onboarding .rp-welcome-cta {
+  margin-block: 16px max(4px, env(safe-area-inset-bottom, 0px));
 }
 
 .mode0 .content:has(.eventlist) {

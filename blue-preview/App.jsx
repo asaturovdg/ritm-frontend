@@ -377,8 +377,8 @@ export function App({ catalog, accountAction, userData }) {
             ))}
           </div>
         )}
-        <div className="onboarding-body">
-          <section className="rp-screen" id={`rp-screen-${step}`} key={step}>
+        <div className="onboarding-body" key={step}>
+          <section className="rp-screen" id={`rp-screen-${step}`}>
             {step === 0 ? (
               <WelcomeContent
                 events={welcomeIds.map((id) => {
@@ -467,34 +467,36 @@ export function App({ catalog, accountAction, userData }) {
                 )}
               </>
             )}
+            {step === 0 && (
+              <button type="button" className="rp-cta rp-welcome-cta" onClick={() => setStep(1)}>
+                <span>Настроить фильтры</span>
+                <ArrowRight aria-hidden="true" />
+              </button>
+            )}
           </section>
         </div>
-        <footer id="rp-footer">
-          <button
-            className="rp-cta"
-            disabled={step < 4 && !ready}
-            onClick={() => {
-              if (step < 4) setStep(step + 1);
-              else {
-                setFilters(draft);
-                go(1);
-                if (previewSelected) setDetail(selectedEventId);
-              }
-            }}
-          >
-            <span>
-              {step === 0
-                ? 'Настроить фильтры'
-                : step < 4
-                  ? 'Продолжить'
-                  : previewSelected
-                    ? 'Открыть событие'
-                    : 'Показать мероприятия'}
-            </span>
-            <ArrowRight aria-hidden="true" />
-          </button>
-          {step > 0 && <p className="rp-footer-note">Все настройки можно изменить в профиле</p>}
-        </footer>
+        {step > 0 && (
+          <footer id="rp-footer">
+            <button
+              className="rp-cta"
+              disabled={step < 4 && !ready}
+              onClick={() => {
+                if (step < 4) setStep(step + 1);
+                else {
+                  setFilters(draft);
+                  go(1);
+                  if (previewSelected) setDetail(selectedEventId);
+                }
+              }}
+            >
+              <span>
+                {step < 4 ? 'Продолжить' : previewSelected ? 'Открыть событие' : 'Показать мероприятия'}
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </button>
+            <p className="rp-footer-note">Все настройки можно изменить в профиле</p>
+          </footer>
+        )}
       </div>
     );
   }
