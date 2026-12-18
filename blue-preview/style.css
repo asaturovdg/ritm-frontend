@@ -1317,18 +1317,17 @@ main {
   padding: clamp(24px, 3.2vw, 64px);
 }
 @container onboarding (min-width: 620px) {
-  .mode0 .preview-onboarding :is(.rp-header, .rp-progress, .rp-screen, #rp-footer) {
-    max-width: none;
+  .mode0 .preview-onboarding.rp-welcome :is(.rp-header, .rp-screen, #rp-footer) {
+    max-width: clamp(480px, 42cqi, 640px);
+    margin-inline: 0 auto;
   }
-  .mode0 .preview-onboarding .rp-welcome-content {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  .mode0 .preview-onboarding.rp-welcome .rp-welcome-content {
+    display: block;
+    padding-block: 0;
   }
-  .mode0 .preview-onboarding .rp-welcome-content .rp-intro {
-    max-width: 42ch;
-  }
-  .mode0 .preview-onboarding #rp-footer > * {
-    max-width: 480px;
-    margin-inline-start: auto;
+  .mode0 .preview-onboarding:not(.rp-welcome) :is(.rp-header, .rp-progress, .rp-screen, #rp-footer) {
+    max-width: 760px;
+    margin-inline: auto;
   }
 }
 .preview-onboarding .rp-cta {
