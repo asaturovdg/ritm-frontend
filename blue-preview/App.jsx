@@ -17,7 +17,6 @@ import {
   Settings,
   X,
   ChevronRight,
-  CalendarPlus,
   SlidersHorizontal,
   Check,
   ArrowRight,
@@ -36,6 +35,7 @@ import '../src/onboarding/fonts.css';
 import '../src/onboarding/Onboarding.css';
 import '../src/pages/Profile/BlueProfile.css';
 import Artwork from './Artwork.jsx';
+import { ProfileCalendar } from './ProfileCalendar.jsx';
 import WelcomeContent from '../src/onboarding/WelcomeContent.jsx';
 import { ProfileUserBadge } from '../src/pages/Profile/ProfileUserBadge.jsx';
 import { events as sampleEvents, formatEventDate, formatLocation } from './events.js';
@@ -90,9 +90,9 @@ export function App({ catalog, accountAction, userData }) {
   const [mode, setMode] = useState(['desktop', 'mobile', 'mini'].indexOf(params.get('mode')));
   const requestedPage = Number(params.get('page'));
   const [page, setPage] = useState(pages[requestedPage] ? requestedPage : 0);
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(requestedPage === 2 && params.get('tab') === 'calendar' ? 1 : 0);
   const [filters, setFilters] = useState(initialFilters);
-  const [saved, setSaved] = useState(catalog ? [] : [1, 3]);
+  const [saved, setSaved] = useState(catalog?.savedIds ?? [1, 3]);
   const [date, setDate] = useState(null);
   const [query, setQuery] = useState('');
   const [online, setOnline] = useState(false);
@@ -100,7 +100,6 @@ export function App({ catalog, accountAction, userData }) {
   const [detail, setDetail] = useState(null);
   const [dialog, setDialog] = useState('');
   const [winter, setWinter] = useState(false);
-  const [calendars, setCalendars] = useState(['Google']);
   const [requests, setRequests] = useState(['Лаборатория городской среды']);
   const [review, setReview] = useState(['Зимний фестиваль науки', 'Школа молодых кураторов']);
   const [myCollections, setMyCollections] = useState(catalog?.personalIds ?? [1]);
@@ -122,6 +121,8 @@ export function App({ catalog, accountAction, userData }) {
     scroll.current?.scrollTo(0, 0);
     const url = new URL(location.href);
     url.searchParams.set('page', page);
+    if (page === 2 && tab === 1) url.searchParams.set('tab', 'calendar');
+    else url.searchParams.delete('tab');
     if (mode >= 0) url.searchParams.set('mode', ['desktop', 'mobile', 'mini'][mode]);
     history.replaceState(null, '', url);
   }, [page, tab, collection, step, mode]);
@@ -278,22 +279,20 @@ export function App({ catalog, accountAction, userData }) {
             <Settings /> Настройки
           </button>
         </div>
-        <Tabs items={['Фильтры', 'Мероприятия', 'Календари']} value={tab} select={setTab} />
+        <Tabs items={['Фильтры', 'Календарь']} value={tab} select={setTab} />
         {tab === 0 && <ProfileFilters filters={filters} onChange={setFilters} />}
-        {tab === 1 && list(saved)}
-        {tab === 2 && (
-          <>
-            <h2>Внешние календари</h2>
-            {['Google', 'Яндекс', 'Outlook'].map((name) => (
-              <div className="paper between" key={name}>
-                <CalendarPlus />
-                {name}
-                <button className="action" onClick={() => toggle(setCalendars, name)}>
-                  {calendars.includes(name) ? 'Отключить' : 'Подключить'}
-                </button>
-              </div>
-            ))}
-          </>
+        {tab === 1 && (
+          <ProfileCalendar
+            events={saved.map((id) => ({
+              ...events[id],
+              id,
+              syncedProviders: catalog ? (catalog.syncedProviders.get(id) ?? []) : id === 1 ? ['google'] : [],
+            }))}
+            connectedProviders={catalog ? catalog.connectedProviders : ['google']}
+            syncAvailable={catalog?.syncAvailable ?? true}
+            eventsAvailable={catalog?.calendarEventsAvailable ?? true}
+            openEvent={setDetail}
+          />
         )}
       </>
     );
@@ -452,7 +451,7 @@ export function App({ catalog, accountAction, userData }) {
                     onClick={() => {
                       setFilters(draft);
                       go(2);
-                      setTab(2);
+                      setTab(1);
                     }}
                   >
                     <span className="rp-online-icon">

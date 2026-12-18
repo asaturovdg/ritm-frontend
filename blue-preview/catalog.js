@@ -8,6 +8,15 @@ async function read(path, token, signal) {
   return response.json();
 }
 
+async function readCalendar(userId, token, signal) {
+  const userPath = `/users/${userId}`;
+  const requests = ['/saved-events', '/calendar-events', '/calendars'];
+  const [saved, synced, calendars] = await Promise.all(
+    requests.map((path) => read(userPath + path, token, signal).catch(() => null)),
+  );
+  return { saved, synced, calendars };
+}
+
 function externalUrl(value) {
   try {
     const url = new URL(value);
@@ -30,11 +39,12 @@ export async function loadCatalog(token, userId, signal) {
     limit: '3',
     sort: 'importance',
   });
-  const [catalog, featured, personal, welcome] = await Promise.all([
+  const [catalog, featured, personal, welcome, calendar] = await Promise.all([
     read(`/events?${eventsQuery}`, token, signal),
     read('/featured', token, signal),
     read(`/users/${userId}/collections`, token, signal),
     read(`/events?${welcomeQuery}`, token, signal),
+    readCalendar(userId, token, signal),
   ]);
   const events = [];
   const indices = new Map();
@@ -76,10 +86,44 @@ export async function loadCatalog(token, userId, signal) {
       return [group.name, indexEvents(data?.events)];
     }),
   );
+  const savedEventIds = [...new Set((calendar.saved ?? []).map((item) => item.event_id))];
+  const missingIds = savedEventIds.filter((id) => !indices.has(id));
+  let calendarEventsAvailable = Array.isArray(calendar.saved);
+  for (let offset = 0; offset < missingIds.length; offset += 100) {
+    const query = new URLSearchParams(missingIds.slice(offset, offset + 100).map((id) => ['ids', id]));
+    try {
+      indexEvents(await read(`/events/by-ids?${query}`, token, signal));
+    } catch (error) {
+      if (signal.aborted) throw error;
+      calendarEventsAvailable = false;
+    }
+  }
+  const syncedProviders = new Map();
+  for (const record of calendar.synced ?? []) {
+    if (record.sync_status !== 'synced') continue;
+    const index = indices.get(record.event_id);
+    if (index == null) continue;
+    const providers = syncedProviders.get(index) ?? [];
+    syncedProviders.set(index, [...new Set([...providers, record.provider])]);
+  }
+  const connectedProviders = Array.isArray(calendar.calendars)
+    ? [
+        ...new Set(
+          calendar.calendars
+            .filter((item) => item.is_active && ['google', 'yandex'].includes(item.provider))
+            .map((item) => item.provider),
+        ),
+      ]
+    : null;
   return {
     events,
     eventIds,
     welcomeIds,
+    savedIds: savedEventIds.flatMap((id) => (indices.has(id) ? [indices.get(id)] : [])),
+    syncedProviders,
+    connectedProviders,
+    calendarEventsAvailable,
+    syncAvailable: Array.isArray(calendar.synced),
     collections: [...recommendations, ...personalCollections],
     recommendedIds: recommendations.map((_, i) => i),
     personalIds: personalCollections.map((_, i) => recommendations.length + i),
