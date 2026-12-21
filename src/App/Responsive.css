@@ -193,6 +193,25 @@
     border-right: 1px solid var(--color-border);
   }
 
+  /* Telegram fullscreen: the side nav's background runs up to the top edge;
+     a transparent border moves its items and the content below Telegram's buttons. */
+  html[data-tg-fullscreen] .app-container:has(> nav.bottom-nav) {
+    padding-top: 0;
+  }
+
+  html[data-tg-fullscreen] .app-container > nav.bottom-nav {
+    border-top: var(--tg-inset-top) solid transparent;
+    background-origin: border-box;
+  }
+
+  html[data-tg-fullscreen] .app-container:has(> nav.bottom-nav) > .app-content {
+    margin-top: var(--tg-inset-top);
+  }
+
+  html[data-tg-fullscreen] .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
+    margin-top: calc(var(--app-shell-padding) + var(--tg-inset-top));
+  }
+
   /* Same wordmark as the onboarding header (.rp-brand). */
   .side-nav-brand {
     align-self: flex-start;
