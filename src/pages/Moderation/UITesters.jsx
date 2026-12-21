@@ -3,7 +3,7 @@ import { useAuth } from '../../components/AuthContext.jsx';
 import '../../components/SectionTabs.css';
 
 const TESTER_LISTS = [
-  { label: 'Общий UI', title: 'Тестировщики UI', path: 'ui-testers', flag: 'is_ui_tester', description: 'Пользователи из списка могут повторно пройти онбординг из настроек профиля, а в Telegram на компьютере приложение у них открывается на весь экран' },
+  { label: 'Общий UI', title: 'Тестировщики UI', path: 'ui-testers', flag: 'is_ui_tester', description: 'Пользователи из списка могут повторно пройти онбординг из настроек профиля, а в Telegram приложение у них открывается на весь экран' },
   { label: 'Синий профиль', title: 'Тестировщики синего профиля', path: 'blue-profile-testers', flag: 'is_blue_profile_tester', description: 'Пользователи из списка получают доступ к синему оформлению профиля' },
 ];
 

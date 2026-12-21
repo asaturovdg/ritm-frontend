@@ -19,7 +19,7 @@ import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useAppTabs } from '../hooks/useAppTabs';
 import { isBlueProfileTester, isUITester } from '../data/featureFlags.js';
-import { enableDesktopFullscreen } from '../platform/telegramFullscreen.js';
+import { enableFullscreen } from '../platform/telegramFullscreen.js';
 import { waitForPlatformSdk } from '../platform/waitForSdk.js';
 import { claimStoredReferral, parseEventStartParam, parseRefStartParam, storeReferralCode } from '../utils/referral.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
@@ -73,13 +73,13 @@ export default function App() {
     setPrevPath(curr);
   }
 
-  // Telegram desktop fullscreen is in testing: UI testers only for now.
+  // Telegram fullscreen is in testing: UI testers only for now.
   const fullscreenTester = auth.platform === 'telegram' && isUITester(auth);
   const fullscreenEnabled = useRef(false);
   useEffect(() => {
     if (!fullscreenTester || fullscreenEnabled.current) return;
     fullscreenEnabled.current = true;
-    enableDesktopFullscreen(window.Telegram?.WebApp);
+    enableFullscreen(window.Telegram?.WebApp);
   }, [fullscreenTester]);
 
   useEffect(() => {

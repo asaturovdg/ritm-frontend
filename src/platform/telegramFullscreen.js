@@ -1,10 +1,8 @@
-// Telegram opens Mini Apps on desktop in a phone-sized window. Fullscreen gives
-// the wide layout room; on phones it would hide Telegram's header, so skip it.
-const DESKTOP_PLATFORMS = ['tdesktop', 'macos', 'weba', 'webk'];
-
+// Opens the Mini App fullscreen on every Telegram client (Bot API 8.0+):
+// the whole screen on phones and tablets, room for the wide layout on desktop.
 // Marks <html> while fullscreen so CSS can pad around Telegram's overlaid
-// buttons (see App.css), and requests fullscreen on desktop clients.
-export function enableDesktopFullscreen(webApp) {
+// buttons and the device cutouts (see App.css).
+export function enableFullscreen(webApp) {
   if (!webApp?.isVersionAtLeast?.('8.0')) return;
 
   const sync = () => {
@@ -13,7 +11,5 @@ export function enableDesktopFullscreen(webApp) {
   webApp.onEvent('fullscreenChanged', sync);
   sync();
 
-  if (DESKTOP_PLATFORMS.includes(webApp.platform) && !webApp.isFullscreen) {
-    webApp.requestFullscreen();
-  }
+  if (!webApp.isFullscreen) webApp.requestFullscreen();
 }
