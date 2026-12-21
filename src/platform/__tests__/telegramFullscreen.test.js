@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { enableDesktopFullscreen } from '../telegramFullscreen';
+import { enableFullscreen } from '../telegramFullscreen';
 
 const makeWebApp = ({ platform = 'tdesktop', version = true, isFullscreen = false } = {}) => {
   const handlers = {};
@@ -13,31 +13,29 @@ const makeWebApp = ({ platform = 'tdesktop', version = true, isFullscreen = fals
   };
 };
 
-describe('enableDesktopFullscreen', () => {
+describe('enableFullscreen', () => {
   afterEach(() => document.documentElement.removeAttribute('data-tg-fullscreen'));
 
-  it.each(['tdesktop', 'macos', 'weba', 'webk'])('requests fullscreen on %s', (platform) => {
+  it.each(['tdesktop', 'macos', 'weba', 'webk', 'ios', 'android'])('requests fullscreen on %s', (platform) => {
     const webApp = makeWebApp({ platform });
-    enableDesktopFullscreen(webApp);
+    enableFullscreen(webApp);
     expect(webApp.requestFullscreen).toHaveBeenCalledOnce();
-  });
-
-  it.each(['ios', 'android', 'unknown'])('does not request fullscreen on %s', (platform) => {
-    const webApp = makeWebApp({ platform });
-    enableDesktopFullscreen(webApp);
-    expect(webApp.requestFullscreen).not.toHaveBeenCalled();
   });
 
   it('does nothing on clients older than Bot API 8.0', () => {
     const webApp = makeWebApp({ version: false });
-    enableDesktopFullscreen(webApp);
+    enableFullscreen(webApp);
     expect(webApp.requestFullscreen).not.toHaveBeenCalled();
     expect(webApp.onEvent).not.toHaveBeenCalled();
   });
 
+  it('does nothing without the Telegram SDK', () => {
+    expect(() => enableFullscreen(undefined)).not.toThrow();
+  });
+
   it('tracks fullscreen state on <html>', () => {
     const webApp = makeWebApp();
-    enableDesktopFullscreen(webApp);
+    enableFullscreen(webApp);
     expect(document.documentElement.hasAttribute('data-tg-fullscreen')).toBe(false);
 
     webApp.isFullscreen = true;
@@ -51,7 +49,7 @@ describe('enableDesktopFullscreen', () => {
 
   it('does not request again when already fullscreen', () => {
     const webApp = makeWebApp({ isFullscreen: true });
-    enableDesktopFullscreen(webApp);
+    enableFullscreen(webApp);
     expect(webApp.requestFullscreen).not.toHaveBeenCalled();
     expect(document.documentElement.hasAttribute('data-tg-fullscreen')).toBe(true);
   });
