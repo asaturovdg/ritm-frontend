@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { addMonths, format } from 'date-fns';
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useUserFilters } from '../components/useUserFilters.jsx';
-import SnowOrnament from './SnowOrnament.jsx';
+import WelcomeContent from './WelcomeContent.jsx';
 import { useWinterTheme } from '../components/winterTheme.js';
 import { isUITester } from '../data/featureFlags.js';
 import { useOnboardingBeta } from './context.js';
@@ -18,48 +18,22 @@ import { subscribeBackButton } from '../platform/backButton.js';
 
 const TITLES = ['А куда пойдём?', 'Что тебе интересно?', 'Где участвовать?', 'Какой у тебя план?', 'Всё в твоём календаре'];
 
-function useWelcomeEvent(token) {
-  const [event, setEvent] = useState(null);
+function useWelcomeEvents(token) {
+  const [events, setEvents] = useState([]);
   useEffect(() => {
     const controller = new AbortController();
     const now = new Date();
     const today = format(now, 'yyyy-MM-dd');
     const periodEnd = format(addMonths(now, 3), 'yyyy-MM-dd');
-    const query = new URLSearchParams({ city: 'Санкт-Петербург', date_from: today, date_to: periodEnd, limit: '1', sort: 'importance' });
+    const query = new URLSearchParams({ city: 'Санкт-Петербург', date_from: today, date_to: periodEnd, limit: '3', sort: 'importance' });
     fetch(`https://ritmevents.ru/api/v1/events?${query}`, {
       headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
     }).then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted) setEvent(data?.items?.[0] ?? null); })
+      .then(data => { if (!controller.signal.aborted) setEvents(data?.items?.slice(0, 3) ?? []); })
       .catch(() => { /* Welcome still works when the preview cannot load. */ });
     return () => controller.abort();
   }, [token]);
-  return event;
-}
-
-function EventPreview({ event, selected, onSelect }) {
-  if (!event) return <div className="onboarding-intro-benefits"><span><CalendarDays />Лекции, встречи, мастер-классы</span><span><MapPin />В твоём городе и онлайн</span><span><Users />По твоим интересам</span></div>;
-  return <><div className="rp-welcome-events"><article className="rp-event" aria-label="Пример реального мероприятия">
-    <p className="rp-event-kind">{event.event_type?.join(', ')}</p><h2>{event.title}</h2>
-    <div className="rp-event-meta">
-      {event.start_date && <span><CalendarDays aria-hidden="true" />{event.start_date.split('-').reverse().join('.')}{event.start_time && `, ${event.start_time.slice(0, 5)}`}</span>}
-      {event.city?.length > 0 && <span><MapPin aria-hidden="true" />{event.city.join(', ')}</span>}
-      {event.participation_type?.length > 0 && <span><Users aria-hidden="true" />{event.participation_type.join(', ')}</span>}
-    </div><div className="rp-event-tags">{event.track?.slice(0, 3).map(track => <span key={track}>{track}</span>)}</div>
-    {event.id != null && <button type="button" className="rp-preview-select" onClick={onSelect} disabled={selected}
-      aria-label={`Открыть после настройки: ${event.title}`} aria-pressed={selected}>
-      <ArrowUpRight aria-hidden="true" />
-    </button>}
-  </article></div>
-    <div className="rp-preview-hint-region" aria-live="polite">
-      {selected && <div className="rp-preview-hint">
-        <svg viewBox="0 0 60 43" fill="none" aria-hidden="true">
-          <path d="M58 37C45 42 21 41 17 30C13 20 24 16 31 21C39 28 27 37 16 30C8 24 9 13 16 3M5 8L16 3L17 14"
-            stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <p>Открою это событие после настройки фильтров</p>
-      </div>}
-    </div>
-  </>;
+  return events;
 }
 
 export default function OnboardingRoute() {
@@ -100,7 +74,7 @@ function Onboarding({ returnTo }) {
   const { filters, saveFiltersConfirmed } = useUserFilters();
   const { markComplete } = useOnboardingBeta();
   const reduced = useReducedMotion();
-  const welcomeEvent = useWelcomeEvent(token);
+  const welcomeEvents = useWelcomeEvents(token);
   const { enabled: winterEnabled } = useWinterTheme();
   const [selectedEventId, setSelectedEventId] = useState(null);
   const openPreview = selectedEventId != null;
@@ -168,7 +142,6 @@ function Onboarding({ returnTo }) {
   };
 
   return <div className={`onboarding${step === 0 ? ' rp-welcome' : step === 2 ? ' onboarding--cities' : ''}`} aria-busy={saving}>
-    {step === 0 && winterEnabled && <SnowOrnament />}
     <header className="rp-header">
       {step > 0 && <button type="button" className="rp-icon" aria-label="Предыдущий шаг" onClick={back} disabled={saving || transitioning}><ArrowLeft /></button>}
       <span className="rp-brand">рИТм</span>
@@ -179,14 +152,8 @@ function Onboarding({ returnTo }) {
       <AnimatePresence mode="wait" initial={false} custom={direction}>
         <Motion.section key={step} id={`rp-screen-${step}`} className="rp-screen" custom={direction} variants={variants} initial="initial" animate="enter" exit="exit" transition={{ duration: reduced ? 0 : 0.22, ease: [0.25, 0.46, 0.45, 0.94] }} onAnimationComplete={state => { if (state === 'enter') { transitioningRef.current = false; setTransitioning(false); bodyRef.current?.scrollTo?.(0, 0); headingRef.current?.focus({ preventScroll: true }); } }}>
           {step === 0 ? <>
-            <p className="rp-welcome-label">Мероприятия по твоим интересам</p>
-            <h1 ref={headingRef} tabIndex={-1}>А куда<br /><span className="rp-highlight">пойдём?</span></h1>
-            <p className="rp-intro">
-              За новыми идеями? За полезными знакомствами?<br />
-              Подберу мероприятия по твоим интересам
-            </p>
-            <EventPreview event={welcomeEvent} selected={openPreview && selectedEventId === welcomeEvent?.id}
-              onSelect={() => setSelectedEventId(welcomeEvent.id)} />
+            <WelcomeContent events={welcomeEvents} selectedEventId={selectedEventId}
+              headingRef={headingRef} winterEnabled={winterEnabled} onSelect={setSelectedEventId} />
           </> : <>
             {step !== 2 && <span className="rp-kicker">{['', 'Интересы', '', 'Форматы', 'Последний штрих'][step]}</span>}
             <h1 ref={headingRef} tabIndex={-1}>{TITLES[step]}</h1>

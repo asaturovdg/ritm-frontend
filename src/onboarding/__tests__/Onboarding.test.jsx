@@ -73,7 +73,35 @@ describe('onboarding', () => {
     expect(query.get('date_to')).toBe(to);
     expect(query.getAll('city')).toEqual(['Санкт-Петербург']);
     expect(query.get('sort')).toBe('importance');
-    expect(query.get('limit')).toBe('1');
+    expect(query.get('limit')).toBe('3');
+  });
+
+  it('rotates through three events and opens the event selected from the carousel', async () => {
+    const defaultFetch = fetch.getMockImplementation();
+    fetch.mockImplementation((url, init) => {
+      if (!url.includes('/api/v1/events?')) return defaultFetch(url, init);
+      return Promise.resolve({ ok: true, json: async () => ({ items: [
+        { id: 7, title: 'Первое событие' },
+        { id: 8, title: 'Второе событие' },
+        { id: 9, title: 'Третье событие' },
+      ] }) });
+    });
+
+    renderOnboarding();
+    fireEvent.click(await screen.findByRole('button', { name: 'Открыть после настройки: Первое событие' }));
+    expect(screen.getByText('Открою это событие после настройки фильтров')).toBeVisible();
+    expect(screen.getByText('1 из 3')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Первое событие/ }));
+    await screen.findByText('Второе событие');
+    fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Второе событие/ }));
+    await screen.findByText('Третье событие');
+    fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Третье событие/ }));
+    await screen.findByText('1 из 3');
+    fireEvent.click(screen.getByRole('button', { name: /Следующее мероприятие.*Первое событие/ }));
+    await screen.findByText('2 из 3');
+    await fillSteps('Открыть событие');
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть событие' }));
+    expect(await screen.findByRole('heading', { name: 'Карточка выбранного события' })).toBeVisible();
   });
 
   it('loads a real preview and saves filters for an account outside the tester list', async () => {
