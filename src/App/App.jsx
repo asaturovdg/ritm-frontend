@@ -18,10 +18,13 @@ import { useWinterTheme } from '../components/winterTheme.js';
 import { useSwipeNavigation } from '../hooks/useSwipeNavigation';
 import { useAuth } from '../components/AuthContext.jsx';
 import { useAppTabs } from '../hooks/useAppTabs';
-import { isBlueProfileTester } from '../data/featureFlags.js';
+import { isBlueProfileTester, isUITester } from '../data/featureFlags.js';
+import { enableDesktopFullscreen } from '../platform/telegramFullscreen.js';
 import { waitForPlatformSdk } from '../platform/waitForSdk.js';
 import { claimStoredReferral, parseEventStartParam, parseRefStartParam, storeReferralCode } from '../utils/referral.js';
+import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import './App.css';
+import './Responsive.css';
 import { useOnboardingBeta } from '../onboarding/context.js';
 import { shouldOfferOnboarding } from '../onboarding/model.js';
 import { subscribeBackButton } from '../platform/backButton.js';
@@ -32,6 +35,8 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLocation();
   const prefersReduced = useReducedMotion();
+  // Keep in sync with the side navigation breakpoint in Responsive.css.
+  const hasSideNav = useMediaQuery('(min-width: 1024px)');
   const auth = useAuth();
   const { isAuthReady, isCheckingAuth, showInputCode, token, userId } = auth;
   const { TABS, TAB_PATHS, hasFeatured } = useAppTabs();
@@ -67,6 +72,15 @@ export default function App() {
     }
     setPrevPath(curr);
   }
+
+  // Telegram desktop fullscreen is in testing: UI testers only for now.
+  const fullscreenTester = auth.platform === 'telegram' && isUITester(auth);
+  const fullscreenEnabled = useRef(false);
+  useEffect(() => {
+    if (!fullscreenTester || fullscreenEnabled.current) return;
+    fullscreenEnabled.current = true;
+    enableDesktopFullscreen(window.Telegram?.WebApp);
+  }, [fullscreenTester]);
 
   useEffect(() => {
     if (!shouldOfferOnboardingToAccount || onboardingOfferedFor.current === userId) return;
@@ -304,15 +318,20 @@ export default function App() {
             </div>
 
             <AnimatePresence>
-              {!showInputCode && !isEventPage && !isOnboardingPage && isAuthReady && (
+              {!showInputCode && (hasSideNav || !isEventPage) && !isOnboardingPage && isAuthReady && (
                 <motion.nav
                   className="bottom-nav"
-                  initial={{ y: '100%' }}
+                  initial={hasSideNav ? false : { y: '100%' }}
                   animate={{ y: 0 }}
-                  exit={{ y: '100%' }}
+                  exit={hasSideNav ? { opacity: 0 } : { y: '100%' }}
                   transition={{ duration: prefersReduced ? 0 : 0.25, ease: 'easeInOut' }}
                 >
                   {winterEnabled && <WinterGarland />}
+                  {hasSideNav && (
+                    <button type="button" className="side-nav-brand" aria-label="рИТм, на главную" onClick={() => handleTabChange('events')}>
+                      рИТм
+                    </button>
+                  )}
                   {TABS.map(({ id, label, Icon }) => {
                     const isActive = activeTab === id;
                     return (

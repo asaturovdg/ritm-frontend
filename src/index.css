@@ -114,11 +114,13 @@ a{
 }
 
 html{
-  --app-shell-width: 420px;
+  --app-shell-width: 1920px;
+  --app-shell-min-width: 320px;
   --app-shell-padding: 5px;
   font-family: 'Montserrat', 'sans-serif';
   box-sizing: border-box;
   display: block;
+  min-width: var(--app-shell-min-width);
   max-width: var(--app-shell-width);
   margin-inline: auto;
   padding: var(--app-shell-padding);

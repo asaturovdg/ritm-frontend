@@ -5,32 +5,24 @@
   overflow: hidden;
 }
 
-html:has(.app-container--full-width) {
+/* Telegram fullscreen draws its close/menu buttons over the page: keep content
+   out from under them and the device cutouts. Variables come from Telegram's SDK. */
+html[data-tg-fullscreen] .app-container {
+  box-sizing: border-box;
+  padding:
+    calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px))
+    calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px))
+    calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px))
+    calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
+}
+
+html:has(.app-container--full-width, .app-container > nav.bottom-nav) {
   padding: 0;
 }
 
-html:has(.app-container > nav.bottom-nav) {
-  padding-block: 0;
-}
-
+/* Keep the content gutters when the navigation reaches the shell edges. */
 .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
-  margin-block-start: var(--app-shell-padding);
-}
-
-@media (max-width: 480px) {
-  html:has(.app-container--full-width, .app-container > nav.bottom-nav) {
-    max-width: none;
-  }
-
-  html:has(.app-container > nav.bottom-nav) {
-    padding-inline: 0;
-  }
-
-  /* Keep the content gutters when the navigation reaches the viewport edges. */
-  .app-container:not(.app-container--full-width):has(> nav.bottom-nav) > .app-content {
-    width: calc(min(100%, var(--app-shell-width)) - 2 * var(--app-shell-padding));
-    margin-inline: auto;
-  }
+  margin: var(--app-shell-padding) var(--app-shell-padding) 0;
 }
 
 .app-content {

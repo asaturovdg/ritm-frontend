@@ -41,3 +41,8 @@
   from { opacity: 1; transform: translateX(-50%) translateY(0); }
   to   { opacity: 0; transform: translateX(-50%) translateY(-10px); }
 }
+
+/* Below Telegram's fullscreen buttons (see App.css). */
+html[data-tg-fullscreen] .toast--top {
+  top: calc(20px + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+}

@@ -15,7 +15,8 @@ export default function ProgressiveList({ items, renderItem }) {
       if (entry.isIntersecting) setLimit(previous => previous + BATCH_SIZE);
     }, {
       root: marker.closest('.profile-subtab-panel, .page-wrapper'),
-      rootMargin: '220px 0px',
+      // Taller than a card, so a half-filled grid row is completed before it scrolls into view.
+      rootMargin: '800px 0px',
     });
     observer.observe(marker);
     return () => observer.disconnect();
