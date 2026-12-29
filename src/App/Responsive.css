@@ -16,9 +16,9 @@
   padding-inline: max(20px, calc(50% - var(--page-column) / 2));
 }
 
+/* Padding again: the welcome background and snow run edge to edge. */
 .page-wrapper--onboarding > .onboarding {
-  max-width: 560px;
-  margin-inline: auto;
+  padding-inline: max(20px, calc(50% - 280px));
 }
 
 .login-container {
