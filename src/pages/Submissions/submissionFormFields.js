@@ -9,8 +9,8 @@ export const FORM_GROUPS = [
 
 export const FIELD_DEFS = {
   title: { type: 'text', label: 'Название события', required: true, minLength: 3 },
-  event_type: { type: 'multiselect', label: 'Тема', options: EVENT_TYPES, required: true },
-  track: { type: 'multiselect', label: 'Формат', options: CATEGORIES, required: true },
+  event_type: { type: 'multiselect', label: 'Формат', options: EVENT_TYPES, required: true },
+  track: { type: 'multiselect', label: 'Тема', options: CATEGORIES, required: true },
   participation_type: { type: 'multiselect', label: 'Кого приглашаем', options: PARTICIPATION_TYPES, required: true },
   date_time: { type: 'datetime', label: 'Когда', required: true },
   city: { type: 'multiselect', label: 'Город', options: CITIES, required: true },
